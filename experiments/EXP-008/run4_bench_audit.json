@@ -1,0 +1,58 @@
+{
+  "repo_periodic": {
+    "200000": {
+      "fused_c_shm_s": 0.00219,
+      "proved_rattle_shm_s": 0.00221,
+      "fused_c_disk_s": 0.0029,
+      "proved_rattle_disk_s": 0.00291,
+      "pyarrow_arrow_only_s": 0.00143,
+      "pyarrow_with_to_pylist_s": 0.00314,
+      "python_encode_rsk1_s": 0.08977,
+      "python_decode_rso1_s": 0.03381,
+      "rattle_plus_python_codec_shm_s": 0.12579,
+      "byte_exact_c_vs_rattle": true,
+      "value_exact_vs_pyarrow": true
+    },
+    "1000000": {
+      "fused_c_shm_s": 0.00824,
+      "proved_rattle_shm_s": 0.00958,
+      "fused_c_disk_s": 0.01147,
+      "proved_rattle_disk_s": 0.01269,
+      "pyarrow_arrow_only_s": 0.00851,
+      "pyarrow_with_to_pylist_s": 0.02147,
+      "python_encode_rsk1_s": 0.45268,
+      "python_decode_rso1_s": 0.17903,
+      "rattle_plus_python_codec_shm_s": 0.64129,
+      "byte_exact_c_vs_rattle": true,
+      "value_exact_vs_pyarrow": true
+    }
+  },
+  "adversarial_signed_random": {
+    "200000": {
+      "fused_c_shm_s": 0.00312,
+      "proved_rattle_shm_s": 0.00302,
+      "fused_c_disk_s": null,
+      "proved_rattle_disk_s": null,
+      "pyarrow_arrow_only_s": 0.00215,
+      "pyarrow_with_to_pylist_s": 0.00711,
+      "python_encode_rsk1_s": 0.08892,
+      "python_decode_rso1_s": 0.04147,
+      "rattle_plus_python_codec_shm_s": 0.13342,
+      "byte_exact_c_vs_rattle": true,
+      "value_exact_vs_pyarrow": true
+    },
+    "1000000": {
+      "fused_c_shm_s": 0.01377,
+      "proved_rattle_shm_s": 0.01646,
+      "fused_c_disk_s": null,
+      "proved_rattle_disk_s": null,
+      "pyarrow_arrow_only_s": 0.01221,
+      "pyarrow_with_to_pylist_s": 0.04246,
+      "python_encode_rsk1_s": 0.45478,
+      "python_decode_rso1_s": 0.23039,
+      "rattle_plus_python_codec_shm_s": 0.70164,
+      "byte_exact_c_vs_rattle": true,
+      "value_exact_vs_pyarrow": true
+    }
+  }
+}

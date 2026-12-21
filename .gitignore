@@ -1,0 +1,45 @@
+# Local runtime locks and ephemeral caches
+.local/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.hypothesis/
+.DS_Store
+.env
+*.pem
+*.key
+.venv/
+
+# Rattle / native build artifacts (regenerate; never commit)
+*.so
+*.o
+*.rto
+*.rti
+*.rtc
+*.rtb
+*.rtg
+*.theorem
+*.theorem.*
+*.contracts
+*.contracts.*
+*.typing
+*.typing.*
+*.cache/
+.rattle-cache/
+.bazel-cache/
+out_*/
+work/
+
+# Spark
+.spark-warehouse/
+spark-warehouse/
+metastore_db/
+derby.log
+*.egg-info/
+spark/experiments/phase_zero/out/
+spark/benchmarks/out/
+spark/docs/measurements/
+
+# Keep recorded proof manifests
+!columnar/rattle_native_bench/baselines/rattle/work/
+!columnar/rattle_native_bench/baselines/rattle/work/proof_manifest.json

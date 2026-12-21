@@ -1,0 +1,24 @@
+# EXP-002: Upstream Rattle Bazel Proof-Checking Latency & ISA Verdict Scope
+
+- **Experiment ID:** `EXP-002`
+- **Responsible track:** `rattle-native` (recorded from upstream `anthropics/rattle@3237c1496` Bazel build logs)
+- **Research Question:** What is the cold and incremental build/verification latency of upstream Rattle's Bazel proof-checked builds, and how does `--processor` affect AVX-512 verification verdicts?
+- **Hypothesis:** Full proof-checked builds will take minutes cold and tens of seconds incrementally, and AVX-512 assembly proofs will require explicit processor target flags.
+- **Source Code Commit:** Upstream `https://github.com/anthropics/rattle.git` at `3237c1496` (`main`), bootstrapped from the upstream prebuilt tarball.
+- **Hardware Specifications:** 8 vCPU Intel(R) Xeon(R) Processor (x86_64, AVX-512 + VBMI2 + VNNI + VPOPCNTDQ), 15 GiB RAM.
+- **Software Versions:** Linux `6.12.115+` x86_64; Bazel build wrapper from `RATTLE_ROOT`.
+- **Execution Commands:** Bazel builds of `//examples/zlib:programs` (default processor vs `--processor x86-64-v4+vbmi2+vnni+vpopcntdq`) plus unproved `bank` example binary execution.
+- **Input Dataset Description:** Upstream `//examples/zlib:programs` (6 targets: `driver`, `compress`, `decompress`, `reference`, `round_trip`, `sized`) and `bank` demo.
+- **Baselines:** Unproved builds (`zlib-faster-compress`, `zlib-assembly-compress`, `bank`).
+- **Raw Measurements / Artifacts:** Summary of recorded build logs:
+  - `bazel-faster.log` (cold/default processor): **402.280s elapsed**, **251.69s critical path**, **146 actions** (1 internal, 145 `linux-sandbox`), `exit 0`.
+  - `bazel-assembly.log` (incremental with `--processor x86-64-v4+vbmi2+vnni+vpopcntdq`): **42.794s elapsed**, **35.94s critical path**, **43 actions executed** (103 action cache hits, 1 internal, 42 `linux-sandbox`).
+  - `bank.out`: `transfer failed: needed 900.00 but had 55.25`, `transfer failed: no account with id 7`, `moved 0.05 from #2 to #1`, `#1 Ines 95.30`, `#2 Tomas 55.20`, `total: 150.50`.
+- **Correctness Validation:** Bazel exited 0 on all 6 `//examples/zlib:programs` targets; `bank` preserved total balance `150.50`.
+- **Formal Verification Status:**
+  - Default processor (`bazel-faster.log`): Checked typing/verdicts, but emitted 6 fallback notes per target: `blocks::wide::put_wide`, `deflate::wide_plan::choose`, `deflate::wide_plan::measure`, `deflate::passes::hash_pass`, `deflate::passes::next_pass`, and `checksum::block` *"needs AVX-512, so without `--processor` its body runs and not its machine code."*
+  - AVX-512 target (`bazel-assembly.log`): Emitted explicit scope restriction per target: *"this verdict is for `--processor x86-64-v4+vbmi2+vnni+vpopcntdq`, which needs VBMI too, and says nothing of others."*
+  - Unproved builds (`bank.log`, `zlib-faster-compress.log`, `zlib-assembly-compress.log`): Emitted *"note: this build checks no proof, so no theorem covers it."*
+- **Interpretation:** Proof checking is reproducible and cacheable via Bazel, but 42.8s incremental / 402.3s cold latency is orders of magnitude above interactive SQL query compilation budgets (`Q3`), and AVX-512 verdicts are strictly bound to a narrow CPU feature profile (`Q4`).
+- **Limitations:** Measured only on `//examples/zlib:programs` (a large verified library); small single-expression Spark kernel compile/verify latency has not yet been measured (Project B Phase Zero).
+- **Reproduction Instructions:** Run Bazel build of `//examples/zlib:programs` inside `<RATTLE_ROOT>` with and without `--processor x86-64-v4+vbmi2+vnni+vpopcntdq`.

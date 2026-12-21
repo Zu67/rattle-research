@@ -1,0 +1,29 @@
+{
+  "seed": 12345,
+  "batches": {
+    "periodic_200000.rsk1": {
+      "rows": 200000,
+      "kind": "periodic",
+      "bytes": 1650014,
+      "sha256": "eb813987f353aba3328720740f9be6d3f4939684260cb2fb9847d02ce74e845a"
+    },
+    "periodic_1000000.rsk1": {
+      "rows": 1000000,
+      "kind": "periodic",
+      "bytes": 8250014,
+      "sha256": "cfc631307b6f72fd60218a160c3f2dd238e3015a0fe510e814b8395d8bc0d840"
+    },
+    "random_200000.rsk1": {
+      "rows": 200000,
+      "kind": "random",
+      "bytes": 1650014,
+      "sha256": "400d74f3d7fd465947b843bd289c8ba399d58df9dc727a25966bbef028702dc9"
+    },
+    "random_1000000.rsk1": {
+      "rows": 1000000,
+      "kind": "random",
+      "bytes": 8250014,
+      "sha256": "8b1c699f3337985262f3a7a36e150324e7080d39c7357c97095c0f4a42994a68"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "run_name": "rattle-databricks-benchmark-phase4",
+  "timeout_seconds": 3600,
+  "tasks": [
+    {
+      "task_key": "benchmark",
+      "notebook_task": {
+        "notebook_path": "/Users/<REDACTED>/rattle-databricks-bench/rattle_databricks_benchmark",
+        "base_parameters": {
+          "row_counts": "1000000",
+          "warmup": "1",
+          "iters": "5",
+          "seed": "20261220",
+          "storage_format": "delta"
+        }
+      },
+      "environment_key": "bench_env"
+    }
+  ],
+  "environments": [
+    {"environment_key": "bench_env", "spec": {"environment_version": "4"}}
+  ]
+}

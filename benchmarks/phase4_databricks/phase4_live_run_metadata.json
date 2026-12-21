@@ -1,0 +1,72 @@
+{
+  "cleanup_duration": 0,
+  "creator_user_name": "<REDACTED>",
+  "effective_performance_target": "PERFORMANCE_OPTIMIZED",
+  "end_time": 1797853378509,
+  "execution_duration": 494000,
+  "job_id": "<REDACTED>",
+  "job_run_id": "<REDACTED>",
+  "number_in_job": "<REDACTED>",
+  "run_duration": 497958,
+  "run_id": "<REDACTED>",
+  "run_name": "rattle-databricks-benchmark-phase4",
+  "run_page_url": "[redacted]",
+  "run_type": "SUBMIT_RUN",
+  "setup_duration": 3000,
+  "start_time": 1797852880551,
+  "state": {
+    "life_cycle_state": "TERMINATED",
+    "result_state": "SUCCESS",
+    "state_message": "",
+    "user_cancelled_or_timedout": false
+  },
+  "status": {
+    "state": "TERMINATED",
+    "termination_details": {
+      "code": "SUCCESS",
+      "message": "",
+      "type": "SUCCESS"
+    }
+  },
+  "tasks": [
+    {
+      "attempt_number": 0,
+      "cleanup_duration": 0,
+      "effective_performance_target": "PERFORMANCE_OPTIMIZED",
+      "end_time": 1797853378072,
+      "environment_key": "bench_env",
+      "execution_duration": 494000,
+      "notebook_task": {
+        "base_parameters": {
+          "iters": "5",
+          "row_counts": "1000000",
+          "seed": "20261220",
+          "storage_format": "delta",
+          "warmup": "1"
+        },
+        "notebook_path": "/Users/<REDACTED>/rattle-databricks-bench/rattle_databricks_benchmark",
+        "source": "WORKSPACE"
+      },
+      "run_id": "<REDACTED>",
+      "run_if": "ALL_SUCCESS",
+      "run_page_url": "[redacted]",
+      "setup_duration": 3000,
+      "start_time": 1797852880585,
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": "",
+        "user_cancelled_or_timedout": false
+      },
+      "status": {
+        "state": "TERMINATED",
+        "termination_details": {
+          "code": "SUCCESS",
+          "message": "",
+          "type": "SUCCESS"
+        }
+      },
+      "task_key": "benchmark"
+    }
+  ]
+}

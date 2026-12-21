@@ -1,0 +1,337 @@
+{
+  "frozen_sha": "605653657b8345a346f557f8728c1c8d5a1d4d96",
+  "count": 20,
+  "probes": [
+    {
+      "id": "B01",
+      "kind": "view",
+      "mode": "ANSI",
+      "schema": [
+        {
+          "name": "a",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "setup_sql": "CREATE OR REPLACE TEMP VIEW v_probe AS SELECT a, b FROM t",
+      "sql": "SELECT a + b AS out_val FROM v_probe"
+    },
+    {
+      "id": "B02",
+      "kind": "cte",
+      "mode": "ANSI",
+      "schema": [
+        {
+          "name": "a",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "WITH c AS (SELECT a + 1 AS x, b FROM t) SELECT x * b AS out_val FROM c"
+    },
+    {
+      "id": "B03",
+      "kind": "subquery",
+      "mode": "ANSI",
+      "schema": [
+        {
+          "name": "a",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT s.x - s.b AS out_val FROM (SELECT a + 2 AS x, b FROM t) s"
+    },
+    {
+      "id": "B04",
+      "kind": "where_filter",
+      "mode": "ANSI",
+      "schema": [
+        {
+          "name": "a",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT a + b AS out_val FROM t WHERE a > 0"
+    },
+    {
+      "id": "B05",
+      "kind": "multi_output",
+      "mode": "ANSI",
+      "schema": [
+        {
+          "name": "a",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT a + b AS s, a - b AS d FROM t"
+    },
+    {
+      "id": "B06",
+      "kind": "duplicate_alias",
+      "mode": "ANSI",
+      "schema": [
+        {
+          "name": "a",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT a + 1 AS x, b + 2 AS x FROM t"
+    },
+    {
+      "id": "B07",
+      "kind": "explicit_cast",
+      "mode": "ANSI",
+      "schema": [
+        {
+          "name": "a",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CAST(a AS BIGINT) + b AS out_val FROM t"
+    },
+    {
+      "id": "B08",
+      "kind": "mixed_width_arith",
+      "mode": "ANSI",
+      "schema": [
+        {
+          "name": "a",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT a + b AS out_val FROM t"
+    },
+    {
+      "id": "B09",
+      "kind": "division",
+      "mode": "ANSI",
+      "schema": [
+        {
+          "name": "a",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT a / b AS out_val FROM t"
+    },
+    {
+      "id": "B10",
+      "kind": "modulo",
+      "mode": "ANSI",
+      "schema": [
+        {
+          "name": "a",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT a % b AS out_val FROM t"
+    },
+    {
+      "id": "B11",
+      "kind": "null_safe_eq",
+      "mode": "ANSI",
+      "schema": [
+        {
+          "name": "a",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT a <=> b AS out_val FROM t"
+    },
+    {
+      "id": "B12",
+      "kind": "in_predicate",
+      "mode": "ANSI",
+      "schema": [
+        {
+          "name": "a",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT a IN (1, 3, 5) AS out_val FROM t"
+    },
+    {
+      "id": "B13",
+      "kind": "between",
+      "mode": "ANSI",
+      "schema": [
+        {
+          "name": "a",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT a BETWEEN 1 AND 10 AS out_val FROM t"
+    },
+    {
+      "id": "B14",
+      "kind": "coalesce",
+      "mode": "ANSI",
+      "schema": [
+        {
+          "name": "a",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT COALESCE(a, b, 0) AS out_val FROM t"
+    },
+    {
+      "id": "B15",
+      "kind": "if_nullif",
+      "mode": "ANSI",
+      "schema": [
+        {
+          "name": "a",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT IF(a > 0, NULLIF(b, 0), a) AS out_val FROM t"
+    },
+    {
+      "id": "B16",
+      "kind": "string_col",
+      "mode": "ANSI",
+      "schema": [
+        {
+          "name": "s",
+          "dtype": "STRING",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT LENGTH(s) AS out_val FROM t"
+    },
+    {
+      "id": "B17",
+      "kind": "double_col",
+      "mode": "ANSI",
+      "schema": [
+        {
+          "name": "d",
+          "dtype": "DOUBLE",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT d + 1.5 AS out_val FROM t"
+    },
+    {
+      "id": "B18",
+      "kind": "decimal_col",
+      "mode": "ANSI",
+      "schema": [
+        {
+          "name": "m",
+          "dtype": "DECIMAL(10,2)",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT m + CAST(1.00 AS DECIMAL(10,2)) AS out_val FROM t"
+    },
+    {
+      "id": "B19",
+      "kind": "bool_cmp",
+      "mode": "ANSI",
+      "schema": [
+        {
+          "name": "b1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "b2",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT b1 = b2 AS out_val FROM t"
+    },
+    {
+      "id": "B20",
+      "kind": "gt_50_ops",
+      "mode": "LEGACY",
+      "schema": [
+        {
+          "name": "a",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT (a * 1) + (a * 2) + (a * 3) + (a * 4) + (a * 5) + (a * 1) + (a * 2) + (a * 3) + (a * 4) + (a * 5) + (a * 1) + (a * 2) + (a * 3) + (a * 4) + (a * 5) + (a * 1) + (a * 2) + (a * 3) + (a * 4) + (a * 5) + (a * 1) + (a * 2) + (a * 3) + (a * 4) + (a * 5) + (a * 1) + (a * 2) + (a * 3) AS out_val FROM t"
+    }
+  ]
+}

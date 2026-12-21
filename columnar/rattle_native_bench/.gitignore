@@ -1,0 +1,16 @@
+baselines/c/build/
+baselines/cpp/build/
+baselines/rust/target/
+baselines/rattle/work/
+results/*.json
+results/*.md
+results/datasets_*/
+__pycache__/
+*.pyc
+*.o
+
+# Keep recorded Track 1 results and proof manifest
+!baselines/rattle/work/
+!baselines/rattle/work/proof_manifest.json
+!results/track1_results.json
+!results/track1_results.md

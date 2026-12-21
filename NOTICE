@@ -1,0 +1,36 @@
+NOTICE
+
+rattle-research
+Copyright (c) 2026 Zubair Tahir
+
+This product is licensed under the MIT License (see LICENSE).
+
+Upstream dependency: Rattle
+--------------------------
+This project builds on Rattle, developed by Anthropic PBC:
+  https://github.com/anthropics/rattle
+  Upstream commit: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  License: Apache License, Version 2.0
+
+Rattle is not vendored in this repository. The Rattle toolchain (compiler,
+`rattle theorem`, `rattle verdict`, and the AnTT proof checker) is used to
+compile, prove, and verify the kernels in this repository.
+
+Some `.rt` sources under `columnar/` (for example
+`columnar/phase2/fused/fused_zlib_stream.rt`, `columnar/rattle_fused_sota/src/`,
+and `columnar/rattle_native_bench/baselines/rattle/`) link against and call
+upstream Rattle's formally proved RFC 1950 `zip::decompress` library from the
+Rattle standard library distribution.
+
+`spark/vendor/rattle_simd_lib/` contains verified SIMD library sources (`.rt`)
+and proofs (`.antt`) written for this research in the Rattle language; they are
+compiled and proved with the upstream Rattle toolchain.
+
+Rattle's own LICENSE and NOTICE (including its third-party notices for AnTT,
+the x86 model, and other bundled components) apply to the upstream toolchain
+and library and are available in the upstream repository.
+
+Third-party software used as benchmark baselines or build dependencies
+(for example zlib, libdeflate, zlib-ng, PyArrow, DuckDB, Polars, Apache Spark /
+PySpark, flate2, and libc) is not vendored here and remains under its own
+license.

@@ -1,0 +1,4020 @@
+{
+  "frozen_sha": "605653657b8345a346f557f8728c1c8d5a1d4d96",
+  "seed_hex16": "499c04023b9a117f",
+  "seed_int": 5304118868772000127,
+  "count": 120,
+  "balance": {
+    "ansi": 63,
+    "legacy": 57,
+    "out_dtypes": {
+      "INT32": 43,
+      "INT64": 34,
+      "BOOL": 43
+    },
+    "nullable_schemas": 95
+  },
+  "public_api_subset_20": [
+    "P1A_01",
+    "P1A_12",
+    "P1A_13",
+    "P1A_23",
+    "P1B_02",
+    "P1B_09",
+    "P1B_13",
+    "P1C_02",
+    "P1C_11",
+    "P1C_13",
+    "P1D_01",
+    "P1D_04",
+    "P1D_11",
+    "P1E_08",
+    "P1E_14",
+    "P1E_18",
+    "P1E_22",
+    "P1F_05",
+    "P1F_06",
+    "P1F_14"
+  ],
+  "cases": [
+    {
+      "id": "P1A_01",
+      "stratum": "A",
+      "category": "financial_pricing",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "unit_price",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "qty",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "disc_bps",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "is_vip_0",
+          "dtype": "BOOL",
+          "nullable": false
+        }
+      ],
+      "sql": "SELECT CASE WHEN (is_vip_0 AND (unit_price >= qty)) THEN ((unit_price - disc_bps) * 5) + unit_price WHEN ((unit_price > 0) AND (disc_bps IS NOT NULL)) THEN (unit_price * qty) - (disc_bps + 7) ELSE (unit_price - qty) * 5 END AS out_val FROM t"
+    },
+    {
+      "id": "P1A_02",
+      "stratum": "A",
+      "category": "financial_margin",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "gross_rev",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "cogs",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "rebate",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "promo_amt",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "overhead",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN gross_rev <= 0L THEN 0L WHEN (gross_rev + cogs) > rebate THEN CASE WHEN promo_amt IS NULL THEN (gross_rev - rebate) * 2L ELSE ((gross_rev + cogs) - promo_amt) + 20L END ELSE (gross_rev * 20L) - cogs END AS out_val FROM t"
+    },
+    {
+      "id": "P1A_03",
+      "stratum": "A",
+      "category": "financial_tier",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "spend",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "tier_lo",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "tier_hi",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "bonus_rate",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN (spend IS NULL) OR (tier_lo IS NULL) THEN (tier_hi - 5) WHEN (spend - tier_lo) >= 0 THEN ((spend - tier_lo) * tier_hi) - (bonus_rate + 4) ELSE ((tier_lo - spend) * 5) + tier_lo END AS out_val FROM t"
+    },
+    {
+      "id": "P1A_04",
+      "stratum": "A",
+      "category": "financial_fee",
+      "mode": "LEGACY",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "notional",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "fee_rate",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "min_fee",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "is_vip_3",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT ((is_vip_3 OR (notional > fee_rate)) AND ((min_fee + notional) <= (notional * 2L))) OR ((fee_rate IS NOT NULL) AND (fee_rate != 0L)) AS out_val FROM t"
+    },
+    {
+      "id": "P1A_05",
+      "stratum": "A",
+      "category": "financial_risk",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "exposure",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "collateral",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "haircut",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN exposure < collateral THEN (exposure * 15) - haircut WHEN (exposure >= collateral) AND (exposure <= haircut) THEN ((exposure - collateral) * 1) + exposure WHEN (exposure > haircut) AND (exposure != 0) THEN ((exposure + exposure) - collateral) * 15 ELSE (exposure - collateral) + 1 END AS out_val FROM t"
+    },
+    {
+      "id": "P1A_06",
+      "stratum": "A",
+      "category": "financial_pnl",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "mark_px",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "entry_px",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "pos_sz",
+          "dtype": "INT64",
+          "nullable": false
+        }
+      ],
+      "sql": "SELECT CASE WHEN ((mark_px * entry_px) >= pos_sz) THEN ((mark_px - pos_sz) * 25L) + mark_px WHEN ((mark_px > 0L) AND (pos_sz IS NOT NULL)) THEN (mark_px * entry_px) - (pos_sz + 7L) ELSE (mark_px - entry_px) * 25L END AS out_val FROM t"
+    },
+    {
+      "id": "P1A_07",
+      "stratum": "A",
+      "category": "financial_tax",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "taxable_inc",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "deduction",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "bracket_cut",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "surtax",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "is_vip_6",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN taxable_inc <= 0 THEN 0 WHEN (taxable_inc + deduction) > bracket_cut THEN CASE WHEN surtax IS NULL THEN (taxable_inc - bracket_cut) * 5 ELSE ((taxable_inc + deduction) - surtax) + 50 END ELSE (taxable_inc * 50) - deduction END AS out_val FROM t"
+    },
+    {
+      "id": "P1A_08",
+      "stratum": "A",
+      "category": "financial_pricing",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "unit_price",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "qty",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "disc_bps",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN (unit_price IS NULL) OR (qty IS NULL) THEN (disc_bps - 10L) WHEN (unit_price - qty) >= 0L THEN ((unit_price - qty) * disc_bps) - (unit_price + 50L) ELSE ((qty - unit_price) * 10L) + qty END AS out_val FROM t"
+    },
+    {
+      "id": "P1A_09",
+      "stratum": "A",
+      "category": "financial_margin",
+      "mode": "ANSI",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "gross_rev",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "cogs",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "rebate",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT (((gross_rev - cogs) > rebate) AND ((rebate + gross_rev) <= (gross_rev * 100))) OR ((cogs IS NOT NULL) AND (cogs != 0)) AS out_val FROM t"
+    },
+    {
+      "id": "P1A_10",
+      "stratum": "A",
+      "category": "financial_tier",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "spend",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "tier_lo",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "tier_hi",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "bonus_rate",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "is_vip_9",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN spend < tier_lo THEN (spend * 100L) - tier_hi WHEN (spend >= tier_lo) AND (spend <= tier_hi) THEN ((spend - tier_lo) * 12L) + bonus_rate WHEN (spend > tier_hi) AND (bonus_rate != 0L) THEN ((spend + bonus_rate) - tier_lo) * 100L ELSE (spend - tier_lo) + 12L END AS out_val FROM t"
+    },
+    {
+      "id": "P1A_11",
+      "stratum": "A",
+      "category": "financial_fee",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "notional",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "fee_rate",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "min_fee",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "cap_fee",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "waiver_amt",
+          "dtype": "INT32",
+          "nullable": false
+        }
+      ],
+      "sql": "SELECT CASE WHEN ((notional * fee_rate) >= min_fee) THEN ((notional - min_fee) * 3) + cap_fee WHEN ((notional > 0) AND (min_fee IS NOT NULL)) THEN (notional * fee_rate) - (min_fee + 50) ELSE (cap_fee - waiver_amt) * 3 END AS out_val FROM t"
+    },
+    {
+      "id": "P1A_12",
+      "stratum": "A",
+      "category": "financial_risk",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "exposure",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "collateral",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "haircut",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "limit_amt",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN exposure <= 0L THEN 0L WHEN (exposure + collateral) > haircut THEN CASE WHEN limit_amt IS NULL THEN (exposure - haircut) * 3L ELSE ((exposure + collateral) - limit_amt) + 1L END ELSE (exposure * 1L) - collateral END AS out_val FROM t"
+    },
+    {
+      "id": "P1A_13",
+      "stratum": "A",
+      "category": "financial_pnl",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "mark_px",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "entry_px",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "pos_sz",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "comm_amt",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "is_vip_12",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN (mark_px IS NULL) OR (entry_px IS NULL) THEN (pos_sz - 15) WHEN (mark_px - entry_px) >= 0 THEN ((mark_px - entry_px) * pos_sz) - (comm_amt + 12) ELSE ((entry_px - mark_px) * 15) + entry_px END AS out_val FROM t"
+    },
+    {
+      "id": "P1A_14",
+      "stratum": "A",
+      "category": "financial_tax",
+      "mode": "LEGACY",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "taxable_inc",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "deduction",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "bracket_cut",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "surtax",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT (((taxable_inc - deduction) > bracket_cut) AND ((bracket_cut + surtax) <= (taxable_inc * 3L))) OR ((deduction IS NOT NULL) AND (deduction != 0L)) AS out_val FROM t"
+    },
+    {
+      "id": "P1A_15",
+      "stratum": "A",
+      "category": "financial_pricing",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "unit_price",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "qty",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "disc_bps",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "tax_bps",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN unit_price < qty THEN (unit_price * 3) - disc_bps WHEN (unit_price >= qty) AND (unit_price <= disc_bps) THEN ((unit_price - qty) * 1) + tax_bps WHEN (unit_price > disc_bps) AND (tax_bps != 0) THEN ((unit_price + tax_bps) - qty) * 3 ELSE (unit_price - qty) + 1 END AS out_val FROM t"
+    },
+    {
+      "id": "P1A_16",
+      "stratum": "A",
+      "category": "financial_margin",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "gross_rev",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "cogs",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "rebate",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "promo_amt",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "is_vip_15",
+          "dtype": "BOOL",
+          "nullable": false
+        }
+      ],
+      "sql": "SELECT CASE WHEN (is_vip_15 AND (gross_rev >= cogs)) THEN ((gross_rev - rebate) * 10L) + promo_amt WHEN ((gross_rev > 0L) AND (rebate IS NOT NULL)) THEN (gross_rev * cogs) - (rebate + 20L) ELSE (promo_amt - cogs) * 10L END AS out_val FROM t"
+    },
+    {
+      "id": "P1A_17",
+      "stratum": "A",
+      "category": "financial_tier",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "spend",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "tier_lo",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "tier_hi",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN spend <= 0 THEN 0 WHEN (spend + tier_lo) > tier_hi THEN CASE WHEN spend IS NULL THEN (spend - tier_hi) * 2 ELSE ((spend + tier_lo) - spend) + 50 END ELSE (spend * 50) - tier_lo END AS out_val FROM t"
+    },
+    {
+      "id": "P1A_18",
+      "stratum": "A",
+      "category": "financial_fee",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "notional",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "fee_rate",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "min_fee",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "cap_fee",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "waiver_amt",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN (notional IS NULL) OR (fee_rate IS NULL) THEN (min_fee - 5L) WHEN (notional - fee_rate) >= 0L THEN ((notional - fee_rate) * min_fee) - (cap_fee + 7L) ELSE ((fee_rate - notional) * 5L) + waiver_amt END AS out_val FROM t"
+    },
+    {
+      "id": "P1A_19",
+      "stratum": "A",
+      "category": "financial_risk",
+      "mode": "ANSI",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "exposure",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "collateral",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "haircut",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "is_vip_18",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT ((is_vip_18 OR (exposure > collateral)) AND ((haircut + exposure) <= (exposure * 15))) OR ((collateral IS NOT NULL) AND (collateral != 0)) AS out_val FROM t"
+    },
+    {
+      "id": "P1A_20",
+      "stratum": "A",
+      "category": "financial_pnl",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "mark_px",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "entry_px",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "pos_sz",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "comm_amt",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "carry",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN mark_px < entry_px THEN (mark_px * 100L) - pos_sz WHEN (mark_px >= entry_px) AND (mark_px <= pos_sz) THEN ((mark_px - entry_px) * 20L) + comm_amt WHEN (mark_px > pos_sz) AND (comm_amt != 0L) THEN ((mark_px + comm_amt) - carry) * 100L ELSE (mark_px - carry) + 20L END AS out_val FROM t"
+    },
+    {
+      "id": "P1A_21",
+      "stratum": "A",
+      "category": "financial_tax",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "taxable_inc",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "deduction",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "bracket_cut",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "surtax",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "credit_amt",
+          "dtype": "INT32",
+          "nullable": false
+        }
+      ],
+      "sql": "SELECT CASE WHEN ((taxable_inc * deduction) >= bracket_cut) THEN ((taxable_inc - bracket_cut) * 2) + surtax WHEN ((taxable_inc > 0) AND (bracket_cut IS NOT NULL)) THEN (taxable_inc * deduction) - (bracket_cut + 1) ELSE (surtax - credit_amt) * 2 END AS out_val FROM t"
+    },
+    {
+      "id": "P1A_22",
+      "stratum": "A",
+      "category": "financial_pricing",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "unit_price",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "qty",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "disc_bps",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "tax_bps",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "is_vip_21",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN unit_price <= 0L THEN 0L WHEN (unit_price + qty) > disc_bps THEN CASE WHEN tax_bps IS NULL THEN (unit_price - disc_bps) * 25L ELSE ((unit_price + qty) - tax_bps) + 1L END ELSE (unit_price * 1L) - qty END AS out_val FROM t"
+    },
+    {
+      "id": "P1A_23",
+      "stratum": "A",
+      "category": "financial_margin",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "gross_rev",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "cogs",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "rebate",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN (gross_rev IS NULL) OR (cogs IS NULL) THEN (rebate - 10) WHEN (gross_rev - cogs) >= 0 THEN ((gross_rev - cogs) * rebate) - (gross_rev + 20) ELSE ((cogs - gross_rev) * 10) + cogs END AS out_val FROM t"
+    },
+    {
+      "id": "P1A_24",
+      "stratum": "A",
+      "category": "financial_tier",
+      "mode": "LEGACY",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "spend",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "tier_lo",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "tier_hi",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT (((spend - tier_lo) > tier_hi) AND ((tier_hi + spend) <= (spend * 15L))) OR ((tier_lo IS NOT NULL) AND (tier_lo != 0L)) AS out_val FROM t"
+    },
+    {
+      "id": "P1A_25",
+      "stratum": "A",
+      "category": "financial_fee",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "notional",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "fee_rate",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "min_fee",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "cap_fee",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "waiver_amt",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "is_vip_24",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN notional < fee_rate THEN (notional * 100) - min_fee WHEN (notional >= fee_rate) AND (notional <= min_fee) THEN ((notional - fee_rate) * 20) + cap_fee WHEN (notional > min_fee) AND (cap_fee != 0) THEN ((notional + cap_fee) - waiver_amt) * 100 ELSE (notional - waiver_amt) + 20 END AS out_val FROM t"
+    },
+    {
+      "id": "P1B_01",
+      "stratum": "B",
+      "category": "nested_case_kleene",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "x1",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "x2",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "x3",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "b2",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN (NOT (b2 IS NULL)) THEN ((x2 * 5) + 2) ELSE CASE WHEN ((x1 IS NOT NULL) OR (x3 = (x2 + 2))) THEN ((x1 * 5) + 1) ELSE ((x1 + x2) - 5) END END AS out_val FROM t"
+    },
+    {
+      "id": "P1B_02",
+      "stratum": "B",
+      "category": "nested_case_kleene",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "x1",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "x2",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "x3",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "b1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "b2",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN (NOT (x1 IS NOT NULL)) THEN ((x3 * 5L) + 3L) ELSE CASE WHEN ((b2 IS NOT NULL) OR (x2 IS NOT NULL)) THEN ((x2 * 5L) + 2L) ELSE CASE WHEN ((b2 IS NULL) AND (x2 > (x2 + x3))) THEN ((x1 * 5L) + 1L) ELSE ((x1 + x2) - 5L) END END END AS out_val FROM t"
+    },
+    {
+      "id": "P1B_03",
+      "stratum": "B",
+      "category": "nested_case_kleene",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "x1",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "x2",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "x3",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "b2",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN (NOT (b2 IS NOT NULL)) THEN ((x1 * 3) + 4) ELSE CASE WHEN (NOT (x3 <= x2)) THEN ((x3 * 3) + 3) ELSE CASE WHEN (b1 AND (x3 != (x3 + x2))) THEN ((x2 * 3) + 2) ELSE CASE WHEN (NOT (x1 = x3)) THEN ((x1 * 3) + 1) ELSE ((x1 + x2) - 3) END END END END AS out_val FROM t"
+    },
+    {
+      "id": "P1B_04",
+      "stratum": "B",
+      "category": "nested_case_kleene",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "x1",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "x2",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "x3",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "b1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "b2",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN ((x2 IS NULL) OR b2) THEN ((x2 * 2L) + 5L) ELSE CASE WHEN (b1 OR (x3 = x3)) THEN ((x1 * 2L) + 4L) ELSE CASE WHEN (NOT b2) THEN ((x3 * 2L) + 3L) ELSE CASE WHEN ((x2 <= x3) AND (x1 = x1)) THEN ((x2 * 2L) + 2L) ELSE CASE WHEN ((b2 IS NULL) OR (x2 IS NOT NULL)) THEN ((x1 * 2L) + 1L) ELSE ((x1 + x2) - 2L) END END END END END AS out_val FROM t"
+    },
+    {
+      "id": "P1B_05",
+      "stratum": "B",
+      "category": "nested_case_kleene",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "x1",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "x2",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "x3",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "b2",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN ((b2 IS NULL) OR (x3 IS NOT NULL)) THEN ((x2 * 3) + 2) ELSE CASE WHEN (b2 AND (x1 <= x2)) THEN ((x1 * 3) + 1) ELSE ((x1 + x2) - 3) END END AS out_val FROM t"
+    },
+    {
+      "id": "P1B_06",
+      "stratum": "B",
+      "category": "nested_case_kleene",
+      "mode": "LEGACY",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "x1",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "x2",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "x3",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "b1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "b2",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN ((NOT b2) AND b1) THEN CASE WHEN (((b1 IS NOT NULL) OR b2) OR (NOT b2)) THEN (x1 >= x2) ELSE (x3 IS NOT NULL) END WHEN (b2 IS NULL) THEN (((x3 != (x1 - 11L)) AND (b1 IS NOT NULL)) AND (x1 != 0L)) ELSE (NOT (b1 OR (x2 <= 0L))) END AS out_val FROM t"
+    },
+    {
+      "id": "P1B_07",
+      "stratum": "B",
+      "category": "nested_case_kleene",
+      "mode": "ANSI",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "x1",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "x2",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "x3",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "b2",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN (((b2 IS NULL) OR (x2 != 5)) AND b1) THEN CASE WHEN (((x3 IS NOT NULL) AND (x2 <= x2)) OR (NOT b2)) THEN (x1 >= x2) ELSE (x3 IS NOT NULL) END WHEN (b2 IS NULL) THEN ((NOT (x2 IS NULL)) AND (x1 != 0)) ELSE (NOT (b1 OR (x2 <= 0))) END AS out_val FROM t"
+    },
+    {
+      "id": "P1B_08",
+      "stratum": "B",
+      "category": "nested_case_kleene",
+      "mode": "LEGACY",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "x1",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "x2",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "x3",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "b1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "b2",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN (((x2 != x1) AND (x2 = (x1 + 11L))) AND b1) THEN CASE WHEN ((b2 AND (x2 <= x3)) OR (NOT b2)) THEN (x1 >= x2) ELSE (x3 IS NOT NULL) END WHEN (b2 IS NULL) THEN ((NOT (x1 = 1L)) AND (x1 != 0L)) ELSE (NOT (b1 OR (x2 <= 0L))) END AS out_val FROM t"
+    },
+    {
+      "id": "P1B_09",
+      "stratum": "B",
+      "category": "nested_case_kleene",
+      "mode": "ANSI",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "x1",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "x2",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "x3",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "b2",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN ((b1 OR (x2 > (x2 * -1))) AND b1) THEN CASE WHEN (((x3 IS NULL) OR (x2 > x2)) OR (NOT b2)) THEN (x1 >= x2) ELSE (x3 IS NOT NULL) END WHEN (b2 IS NULL) THEN (((x1 IS NULL) OR (x3 IS NULL)) AND (x1 != 0)) ELSE (NOT (b1 OR (x2 <= 0))) END AS out_val FROM t"
+    },
+    {
+      "id": "P1B_10",
+      "stratum": "B",
+      "category": "nested_case_kleene",
+      "mode": "LEGACY",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "x1",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "x2",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "x3",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "b1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "b2",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN (((x2 IS NOT NULL) OR (b1 IS NOT NULL)) AND b1) THEN CASE WHEN (((x1 != 25L) OR b2) OR (NOT b2)) THEN (x1 >= x2) ELSE (x3 IS NOT NULL) END WHEN (b2 IS NULL) THEN (((x3 < 0L) AND (x2 IS NULL)) AND (x1 != 0L)) ELSE (NOT (b1 OR (x2 <= 0L))) END AS out_val FROM t"
+    },
+    {
+      "id": "P1B_11",
+      "stratum": "B",
+      "category": "nested_case_kleene",
+      "mode": "ANSI",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "x1",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "x2",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "x3",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "b2",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT (b1 AND (((x1 + x2) * 7) > x3)) OR ((NOT b2) AND (x1 IS NULL)) AS out_val FROM t"
+    },
+    {
+      "id": "P1B_12",
+      "stratum": "B",
+      "category": "nested_case_kleene",
+      "mode": "LEGACY",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "x1",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "x2",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "x3",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "b1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "b2",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT (b1 OR (((x1 * x2) + x3) >= 0L)) AND (b2 OR (x2 IS NOT NULL)) AS out_val FROM t"
+    },
+    {
+      "id": "P1B_13",
+      "stratum": "B",
+      "category": "nested_case_kleene",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "x1",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "x2",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "x3",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "b2",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN (x1 + (x2 * x3)) > 0 THEN (x1 - x2) ELSE (x2 + x3) END AS out_val FROM t"
+    },
+    {
+      "id": "P1B_14",
+      "stratum": "B",
+      "category": "nested_case_kleene",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "x1",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "x2",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "x3",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "b1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "b2",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN (b1 AND (x1 > 0L)) THEN (x1 + x2) WHEN (b2 OR (x2 <= 0L)) THEN (x2 - x3) END AS out_val FROM t"
+    },
+    {
+      "id": "P1B_15",
+      "stratum": "B",
+      "category": "nested_case_kleene",
+      "mode": "ANSI",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "x1",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "x2",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "x3",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "b2",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT ((NOT (b1 AND b2)) OR ((x1 + x2) < x3)) AND ((CASE WHEN b1 THEN x1 ELSE x2 END) >= 0) AS out_val FROM t"
+    },
+    {
+      "id": "P1B_16",
+      "stratum": "B",
+      "category": "nested_case_kleene",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "x1",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "x2",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "x3",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "b1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "b2",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN b1 IS NULL THEN CASE WHEN x1 IS NULL THEN (x2 + 2L) ELSE CASE WHEN x1 > 0L THEN (x1 * 1L) - x3 ELSE CASE WHEN b2 THEN (x3 - x1) ELSE (x2 * 2L) END END END WHEN b1 AND (NOT b2) THEN CASE WHEN (x1 + x2) >= x3 THEN (x1 - x3) + 1L ELSE (x2 - x1) END ELSE CASE WHEN (x3 != 0L) THEN (x1 + x2) + x3 ELSE 0L END END AS out_val FROM t"
+    },
+    {
+      "id": "P1B_17",
+      "stratum": "B",
+      "category": "nested_case_kleene",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "x1",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "x2",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "x3",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "b2",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN b1 IS NULL THEN CASE WHEN x1 IS NULL THEN (x2 + 2) ELSE CASE WHEN x1 > 0 THEN (x1 * 4) - x3 ELSE CASE WHEN b2 THEN (x3 - x1) ELSE (x2 * 2) END END END WHEN b1 AND (NOT b2) THEN CASE WHEN (x1 + x2) >= x3 THEN (x1 - x3) + 4 ELSE (x2 - x1) END ELSE CASE WHEN (x3 != 0) THEN (x1 + x2) + x3 ELSE 0 END END AS out_val FROM t"
+    },
+    {
+      "id": "P1B_18",
+      "stratum": "B",
+      "category": "nested_case_kleene",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "x1",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "x2",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "x3",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "b1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "b2",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN b1 IS NULL THEN CASE WHEN x1 IS NULL THEN (x2 + 2L) ELSE CASE WHEN x1 > 0L THEN (x1 * 11L) - x3 ELSE CASE WHEN b2 THEN (x3 - x1) ELSE (x2 * 2L) END END END WHEN b1 AND (NOT b2) THEN CASE WHEN (x1 + x2) >= x3 THEN (x1 - x3) + 11L ELSE (x2 - x1) END ELSE CASE WHEN (x3 != 0L) THEN (x1 + x2) + x3 ELSE 0L END END AS out_val FROM t"
+    },
+    {
+      "id": "P1B_19",
+      "stratum": "B",
+      "category": "nested_case_kleene",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "x1",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "x2",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "x3",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "b2",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN b1 IS NULL THEN CASE WHEN x1 IS NULL THEN (x2 + 2) ELSE CASE WHEN x1 > 0 THEN (x1 * 1) - x3 ELSE CASE WHEN b2 THEN (x3 - x1) ELSE (x2 * 2) END END END WHEN b1 AND (NOT b2) THEN CASE WHEN (x1 + x2) >= x3 THEN (x1 - x3) + 1 ELSE (x2 - x1) END ELSE CASE WHEN (x3 != 0) THEN (x1 + x2) + x3 ELSE 0 END END AS out_val FROM t"
+    },
+    {
+      "id": "P1B_20",
+      "stratum": "B",
+      "category": "nested_case_kleene",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "x1",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "x2",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "x3",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "b1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "b2",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN b1 IS NULL THEN CASE WHEN x1 IS NULL THEN (x2 + 3L) ELSE CASE WHEN x1 > 0L THEN (x1 * 1L) - x3 ELSE CASE WHEN b2 THEN (x3 - x1) ELSE (x2 * 3L) END END END WHEN b1 AND (NOT b2) THEN CASE WHEN (x1 + x2) >= x3 THEN (x1 - x3) + 1L ELSE (x2 - x1) END ELSE CASE WHEN (x3 != 0L) THEN (x1 + x2) + x3 ELSE 0L END END AS out_val FROM t"
+    },
+    {
+      "id": "P1C_01",
+      "stratum": "C",
+      "category": "overflow_pair_01",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "u",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "v",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN u < 0 THEN (-u) + v ELSE (u + 2147483647) - v END AS out_val FROM t"
+    },
+    {
+      "id": "P1C_02",
+      "stratum": "C",
+      "category": "overflow_pair_01",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "u",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "v",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN u < 0 THEN (-u) + v ELSE (u + 2147483647) - v END AS out_val FROM t"
+    },
+    {
+      "id": "P1C_03",
+      "stratum": "C",
+      "category": "overflow_pair_02",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "u",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "v",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN u <= 0L THEN (-u) - v ELSE (u * 2L) + v END AS out_val FROM t"
+    },
+    {
+      "id": "P1C_04",
+      "stratum": "C",
+      "category": "overflow_pair_02",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "u",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "v",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN u <= 0L THEN (-u) - v ELSE (u * 2L) + v END AS out_val FROM t"
+    },
+    {
+      "id": "P1C_05",
+      "stratum": "C",
+      "category": "overflow_pair_03",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "guard",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "a",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN guard >= 0 THEN (a - b) ELSE ((a + 2147483647) * 3) + b END AS out_val FROM t"
+    },
+    {
+      "id": "P1C_06",
+      "stratum": "C",
+      "category": "overflow_pair_03",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "guard",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "a",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN guard >= 0 THEN (a - b) ELSE ((a + 2147483647) * 3) + b END AS out_val FROM t"
+    },
+    {
+      "id": "P1C_07",
+      "stratum": "C",
+      "category": "overflow_pair_04",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "ok",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "a",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "b",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN ok THEN (a + 1L) ELSE (a * 9223372036854775807L) - b END AS out_val FROM t"
+    },
+    {
+      "id": "P1C_08",
+      "stratum": "C",
+      "category": "overflow_pair_04",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "ok",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "a",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "b",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN ok THEN (a + 1L) ELSE (a * 9223372036854775807L) - b END AS out_val FROM t"
+    },
+    {
+      "id": "P1C_09",
+      "stratum": "C",
+      "category": "overflow_pair_05",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "lft",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "rgt",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "mul_c",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT lft + (rgt * mul_c) AS out_val FROM t"
+    },
+    {
+      "id": "P1C_10",
+      "stratum": "C",
+      "category": "overflow_pair_05",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "lft",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "rgt",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "mul_c",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT lft + (rgt * mul_c) AS out_val FROM t"
+    },
+    {
+      "id": "P1C_11",
+      "stratum": "C",
+      "category": "overflow_pair_06",
+      "mode": "ANSI",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "lft",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "rgt",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "lim",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT (lft + (rgt * 4L)) >= lim AS out_val FROM t"
+    },
+    {
+      "id": "P1C_12",
+      "stratum": "C",
+      "category": "overflow_pair_06",
+      "mode": "LEGACY",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "lft",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "rgt",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "lim",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT (lft + (rgt * 4L)) >= lim AS out_val FROM t"
+    },
+    {
+      "id": "P1C_13",
+      "stratum": "C",
+      "category": "overflow_pair_07",
+      "mode": "ANSI",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "flag",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "a",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT (flag AND ((a + b) > 0)) OR ((NOT flag) AND (a <= 2147483647)) AS out_val FROM t"
+    },
+    {
+      "id": "P1C_14",
+      "stratum": "C",
+      "category": "overflow_pair_07",
+      "mode": "LEGACY",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "flag",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "a",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT (flag AND ((a + b) > 0)) OR ((NOT flag) AND (a <= 2147483647)) AS out_val FROM t"
+    },
+    {
+      "id": "P1C_15",
+      "stratum": "C",
+      "category": "overflow_pair_08",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "a",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN (a + b) < c THEN (a - 1) WHEN (b * c) > a THEN (b + 1) ELSE c END AS out_val FROM t"
+    },
+    {
+      "id": "P1C_16",
+      "stratum": "C",
+      "category": "overflow_pair_08",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "a",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "b",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN (a + b) < c THEN (a - 1) WHEN (b * c) > a THEN (b + 1) ELSE c END AS out_val FROM t"
+    },
+    {
+      "id": "P1C_17",
+      "stratum": "C",
+      "category": "overflow_pair_09",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "a",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "b",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN a = (-9223372036854775807L - 1L) THEN b ELSE (a - b) - 1L END AS out_val FROM t"
+    },
+    {
+      "id": "P1C_18",
+      "stratum": "C",
+      "category": "overflow_pair_09",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "a",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "b",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN a = (-9223372036854775807L - 1L) THEN b ELSE (a - b) - 1L END AS out_val FROM t"
+    },
+    {
+      "id": "P1C_19",
+      "stratum": "C",
+      "category": "overflow_pair_10",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "a",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "b",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c",
+          "dtype": "INT32",
+          "nullable": false
+        }
+      ],
+      "sql": "SELECT CASE WHEN (a = 2147483647) OR (a = (-2147483647 - 1)) THEN (b - c) ELSE (a * b) + c END AS out_val FROM t"
+    },
+    {
+      "id": "P1C_20",
+      "stratum": "C",
+      "category": "overflow_pair_10",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "a",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "b",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c",
+          "dtype": "INT32",
+          "nullable": false
+        }
+      ],
+      "sql": "SELECT CASE WHEN (a = 2147483647) OR (a = (-2147483647 - 1)) THEN (b - c) ELSE (a * b) + c END AS out_val FROM t"
+    },
+    {
+      "id": "P1D_01",
+      "stratum": "D",
+      "category": "complex_predicates",
+      "mode": "ANSI",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "p1",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "p2",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "p3",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "p4",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "f1",
+          "dtype": "BOOL",
+          "nullable": false
+        }
+      ],
+      "sql": "SELECT ((((p3 * p4) <= (p3 + p1)) AND (p1 != (p1 + 11))) OR ((NOT (p1 < (p2 * p4))) AND f1)) AND (f1 OR (p1 IS NOT NULL)) AS out_val FROM t"
+    },
+    {
+      "id": "P1D_02",
+      "stratum": "D",
+      "category": "complex_predicates",
+      "mode": "LEGACY",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "p1",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "p2",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "p3",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "p4",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "p5",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "f1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "f2",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "f3",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT (NOT (((p5 * 11L) >= (p2 - 17L)) OR (p5 IS NULL))) OR ((p3 = (p4 + p1)) AND ((p1 > (p4 + p2)) OR (NOT f1))) AS out_val FROM t"
+    },
+    {
+      "id": "P1D_03",
+      "stratum": "D",
+      "category": "complex_predicates",
+      "mode": "ANSI",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "p1",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "p2",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "p3",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "f1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "f2",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT (((p1 != p3) AND (NOT f1)) OR ((p3 < (p2 + p2)) AND f2)) AND ((NOT (p2 IS NULL)) OR (p3 <= p1)) AS out_val FROM t"
+    },
+    {
+      "id": "P1D_04",
+      "stratum": "D",
+      "category": "complex_predicates",
+      "mode": "LEGACY",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "p1",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "p2",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "p3",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "p4",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "f1",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT ((((p3 + -7L) = (p2 - p2)) AND (p1 > (p3 * p3))) OR ((NOT (p2 >= (p3 - 17L))) AND f1)) AND (f1 OR (p1 IS NOT NULL)) AS out_val FROM t"
+    },
+    {
+      "id": "P1D_05",
+      "stratum": "D",
+      "category": "complex_predicates",
+      "mode": "ANSI",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "p1",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "p2",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "p3",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "p4",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "p5",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "f1",
+          "dtype": "BOOL",
+          "nullable": false
+        },
+        {
+          "name": "f2",
+          "dtype": "BOOL",
+          "nullable": false
+        }
+      ],
+      "sql": "SELECT (NOT ((p4 < (p3 * 3)) OR (p5 IS NULL))) OR ((p5 <= p5) AND ((p3 != (p2 + p4)) OR (NOT f1))) AS out_val FROM t"
+    },
+    {
+      "id": "P1D_06",
+      "stratum": "D",
+      "category": "complex_predicates",
+      "mode": "LEGACY",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "p1",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "p2",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "p3",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "f1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "f2",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "f3",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT (((p2 > (p1 - p2)) AND (NOT f1)) OR ((p3 >= (p1 * p2)) AND f3)) AND ((NOT (p2 IS NULL)) OR (p1 = (p1 + p2))) AS out_val FROM t"
+    },
+    {
+      "id": "P1D_07",
+      "stratum": "D",
+      "category": "complex_predicates",
+      "mode": "ANSI",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "p1",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "p2",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "p3",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "f1",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT (((p3 <= (p2 - p2)) AND (p2 != p1)) OR ((NOT (p2 < p3)) AND f1)) AND (f1 OR (p1 IS NOT NULL)) AS out_val FROM t"
+    },
+    {
+      "id": "P1D_08",
+      "stratum": "D",
+      "category": "complex_predicates",
+      "mode": "LEGACY",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "p1",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "p2",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "p3",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "p4",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "p5",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "f1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "f2",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT (NOT (((p5 * 3L) >= (p3 + p2)) OR (p5 IS NULL))) OR ((p4 = p2) AND ((p4 > p4) OR (NOT f1))) AS out_val FROM t"
+    },
+    {
+      "id": "P1D_09",
+      "stratum": "D",
+      "category": "complex_predicates",
+      "mode": "ANSI",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "p1",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "p2",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "p3",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "p4",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "p5",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "f1",
+          "dtype": "BOOL",
+          "nullable": false
+        },
+        {
+          "name": "f2",
+          "dtype": "BOOL",
+          "nullable": false
+        }
+      ],
+      "sql": "SELECT (((p3 != p2) AND (NOT f1)) OR ((p1 < (p5 - p4)) AND f2)) AND ((NOT (p2 IS NULL)) OR (p1 <= (p4 - -1))) AS out_val FROM t"
+    },
+    {
+      "id": "P1D_10",
+      "stratum": "D",
+      "category": "complex_predicates",
+      "mode": "LEGACY",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "p1",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "p2",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "p3",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "p4",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "f1",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT (((p2 = (p3 * 1L)) AND (p4 > p4)) OR ((NOT (p2 >= 25L)) AND f1)) AND (f1 OR (p1 IS NOT NULL)) AS out_val FROM t"
+    },
+    {
+      "id": "P1D_11",
+      "stratum": "D",
+      "category": "complex_predicates",
+      "mode": "ANSI",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "p1",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "p2",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "p3",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "f1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "f2",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "f3",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT (NOT ((p2 < (p3 * p1)) OR (p3 IS NULL))) OR ((p3 <= (p2 + p3)) AND ((p2 != (p1 * p2)) OR (NOT f1))) AS out_val FROM t"
+    },
+    {
+      "id": "P1D_12",
+      "stratum": "D",
+      "category": "complex_predicates",
+      "mode": "LEGACY",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "p1",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "p2",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "p3",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "f1",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT (((p1 > (p3 * 7L)) AND (NOT f1)) OR ((p1 >= 25L) AND f1)) AND ((NOT (p2 IS NULL)) OR (p1 = p2)) AS out_val FROM t"
+    },
+    {
+      "id": "P1D_13",
+      "stratum": "D",
+      "category": "complex_predicates",
+      "mode": "ANSI",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "p1",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "p2",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "p3",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "f1",
+          "dtype": "BOOL",
+          "nullable": false
+        }
+      ],
+      "sql": "SELECT ((((p3 - p1) <= (p3 - p3)) AND (p3 != (p2 - p2))) OR ((NOT (p1 < (p2 * p1))) AND f1)) AND (f1 OR (p1 IS NOT NULL)) AS out_val FROM t"
+    },
+    {
+      "id": "P1D_14",
+      "stratum": "D",
+      "category": "complex_predicates",
+      "mode": "LEGACY",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "p1",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "p2",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "p3",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "p4",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "f1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "f2",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "f3",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT (NOT (((p1 * p3) >= (p1 + 7L)) OR (p4 IS NULL))) OR ((p3 = 100L) AND ((p3 > p2) OR (NOT f1))) AS out_val FROM t"
+    },
+    {
+      "id": "P1D_15",
+      "stratum": "D",
+      "category": "complex_predicates",
+      "mode": "ANSI",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "p1",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "p2",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "p3",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "p4",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "p5",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "f1",
+          "dtype": "BOOL",
+          "nullable": true
+        },
+        {
+          "name": "f2",
+          "dtype": "BOOL",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT ((((p2 * p2) != (p5 - p4)) AND (NOT f1)) OR ((p3 < 25) AND f2)) AND ((NOT (p2 IS NULL)) OR (p5 <= (p4 * 3))) AS out_val FROM t"
+    },
+    {
+      "id": "P1E_01",
+      "stratum": "E",
+      "category": "scale_a01_t10",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "c0",
+          "dtype": "INT32",
+          "nullable": false
+        }
+      ],
+      "sql": "SELECT (c0 - (-(((((c0 - (c0 * c0)) + ((c0 - c0) * c0)) + (c0 * 13)) + c0)))) AS out_val FROM t"
+    },
+    {
+      "id": "P1E_02",
+      "stratum": "E",
+      "category": "scale_a01_t16",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "c0",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN (c0 < (c0 + c0)) THEN (c0 + ((c0 - c0) + (c0 - 3L))) WHEN (c0 = (c0 - c0)) THEN ((c0 * c0) - (c0 + c0)) ELSE (((c0 + c0) - c0) + c0) END AS out_val FROM t"
+    },
+    {
+      "id": "P1E_03",
+      "stratum": "E",
+      "category": "scale_a02_t11",
+      "mode": "ANSI",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "c0",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c1",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT ((((c0 * c1) >= (c0 + (c0 - (c0 - c0)))) AND ((c1 + c0) > ((c0 - c1) + c1))) OR (NOT (c0 IS NOT NULL))) AS out_val FROM t"
+    },
+    {
+      "id": "P1E_04",
+      "stratum": "E",
+      "category": "scale_a02_t22",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "c0",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "c1",
+          "dtype": "INT64",
+          "nullable": false
+        }
+      ],
+      "sql": "SELECT ((c0 * c1) - (((c0 + c0) - c1) - (((c1 * 17L) + (c1 + c1)) + (((-(((((c0 + 5L) * c0) - (c1 + (c0 + 13L))) * (c1 * c0)))) - ((c1 + 7L) * c1)) - (c0 + c0))))) AS out_val FROM t"
+    },
+    {
+      "id": "P1E_05",
+      "stratum": "E",
+      "category": "scale_a03_t12",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "c0",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c1",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c2",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN (c0 < (c0 * c1)) THEN ((c0 + (c1 * c2)) + (-((c1 + c2)))) WHEN (c1 != (c1 - c0)) THEN (c0 + (c0 - c2)) ELSE (-((c1 - 2))) END AS out_val FROM t"
+    },
+    {
+      "id": "P1E_06",
+      "stratum": "E",
+      "category": "scale_a03_t28",
+      "mode": "LEGACY",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "c0",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c1",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c2",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT ((((c0 - (c1 - c2)) < ((-((((c2 + c0) - c2) + (c0 - -1L)))) - ((c0 - (c0 * (-((c2 - c0))))) - c1))) AND (((c2 * (c1 * c2)) + ((c0 + c0) * c2)) >= ((c2 * ((c1 - 17L) * (c2 - c1))) * (c2 + c0)))) OR (NOT (c0 IS NOT NULL))) AS out_val FROM t"
+    },
+    {
+      "id": "P1E_07",
+      "stratum": "E",
+      "category": "scale_a04_t14",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "c0",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c1",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c2",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c3",
+          "dtype": "INT32",
+          "nullable": false
+        }
+      ],
+      "sql": "SELECT (((c0 - c1) + (c2 + c3)) - (-((((c1 * c2) - (c3 * 7)) + ((-((c3 + c2))) - (c3 - (c1 + -3))))))) AS out_val FROM t"
+    },
+    {
+      "id": "P1E_08",
+      "stratum": "E",
+      "category": "scale_a04_t34",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "c0",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c1",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c2",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c3",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN (((c0 * c3) + c3) = (c2 + (c1 + 3L))) THEN (((c0 - c1) + (c2 * c3)) + (((c2 * c2) * (c0 * c1)) + (c1 * ((c0 * (c3 - c3)) - c1)))) WHEN ((-((c1 - c1))) != ((c3 * c0) + c2)) THEN (-(((-(((c1 * c2) - c1))) - ((c0 * c1) * (c2 + c3))))) ELSE ((((c2 + c3) * c2) - (-((c1 - (c2 + (c2 * c1)))))) - c2) END AS out_val FROM t"
+    },
+    {
+      "id": "P1E_09",
+      "stratum": "E",
+      "category": "scale_a05_t15",
+      "mode": "ANSI",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "c0",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c1",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c2",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c3",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c4",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT (((((c0 * c1) - (c2 + (c3 - c4))) <= (c0 - (c0 + (c1 + 11)))) AND ((c0 - c3) < ((c4 + 5) * c3))) OR (NOT (c0 IS NOT NULL))) AS out_val FROM t"
+    },
+    {
+      "id": "P1E_10",
+      "stratum": "E",
+      "category": "scale_a05_t38",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "c0",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "c1",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "c2",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "c3",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "c4",
+          "dtype": "INT64",
+          "nullable": false
+        }
+      ],
+      "sql": "SELECT (((c0 - c1) - (c2 - (c3 - c4))) + ((((c1 - c3) + c2) - ((c1 * c4) + (c4 - ((c1 - c2) - ((c1 * c2) - (c0 * c0)))))) + ((-((-(((((c3 + c2) * c2) + ((c0 + ((c4 - c0) + c2)) * c3)) + ((c2 - c2) - (c2 * 7L))))))) + (((((c1 * c0) - c3) - c1) - (c0 + c1)) - (c2 + c1))))) AS out_val FROM t"
+    },
+    {
+      "id": "P1E_11",
+      "stratum": "E",
+      "category": "scale_a06_t18",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "c0",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c1",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c2",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c3",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c4",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c5",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN (c3 >= (c1 * c2)) THEN (((c0 * (c1 * c2)) + (c3 - (c4 - c5))) + ((c0 - 7) * c5)) WHEN (c3 != (c5 - c3)) THEN (c2 * (c3 + 7)) ELSE (c4 - (c2 + c1)) END AS out_val FROM t"
+    },
+    {
+      "id": "P1E_12",
+      "stratum": "E",
+      "category": "scale_a06_t42",
+      "mode": "LEGACY",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "c0",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c1",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c2",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c3",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c4",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c5",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT (((((c0 - (c1 - c2)) - (c3 - (c4 - c5))) < ((c2 + ((((c2 - ((c5 + -1L) * c0)) * c5) * (c5 + c3)) * (((-((c1 - 5L))) * (c2 - 1L)) * (c1 * 5L)))) - (c3 * c4))) AND ((((-(((c0 * c1) * c4))) * (c5 * c1)) * ((c3 + c0) * c0)) >= (-(((c3 + (c1 - -3L)) + (c0 * (c5 - ((c4 * -7L) + c2)))))))) OR (NOT (c0 IS NOT NULL))) AS out_val FROM t"
+    },
+    {
+      "id": "P1E_13",
+      "stratum": "E",
+      "category": "scale_a07_t20",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "c0",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c1",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c2",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c3",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c4",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c5",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c6",
+          "dtype": "INT32",
+          "nullable": false
+        }
+      ],
+      "sql": "SELECT (((c0 + (c1 + c2)) * ((c3 + c4) * (c5 + c6))) - (-((((((c3 + c0) * (c2 + c5)) + ((c3 * (c4 * c6)) * (c4 + c4))) * c5) - ((c5 - c0) + c1))))) AS out_val FROM t"
+    },
+    {
+      "id": "P1E_14",
+      "stratum": "E",
+      "category": "scale_a07_t44",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "c0",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c1",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c2",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c3",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c4",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c5",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c6",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN ((c3 * (c4 - c2)) > (-(((c5 - c0) - c3)))) THEN (((c0 + (c1 * c2)) - ((c3 - c4) - (c5 + c6))) + (((c6 - c3) * ((c1 * c6) * c4)) * ((((c0 * c3) * c0) - (c2 + c6)) + (c5 + c5)))) WHEN (((c1 + c6) * c5) != (c5 * (-((c2 + c6))))) THEN (((c2 - 5L) + (-(((c6 * (c2 * (c4 + c3))) - ((c3 + c1) - c6))))) + (c0 * 2L)) ELSE ((-((((c6 + 3L) * c3) - (c5 + (c0 * 7L))))) * (c3 + ((c6 + c2) + (c3 + c0)))) END AS out_val FROM t"
+    },
+    {
+      "id": "P1E_15",
+      "stratum": "E",
+      "category": "scale_a08_t16",
+      "mode": "ANSI",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "c0",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c1",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c2",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c3",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c4",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c5",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c6",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c7",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT ((((((c0 + c1) * (c2 + c3)) - ((c4 * c5) * (c6 + c7))) = (c3 * (c1 + c2))) AND ((c6 * 7) < (c5 - 1))) OR (NOT (c0 IS NOT NULL))) AS out_val FROM t"
+    },
+    {
+      "id": "P1E_16",
+      "stratum": "E",
+      "category": "scale_a08_t36",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "c0",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "c1",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "c2",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "c3",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "c4",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "c5",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "c6",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "c7",
+          "dtype": "INT64",
+          "nullable": false
+        }
+      ],
+      "sql": "SELECT ((((c0 - c1) * (c2 * c3)) - ((c4 * c5) * (c6 - c7))) - (((c6 - c2) - ((((c3 * 1L) + c5) * ((c2 * c7) + c1)) * ((c1 * 1L) * (c6 + c5)))) - (((c6 - c3) - (c7 * ((((c1 + c7) + c4) * c3) * (-((c5 * (c6 - c1))))))) + ((-((c1 - c5))) + ((c6 + -1L) + c4))))) AS out_val FROM t"
+    },
+    {
+      "id": "P1E_17",
+      "stratum": "E",
+      "category": "scale_a09_t19",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "c0",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c1",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c2",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c3",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c4",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c5",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c6",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c7",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c8",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN (c3 <= (c6 + -1)) THEN ((((c0 + c1) * (c2 - c3)) + ((c4 - c5) + (c6 * (c7 + c8)))) + ((c4 - c1) + c7)) WHEN (c7 <= (c4 * -7)) THEN (c8 + (c7 * c5)) ELSE ((c5 - c1) + c3) END AS out_val FROM t"
+    },
+    {
+      "id": "P1E_18",
+      "stratum": "E",
+      "category": "scale_a09_t40",
+      "mode": "LEGACY",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "c0",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c1",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c2",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c3",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c4",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c5",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c6",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c7",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c8",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT ((((((c0 * c1) * (c2 - c3)) - ((c4 - c5) + (c6 * (c7 * c8)))) > (((c8 * (c2 * (c7 - c0))) - c7) - ((c7 * (c4 * (-(((-((c0 * c8))) + (c4 * c5)))))) + (c3 - -3L)))) AND ((c8 * ((c4 - -3L) * (((c6 - c3) - (c5 - -3L)) + c0))) < (-((((c8 + c8) + (c5 * -1L)) * (c5 - (c2 * c1))))))) OR (NOT (c0 IS NOT NULL))) AS out_val FROM t"
+    },
+    {
+      "id": "P1E_19",
+      "stratum": "E",
+      "category": "scale_a10_t24",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "c0",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c1",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c2",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c3",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c4",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c5",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c6",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c7",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c8",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c9",
+          "dtype": "INT32",
+          "nullable": false
+        }
+      ],
+      "sql": "SELECT ((((c0 * c1) + (c2 - (c3 - c4))) - ((c5 - c6) + (c7 + (c8 - c9)))) - ((c6 * (c0 - -1)) * (c1 - ((c8 - (c7 + c2)) * (((c4 * (c5 - c0)) * (c4 * c4)) * (-((c9 + c3)))))))) AS out_val FROM t"
+    },
+    {
+      "id": "P1E_20",
+      "stratum": "E",
+      "category": "scale_a10_t46",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "c0",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c1",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c2",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c3",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c4",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c5",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c6",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c7",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c8",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c9",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN ((-((c7 * c5))) != ((c0 - 11L) + (c9 + c2))) THEN ((((c0 * c1) - (c2 - (c3 - c4))) - ((c5 - c6) * (c7 - (c8 * c9)))) + (-((((c0 * (c9 + c0)) * (c1 * (c2 + ((c3 * (c9 * c2)) - c7)))) + c6)))) WHEN ((c0 * (c3 - c1)) < (c8 - (c3 - (c5 * 13L)))) THEN ((c6 - ((c1 - c3) - c0)) + ((((c1 + (c1 - c1)) - c0) * (c1 * c4)) + c1)) ELSE (c6 - (((-((c4 + 3L))) + (-(((c9 - c7) * c2)))) - (c0 - (c2 - c6)))) END AS out_val FROM t"
+    },
+    {
+      "id": "P1E_21",
+      "stratum": "E",
+      "category": "scale_a06_t26",
+      "mode": "ANSI",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "c0",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c1",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c2",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c3",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c4",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c5",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT (((((c0 + (c1 + c2)) + (c3 - (c4 - c5))) < (((c5 - (c2 * c0)) * (c2 * c2)) + (c0 + (c2 + (c4 - 17))))) AND ((-(((-((c5 + c2))) + c5))) > (-((-((c1 + (c1 - 1)))))))) OR (NOT (c0 IS NOT NULL))) AS out_val FROM t"
+    },
+    {
+      "id": "P1E_22",
+      "stratum": "E",
+      "category": "scale_a07_t30",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "c0",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "c1",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "c2",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "c3",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "c4",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "c5",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "c6",
+          "dtype": "INT64",
+          "nullable": false
+        }
+      ],
+      "sql": "SELECT (((c0 * (c1 - c2)) + ((c3 + c4) * (c5 * c6))) + ((-((-((((c2 + 3L) + c1) + (c0 * (c1 - -3L))))))) - (-((((c0 - ((c1 + c2) + c5)) + ((((c5 - c2) - c2) * (c5 - -1L)) - ((c3 + (c2 + c5)) - (c6 * 5L)))) * c5))))) AS out_val FROM t"
+    },
+    {
+      "id": "P1E_23",
+      "stratum": "E",
+      "category": "scale_a08_t32",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "c0",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c1",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c2",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c3",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c4",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c5",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c6",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "c7",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN ((c4 + c0) > (c7 * (c6 - c4))) THEN ((((c0 * c1) + (c2 - c3)) - ((c4 + c5) * (c6 + c7))) + (c4 - (((c2 + c6) * c7) + (c4 - (c0 - c3))))) WHEN ((c5 - 11) = (c5 + (c2 + c0))) THEN (c0 - ((c1 * c3) * (c3 + ((c3 * -1) - c1)))) ELSE ((((-(((c5 - c1) + c3))) - c6) * c5) - c4) END AS out_val FROM t"
+    },
+    {
+      "id": "P1E_24",
+      "stratum": "E",
+      "category": "scale_a09_t42",
+      "mode": "LEGACY",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "c0",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c1",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c2",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c3",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c4",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c5",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c6",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c7",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "c8",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT ((((((c0 + c1) * (c2 - c3)) + ((c4 * c5) - (c6 + (c7 * c8)))) != (((((c4 + c5) * (c4 * c3)) - c4) - (c6 - ((c0 * (c3 * c3)) * c6))) * ((c5 * c2) - (c6 + ((c1 - c0) * c2))))) AND ((((-((c1 + (c2 + c0)))) * c6) - (-((c3 - 17L)))) >= ((-(((c2 - (c2 + 7L)) * ((c5 - c5) * c1)))) - (c5 + c4)))) OR (NOT (c0 IS NOT NULL))) AS out_val FROM t"
+    },
+    {
+      "id": "P1E_25",
+      "stratum": "E",
+      "category": "scale_a10_t48",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "c0",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c1",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c2",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c3",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c4",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c5",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c6",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c7",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c8",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "c9",
+          "dtype": "INT32",
+          "nullable": false
+        }
+      ],
+      "sql": "SELECT ((((c0 + c1) + (c2 - (c3 * c4))) * ((c5 - c6) - (c7 + (c8 - c9)))) - ((((((c9 + c2) - c8) + (c9 * c3)) + (-((c3 * (c5 + 17))))) * ((c5 + c2) - (((((c0 + 17) + c0) * (-((c5 - c8)))) + c7) - (((c0 + (c2 + c9)) + (c9 + 7)) - c4)))) + (((c4 * (c9 - c3)) + c7) + (((c0 + c1) + (c4 * (c5 - -3))) + ((-(((c9 - c2) * c7))) - (c1 * c8)))))) AS out_val FROM t"
+    },
+    {
+      "id": "P1F_01",
+      "stratum": "F",
+      "category": "ident_collision",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "len",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "result",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "n",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "i",
+          "dtype": "INT32",
+          "nullable": false
+        }
+      ],
+      "sql": "SELECT (`len` + `result`) - (`n` * 5) AS out_val FROM t"
+    },
+    {
+      "id": "P1F_02",
+      "stratum": "F",
+      "category": "ident_collision",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "lane",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "tile",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "mask",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "ncols",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN lane > tile THEN (mask + ncols) * 7L ELSE (lane - ncols) + tile END AS out_val FROM t"
+    },
+    {
+      "id": "P1F_03",
+      "stratum": "F",
+      "category": "ident_collision",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "known",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "args",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "now",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "over",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN (known IS NOT NULL) AND (args <= now) THEN (known - args) ELSE (now + over) END AS out_val FROM t"
+    },
+    {
+      "id": "P1F_04",
+      "stratum": "F",
+      "category": "ident_collision",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "eval_tile8",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "run_batch",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "v_add",
+          "dtype": "INT64",
+          "nullable": false
+        },
+        {
+          "name": "err",
+          "dtype": "INT64",
+          "nullable": false
+        }
+      ],
+      "sql": "SELECT (eval_tile8 + run_batch) - (v_add * 5L) AS out_val FROM t"
+    },
+    {
+      "id": "P1F_05",
+      "stratum": "F",
+      "category": "ident_collision",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "Chunk",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "Bytes",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "Out_Valid",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "Ovf",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN `Chunk` > `Bytes` THEN (`Out_Valid` + `Ovf`) * 3 ELSE (`Chunk` - `Ovf`) + `Bytes` END AS out_val FROM t"
+    },
+    {
+      "id": "P1F_06",
+      "stratum": "F",
+      "category": "ident_collision",
+      "mode": "ANSI",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "chunk",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "bytes",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "k",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "nrows",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT ((chunk >= bytes) AND (k != 0L)) OR ((nrows IS NULL) AND (chunk <= k)) AS out_val FROM t"
+    },
+    {
+      "id": "P1F_07",
+      "stratum": "F",
+      "category": "ident_collision",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "out_valid",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "encoded",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "mask",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "lane",
+          "dtype": "INT32",
+          "nullable": false
+        }
+      ],
+      "sql": "SELECT (out_valid + encoded) - (mask * 5) AS out_val FROM t"
+    },
+    {
+      "id": "P1F_08",
+      "stratum": "F",
+      "category": "ident_collision",
+      "mode": "LEGACY",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "result",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "len",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "tile",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "n",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT ((result >= len) AND (tile != 0)) OR ((n IS NULL) AND (result <= tile)) AS out_val FROM t"
+    },
+    {
+      "id": "P1F_09",
+      "stratum": "F",
+      "category": "ident_collision",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "i",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "k",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "n",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "ncols",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN (`i` IS NOT NULL) AND (`k` <= `n`) THEN (`i` - `k`) ELSE (`n` + `ncols`) END AS out_val FROM t"
+    },
+    {
+      "id": "P1F_10",
+      "stratum": "F",
+      "category": "ident_collision",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "row",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "col",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "val",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "acc",
+          "dtype": "INT32",
+          "nullable": false
+        }
+      ],
+      "sql": "SELECT (row + col) - (val * 5) AS out_val FROM t"
+    },
+    {
+      "id": "P1F_11",
+      "stratum": "F",
+      "category": "ident_collision",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "tmp",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "ctx",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "spec",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "proof",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN tmp > ctx THEN (spec + proof) * 2L ELSE (tmp - proof) + ctx END AS out_val FROM t"
+    },
+    {
+      "id": "P1F_12",
+      "stratum": "F",
+      "category": "ident_collision",
+      "mode": "LEGACY",
+      "expected_out_dtype": "BOOL",
+      "schema": [
+        {
+          "name": "bits",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "valid",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "active",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "take",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT ((bits >= valid) AND (active != 0)) OR ((take IS NULL) AND (bits <= active)) AS out_val FROM t"
+    },
+    {
+      "id": "P1F_13",
+      "stratum": "F",
+      "category": "ident_collision",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "src",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "dst",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "buf",
+          "dtype": "INT32",
+          "nullable": false
+        },
+        {
+          "name": "hdr",
+          "dtype": "INT32",
+          "nullable": false
+        }
+      ],
+      "sql": "SELECT (`src` + `dst`) - (`buf` * 7) AS out_val FROM t"
+    },
+    {
+      "id": "P1F_14",
+      "stratum": "F",
+      "category": "ident_collision",
+      "mode": "LEGACY",
+      "expected_out_dtype": "INT64",
+      "schema": [
+        {
+          "name": "u8",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "i32",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "i64",
+          "dtype": "INT64",
+          "nullable": true
+        },
+        {
+          "name": "usize",
+          "dtype": "INT64",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN u8 > i32 THEN (i64 + usize) * 2L ELSE (u8 - usize) + i32 END AS out_val FROM t"
+    },
+    {
+      "id": "P1F_15",
+      "stratum": "F",
+      "category": "ident_collision",
+      "mode": "ANSI",
+      "expected_out_dtype": "INT32",
+      "schema": [
+        {
+          "name": "out",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "res",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "ret",
+          "dtype": "INT32",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "dtype": "INT32",
+          "nullable": true
+        }
+      ],
+      "sql": "SELECT CASE WHEN (out IS NOT NULL) AND (res <= ret) THEN (out - res) ELSE (ret + status) END AS out_val FROM t"
+    }
+  ]
+}
