@@ -324,7 +324,7 @@ log(json.dumps(CAPS, indent=1))
 # ------------------- embedded sources and verified Rattle artifact -----------
 # Embedded (zlib + base64) so a single notebook import is fully reproducible, even
 # though Free Edition restricts outbound internet to trusted domains.
-#   c_compress_baseline.c : Zu67/rattle-columnar@main rattle_simd_compress/bench/c_compress_baseline.c (G2-B)
+#   c_compress_baseline.c : columnar/rattle_simd_compress/bench/c_compress_baseline.c (G2-B)
 #   compress_worker       : verified G2-B worker, sha256 a3769992...4d6b (matches committed G2-B results meta)
 C_COMPRESS_SRC_Z = (
     "eNrtV1lv20YQftevGMCoQUqiI54i4QNIXCMo4KSFDRdpgpagyJW0CLVUeeho4//eWV6iZNGxFElGGvNBFHfnnm9mZ4880qeM"
@@ -933,7 +933,7 @@ EXPECTED_SHA256 = {
 RATTLE_MANIFEST = {
     "artifact": "compress_worker",
     "sha256": EXPECTED_SHA256["compress_worker"],
-    "source_repo": "Zu67/rattle-columnar",
+    "source_repo": "columnar/",
     "source_path": "rattle_simd_compress/bench/worker/src/main.rt",
     "milestone": "G2-B (branchless verified AVX-512 batch filter, independent review approved 5fde5f83)",
     "target": "x86-64-v4+vbmi2+vnni+vpopcntdq (static-pie ELF x86-64)",

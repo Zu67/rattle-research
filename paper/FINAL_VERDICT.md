@@ -7,7 +7,7 @@
 
 ## One-paragraph verdict
 
-The original hypothesis — *automatically generate formally verified, hardware-optimized machine code from high-level data transformations that **consistently matches or outperforms** expert-written native implementations* — **fails as stated**. The correctness half holds for kernels that pass `rattle theorem` + `rattle verdict -O3` and live PySpark 4.0.1 differential checks: **0 wrong answers** on a frozen 120-query unseen suite. Completeness fails the pre-registered >=95% target (**66/120 = 55.0%**). All **54** failures fall into **8 distinct failure codes** in the extraction driver and code/proof generator; because **35/39 (89.7%)** of post-extraction SIMD (Variant E) theorem failures prove under scalar Variant A, the shortfall appears driven by localized generator/driver bugs rather than an AnTT scalability wall (a hypothesis that still requires fixing those bugs and re-running on a fresh suite to confirm). Performance is mixed and must be quoted with the competitor named: verified fused Rattle **beats `zlib-ng` and stock `zlib`** with C AVX-512, **loses most cells to fused `libdeflate` + inline C AVX-512** because per-tile `asm fn` call-marshaling is 8.6x slower than an inlined C kernel, and verified projection PIEs beat C only on the **file-I/O process boundary**, not on kernel compute. Databricks Free Edition (ARM64) could not run x86-64 verified Rattle. A rigorous mixed/negative result is the deliverable.
+The original hypothesis — *automatically generate formally verified, hardware-optimized machine code from high-level data transformations that **consistently matches or outperforms** expert-written native implementations* — **fails as stated**. The correctness half holds for kernels that pass `rattle theorem` + `rattle verdict -O3` and live PySpark 4.0.1 differential checks: **0 wrong answers** on a frozen 120-query unseen suite. Completeness fails the pre-registered >=95% target (**66/120 = 55.0%**). All **54** failures fall into **8 distinct failure codes** in the extraction driver and code/proof generator; because **35/39 (89.7%)** of post-extraction SIMD (Variant E) theorem failures prove under scalar Variant A, the shortfall appears driven by localized generator/driver bugs rather than an AnTT scalability wall (a hypothesis that still requires fixing those bugs and re-running on a fresh suite to confirm). Performance is mixed and must be quoted with the competitor named: verified fused Rattle vs `zlib-ng` and stock `zlib` with C AVX-512 is a consistent win, **loses most cells to fused `libdeflate` + inline C AVX-512** because per-tile `asm fn` call-marshaling is 8.6x slower than an inlined C kernel, and Phase 3 FIFO-vs-C-file-I/O timings are **descriptive only** (not an apples-to-apples comparison; high run-to-run variance), not a kernel win over in-process C. Databricks Free Edition (ARM64) could not run x86-64 verified Rattle. A rigorous mixed/negative result is the deliverable.
 
 ---
 
@@ -69,8 +69,8 @@ Zero `axiom`/`admit`/`sorry`/`unsafe`/`--unproved` on the fused pipeline.
 | Full-toolchain pytest (Phase 3 snapshot) | **368/368**, **0 skipped** | same |
 | `execute_sql` differential | **18/18** | same |
 | `test_phase3_bench.py` | **20/20** | same |
-| 1M `int32_ansi_add` Variant E FIFO `--worker` vs C file-I/O | **11.311 ms vs 15.260 ms** | [`spark/docs/phase3_bottleneck_analysis.md`](../spark/docs/phase3_bottleneck_analysis.md) |
-| 1M `g1_case_gt100` Variant E FIFO vs C file-I/O | **13.540 ms vs 13.800 ms** | same |
+| 1M `int32_ansi_add` FIFO `--worker` vs C file-I/O | **Descriptive only** (not apples-to-apples vs C). Recorded table: E 11.311 ms, C 15.260 ms. Symmetric rerun of the same code: C 15.275 ms, scalar A 11.000 ms, SIMD E 12.121 ms. Earlier run: C 13.776 ms, E 15.260 ms. | [`spark/docs/phase3_bottleneck_analysis.md`](../spark/docs/phase3_bottleneck_analysis.md) |
+| 1M `g1_case_gt100` Variant E FIFO vs C file-I/O | 13.540 ms vs 13.800 ms — **descriptive only**, within noise on a loaded box | same |
 
 The Phase 3 harness refuses `.so` artifacts. `--stream` proved and was slower than FIFO (documented negative). `mmap` is rejected by the theorem prover.
 
@@ -102,7 +102,7 @@ Do not attribute the `zlib-ng`/`zlib` wins solely to our codegen: ablation (a) a
 
 ### 3. Verified projections vs in-process C (Phase 3)
 
-FIFO `--worker` Variant E beats C **file-I/O** on 1M add (11.311 vs 15.260 ms) and is within noise on CASE (13.540 vs 13.800). C **wins** 1M `a*b+c` (13.714 vs 19.961 ms) and five-col CASE (28.143 vs 34.440 ms). These are process+I/O-bound. In-process unproved C kernels are **1.086–5.762 ms** at 1M — roughly 10x faster. Historical G1-B `unproved-so` E/C is **116.3%–224.3%**. Variant E **trails Variant A** on the verified FIFO worker in **8/8** cells for the same `asm fn` reason. Closing the kernel gap requires an upstream Rattle inliner or a fused tile, not more Python harness work. A known worker-mode edge case (overflow exit code 0 vs expected 10) remains open and fails closed.
+FIFO `--worker` vs C **file-I/O** is **descriptive only**, not an apples-to-apples speed comparison against C (different process and I/O boundary). The recorded 1M `a + b` table row (E 11.311 ms vs C 15.260 ms) is one noisy sample: a symmetric rerun of the same code gave C 15.275 ms, scalar A 11.000 ms, SIMD E 12.121 ms, and an earlier run of the same code gave C 13.776 ms and E 15.260 ms. On the recorded table, C is faster on 1M `a*b+c` (13.714 vs 19.961 ms) and five-col CASE (28.143 vs 34.440 ms); CASE `a>100` is within noise (13.540 vs 13.800). These timings are process+I/O-bound. In-process unproved C kernels are **1.086–5.762 ms** at 1M — roughly 10x faster. Historical G1-B `unproved-so` E/C is **116.3%–224.3%**. Variant E **trails Variant A** on the verified FIFO worker in **8/8** cells for the same `asm fn` reason. Closing the kernel gap requires an upstream Rattle inliner or a fused tile, not more Python harness work. A known worker-mode edge case (overflow exit code 0 vs expected 10) remains open and fails closed.
 
 ### 4. No verified-Rattle-vs-Photon number (Phase 4)
 
@@ -124,7 +124,7 @@ Per-query, proof-producing compilation of a restricted Spark SQL projection dial
 - **Yes:** stock `zlib 1.3.1` + C AVX-512 (2.73x–3.19x / 2.52x–3.26x).
 - **Yes:** memory vs unfused materialize (2.80x peak RSS).
 - **Mixed / mostly no:** fused `libdeflate` + inline C AVX-512 (10/25 committed, 8/25 quiet-box; Axis-1 and Zipf L6/L9 are losses).
-- **Narrow yes / kernel no:** verified PIE vs C file-I/O on 1M add and CASE; **no** vs in-process `clang -O3`.
+- **Descriptive only / kernel no:** FIFO vs C file-I/O is not an apples-to-apples comparison (high 1M `a + b` variance); **no** vs in-process `clang -O3`.
 - **No:** Photon (not run on ARM64).
 
 **Q3. What mathematical guarantees do we provide that those implementations do not?**

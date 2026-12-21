@@ -4,7 +4,7 @@
 
 This revision replaces the earlier 4-vCPU cloud-VM report, which never executed Rattle or Spark. Everything below was run on this box: the real `rattle theorem` + `rattle verdict -O3` binaries, real local PySpark `local[8]`, and the C / C++ / Rust / DuckDB / Polars / PyArrow baselines. The cloud-VM raw files (`results/bench_trillion.*`, `results/hardware_profile_cloud_vm_4vcpu.json`, `scaling_chart.svg`) are kept for provenance only and are **not** the numbers of this run.
 
-Repository: `Zu67/rattle-columnar`, additive directory `rattle_trillion_row/` only. Existing crates and files outside it were not modified.
+Location: the columnar benchmark suite (`columnar/`), additive directory `rattle_trillion_row/` only. Existing crates and files outside it were not modified.
 
 ---
 

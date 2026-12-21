@@ -15,11 +15,11 @@ We ask whether high-level data transformations can be compiled automatically int
 
 **Fused pipeline vs SOTA (Phase 2, `columnar/rattle_fused_sota/`).** The outer streaming zlib decompress + filter + projection pipeline is Level-5 verified (scalar + AVX-512): **7/7** mutation kills plus **6** independent AVX-512 mutant kills, **46/46** differential tests, quiet-box **261/261** row-count + SHA-256 parity PASS. Against fused `zlib-ng 2.2.4` + C AVX-512, Rattle AVX-512 wins **25/25** cells (**1.26×–1.98×** committed JSON; **1.29×–2.14×** quiet-box rerun). Against fused `libdeflate 1.23` + C AVX-512 the split is **10/25 wins / 15/25 losses** committed (**8/25** wins on quiet-box rerun). L2-streaming fusion cuts peak RSS **2.80×** (`600.9 → 214.9 MB`, reproduced identically). The residual loss vs fused `libdeflate` is per-tile `asm fn` call-marshaling (5 ABI calls + `vzeroupper` + stack `[i64; 8]`), not the verified inflate engine.
 
-**Verified-executable projections (Phase 3, `spark/docs/phase3_bottleneck_analysis.md`).** `F-090` is closed. Full-toolchain **368/368** pytest (0 skipped), **18/18** `execute_sql` differential, **20/20** `test_phase3_bench.py`. On the `rattle verdict -O3` static-PIE FIFO `--worker` vs C file-I/O at 1M rows: Variant E `int32_ansi_add` **11.311 ms** vs C **15.260 ms**; Variant E `g1_case_gt100` **13.540 ms** vs C **13.800 ms**. These are process+I/O-bound comparisons. In-process unproved C kernels remain ~10× faster (1.086–5.762 ms); Variant E trails Variant A on FIFO `--worker` in **8/8** query/size cells because Rattle `3237c1496` does not inline `asm fn`.
+**Verified-executable projections (Phase 3, `spark/docs/phase3_bottleneck_analysis.md`).** `F-090` is closed. Full-toolchain **368/368** pytest (0 skipped), **18/18** `execute_sql` differential, **20/20** `test_phase3_bench.py`. FIFO `--worker` vs C file-I/O is **descriptive only** (different process and I/O boundary; not an apples-to-apples speed comparison against C). The recorded 1M `int32_ansi_add` table row (Variant E **11.311 ms**, C **15.260 ms**) is one noisy sample: a symmetric rerun of the same code gave C 15.275 ms, scalar A 11.000 ms, SIMD E 12.121 ms, and an earlier run of the same code gave C 13.776 ms and E 15.260 ms. Variant E `g1_case_gt100` was 13.540 ms vs C 13.800 ms on the recorded table. In-process unproved C kernels remain ~10× faster (1.086–5.762 ms); Variant E trails Variant A on FIFO `--worker` in **8/8** query/size cells because Rattle `3237c1496` does not inline `asm fn`.
 
 **Real-world (Phase 4, `benchmarks/phase4_databricks/`).** Databricks Free Edition run `<REDACTED>` (ARM Neoverse-V1, Photon locked ON, 0 correctness failures) cannot execute x86-64 verified Rattle. No Rattle-vs-Photon number exists. No cross-hardware claims are made.
 
-The strong form of the hypothesis — *consistently matches or outperforms expert native code* — is **not supported**. The correctness half holds for kernels that pass verification and differential checks, with fail-closed incompleteness. The performance half is mixed: verified fused Rattle beats `zlib-ng` and stock `zlib`, loses most cells to fused `libdeflate` + inline C AVX-512, and verified projection PIEs beat C only on the file-I/O boundary, not on kernel compute.
+The strong form of the hypothesis — *consistently matches or outperforms expert native code* — is **not supported**. The correctness half holds for kernels that pass verification and differential checks, with fail-closed incompleteness. The performance half is mixed: verified fused Rattle vs `zlib-ng` and stock `zlib` is a consistent win, loses most cells to fused `libdeflate` + inline C AVX-512, and Phase 3 FIFO-vs-C-file-I/O timings are **descriptive only**, not a kernel win over in-process C.
 
 ## 1. Introduction
 
@@ -150,16 +150,16 @@ Live box (pinned Rattle `3237c1496`, medians of 5 after 1 warmup). Source: `spar
 | 100k | five-col CASE | A | 3.260 | 2.955 | 2.159 | 2.109 | 3.225 | 0.3811 |
 | 100k | five-col CASE | E | 10.006 | 3.478 | 2.482 | 2.911 | 3.225 | 0.3811 |
 | 1M | `a + b` (`int32_ansi_add`) | A | 3.090 | 3.877 | 12.740 | 9.323 | 15.260 | 1.0857 |
-| 1M | `a + b` (`int32_ansi_add`) | E | 5.705 | 3.183 | 12.977 | **11.311** | **15.260** | 1.0857 |
+| 1M | `a + b` (`int32_ansi_add`) | E | 5.705 | 3.183 | 12.977 | 11.311 | 15.260 | 1.0857 |
 | 1M | `a * b + c` | A | 3.372 | 4.947 | 18.937 | 17.516 | 13.714 | 2.0204 |
 | 1M | `a * b + c` | E | 6.543 | 3.490 | 24.290 | 19.961 | 13.714 | 2.0204 |
 | 1M | CASE `a>100` (`g1_case_gt100`) | A | 4.139 | 4.773 | 19.363 | 11.037 | 13.800 | 2.1754 |
-| 1M | CASE `a>100` (`g1_case_gt100`) | E | 6.199 | 4.606 | 17.067 | **13.540** | **13.800** | 2.1754 |
+| 1M | CASE `a>100` (`g1_case_gt100`) | E | 6.199 | 4.606 | 17.067 | 13.540 | 13.800 | 2.1754 |
 | 1M | five-col CASE | A | 3.844 | 3.845 | 26.513 | 29.173 | 28.143 | 5.7618 |
 | 1M | five-col CASE | E | 11.222 | 4.294 | 29.982 | 34.440 | 28.143 | 5.7618 |
 
 **Honest reading.**
-- FIFO `--worker` Variant E beats C **file-I/O** on 1M `int32_ansi_add` (11.311 vs 15.260 ms) and is within noise on 1M CASE (13.540 vs 13.800 ms). C wins 1M `a * b + c` (13.714 vs 19.961) and five-col CASE (28.143 vs 34.440).
+- FIFO `--worker` vs C **file-I/O** is **descriptive only**, not an apples-to-apples speed comparison against C. The recorded 1M `int32_ansi_add` row (E 11.311 vs C 15.260 ms) is one noisy sample; a symmetric rerun of the same code gave C 15.275 ms, scalar A 11.000 ms, SIMD E 12.121 ms, and an earlier run of the same code gave C 13.776 ms and E 15.260 ms. On the recorded table, 1M CASE is within noise (13.540 vs 13.800 ms); C is faster on 1M `a * b + c` (13.714 vs 19.961) and five-col CASE (28.143 vs 34.440).
 - Variant E **trails Variant A** on FIFO `--worker` in 8/8 cells. Real verdict `objdump` shows `call rattle_simd_lib::v_*` + `vzeroupper` + stack-tile gather/scatter; Rattle `3237c1496` puts a stub on every `asm fn` and does not inline it (`compiler/proving/prover/src/link/stubs.rt`).
 - C kernel-only (unproved `.so`, decoded buffers) is 1.086–5.762 ms at 1M — most of the file-I/O time is process and I/O, not `vpaddd`. Charter forbids substituting those `.so` times as verified-executable performance.
 - Box load average was 6–7; small differences are noise. Non-blocking `F-098` P2: worker overflow replies currently fail closed (exit 0 vs required 10).
@@ -240,7 +240,7 @@ A per-query translation of Spark-dialect projection expressions into kernels tha
 - **Yes, vs stock `zlib 1.3.1` + C AVX-512:** 13/13 cells, 2.73×–3.19× (2.52×–3.26× quiet-box).
 - **Yes, memory:** 2.80× peak RSS reduction vs unfused Rattle materialize (600.9 → 214.9 MB), reproduced.
 - **Mixed, vs fused `libdeflate 1.23` + inline C AVX-512:** 10/25 committed wins (8/25 quiet-box). Robust wins only on high-entropy SplitMix64 (1.15×–1.25×). Axis-1 sizes and Zipf L6/L9 are `libdeflate` wins. Root cause: our AVX-512 filter+project is 8.6× slower than inline C (`82.5 vs 9.6 ms`) due to per-tile `asm fn` marshaling, while upstream `zip::decompress` itself is **faster** than `libdeflate` (1.21× / 1.10×).
-- **Narrow, vs C file-I/O on the verified PIE:** 1M `int32_ansi_add` E worker 11.311 vs C 15.260 ms; 1M CASE 13.540 vs 13.800 ms. **No**, vs in-process fair C: G1-B unproved-so E/C 116.3%–224.3%; C kernel-only at 1M is 1.09–5.76 ms.
+- **Descriptive only, vs C file-I/O on the verified PIE:** not apples-to-apples (high 1M `a + b` variance: recorded E 11.311 / C 15.260 ms; symmetric rerun C 15.275 / A 11.000 / E 12.121 ms; earlier run C 13.776 / E 15.260 ms). **No**, vs in-process fair C: G1-B unproved-so E/C 116.3%–224.3%; C kernel-only at 1M is 1.09–5.76 ms.
 - **No** vs Photon: Phase 4 could not run verified Rattle.
 
 **Q3. What mathematical guarantees do we provide that those implementations do not?**

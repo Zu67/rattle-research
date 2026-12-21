@@ -261,7 +261,7 @@ def main() -> None:
 
     report = {
         "experiment": "EXP-008",
-        "source_commit": "Zu67/rattle-spark@f29e4c0cf6ab8949bb5a3bd3bb7583241867ca17",
+        "source_commit": "spark@f29e4c0cf6ab8949bb5a3bd3bb7583241867ca17",
         "recorded_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "command": " ".join([Path(sys.executable).name] + sys.argv),
         "protocol": {
@@ -288,7 +288,7 @@ def main() -> None:
     report.update(bench_files(args, engines))
     if args.pyarrow:
         if not args.spark_src:
-            raise SystemExit("--pyarrow needs --spark-src (rattle-spark checkout at f29e4c0c)")
+            raise SystemExit("--pyarrow needs --spark-src (spark/ workspace at f29e4c0c)")
         report["pyarrow_and_python_codec"] = bench_pyarrow(args)
     report["machine"]["loadavg_end"] = [round(x, 2) for x in os.getloadavg()]
     Path(args.out).write_text(json.dumps(report, indent=1) + "\n")

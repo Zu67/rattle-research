@@ -405,12 +405,12 @@ def prove_or_refuse(
     cache_dir: Path,
     mode: BenchMode,
 ) -> dict[str, Any]:
-    """Compile+prove the static-PIE, or record that verified claims are pending."""
+    """Compile+prove the static-PIE, or record that Rattle was skipped on this VM."""
     if mode.allow_unverified_proxy:
         source = generate_program(project, spec_project=spec, variant=variant)
         return {
             "status": "skipped-no-rattle",
-            "label": "pending-box-rattle",
+            "label": "skipped-no-rattle",
             "proved": False,
             "source": source,
             "compile_seconds": None,

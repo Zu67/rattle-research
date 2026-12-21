@@ -1,6 +1,6 @@
 {
  "experiment": "EXP-008",
- "source_commit": "Zu67/rattle-spark@f29e4c0cf6ab8949bb5a3bd3bb7583241867ca17",
+ "source_commit": "spark@f29e4c0cf6ab8949bb5a3bd3bb7583241867ca17",
  "recorded_at_utc": "2026-12-20T21:08:22+00:00",
  "command": "python bench_exp008.py --data full/data --fused-c full/native_case --copy full/copy_baseline --trials 5 --repeats 9 --disk-dir full/disk --shm-dir /dev/shm/exp008_repro --out full/raw_samples.json --proved-f29 /tmp/independent-audit/inc5/bench/proved_f29 --ebe6dfc /tmp/independent-audit/inc5/bench/proved_ebe --pyarrow --spark-src src",
  "protocol": {
