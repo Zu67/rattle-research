@@ -1,6 +1,6 @@
 # Track 3 Report: Hardware-Specific Optimization & Multi-Implementation Dispatch
 
-**Repo:** `Zu67/rattle-columnar`  
+**Suite:** the columnar benchmark suite (`columnar/`)  
 **Branch:** `feat/track3-hw-dispatch` (strictly additive under `rattle_hw_dispatch/`)  
 **Date of this VM run:** 2026-12-21  
 

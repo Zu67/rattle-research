@@ -1,8 +1,8 @@
 # Phase 3 prep — bottleneck analysis and low-IPC verified boundary
 
 **This VM date:** 2026-12-21  
-**Rattle on this VM:** not installed. Verified-PIE timings are **pending box-Rattle**.  
-**What was measured here:** generated source, `rustc -C opt-level=3 -C target-cpu=native -C lto=fat` LLVM proxy of that source, and `clang -O3 -march=native` C with the same null/overflow contract.
+**Rattle on this VM:** not installed. Verified-PIE timings are **not pending**: they were measured on the shared box and are recorded in [Live box results](#live-box-results-rattle-verdict--o3-verified-static-pie-shared-8-core-box) below.  
+**What was measured here (this VM only):** generated source, `rustc -C opt-level=3 -C target-cpu=native -C lto=fat` LLVM proxy of that source, and `clang -O3 -march=native` C with the same null/overflow contract.
 
 Never read an unproved `.so` time as verified-executable performance. G1-B’s cached kernel table is the ctypes `.so` path (`unproved-so`). This note cites those numbers only as prior in-process ABI context.
 
@@ -106,14 +106,14 @@ Clang did **not** emit `vpaddd` for this 8-lane nullable + overflow kernel; it u
 
 ## File-I/O wall times on this VM (100 000 rows, median of 3, seed 12345)
 
-These include `open`/`read`/`write` of RSK1/RSO1. They are **not** verified-PIE times. Proxy = rustc of generated source.
+These include `open`/`read`/`write` of RSK1/RSO1. They are **not** verified-PIE times. Proxy = rustc of generated source. Verified static-PIE times from the shared box (a different machine) are in the live box table below — they are not filled into this proxy table.
 
-| query | C file-I/O ms | rustc proxy A ms | rustc proxy E (`v_*` not inlined) ms | rustc proxy E (`v_*` inlined) ms | verified PIE |
-|---:|---:|---:|---:|---:|---|
-| `a + b` | 1.868 | 2.123 | 2.244 | 2.246 | pending-box-rattle |
-| `a * b + c` | 1.942 | 2.525 | 2.779 | 2.166 | pending-box-rattle |
-| CASE `a>100` | 1.713 | 1.930 | 2.347 | 2.293 | pending-box-rattle |
-| 5-col CASE | 2.437 | 2.986 | 3.296 | 3.105 | pending-box-rattle |
+| query | C file-I/O ms | rustc proxy A ms | rustc proxy E (`v_*` not inlined) ms | rustc proxy E (`v_*` inlined) ms |
+|---:|---:|---:|---:|---:|
+| `a + b` | 1.868 | 2.123 | 2.244 | 2.246 |
+| `a * b + c` | 1.942 | 2.525 | 2.779 | 2.166 |
+| CASE `a>100` | 1.713 | 1.930 | 2.347 | 2.293 |
+| 5-col CASE | 2.437 | 2.986 | 3.296 | 3.105 |
 
 At 100 k rows, **I/O + allocation dominate**. The ~0.1–0.4 ms proxy-vs-C gap is smaller than G1-B’s in-process gap because both sides pay `read`/`write` of ~1.2–2.4 MB. That is the Phase 3 execution-boundary problem: a verdict PIE that `fork/exec`s per batch cannot beat in-process C on small batches no matter how good `eval_tile8` is.
 
@@ -147,7 +147,7 @@ Not done (would need proof-shape work, deferred):
 
 - Variant E’s 8-lane `asm fn` path is **not** a drop-in win over auto-vectorized / unrolled C. G1-B already measured E slower in-process; this VM’s proxy still `callq`s `v_*` and copies tiles.
 - File I/O of RSK1/RSO1 at 100 k rows is ~2 ms, ~10× the in-process C kernel. A verified PIE that pays that on every batch loses before `vpaddd` runs.
-- This VM **cannot** claim a verified-executable speedup. `rustc` of stripped Rattle is an LLVM proxy. Box must run `rattle verdict -O3` and time that binary.
+- This VM’s `rustc` of stripped Rattle is an LLVM proxy, not a verdict. Verified-executable timings come only from the live box `rattle verdict -O3` static-PIE runs below. Those FIFO-vs-C-file-I/O numbers are **descriptive only** (not an apples-to-apples speed comparison against C).
 
 ## Harness
 
@@ -156,7 +156,7 @@ PYTHONPATH=. python3 benchmarks/phase3_verified_bench.py
 # default: live verdict PIE required; refuses .so
 
 PYTHONPATH=. python3 benchmarks/phase3_verified_bench.py --skip-rattle-on-vm --out /tmp/p3
-# harness contract + C + llvm proxy only; JSON labels pending-box-rattle
+# harness contract + C + llvm proxy only; JSON labels skipped-no-rattle
 ```
 
 `--verify-mode` is an alias of `--skip-rattle-on-vm`. Default mode raises `UnprovedArtifactError` if Rattle is missing or the artifact is a `.so`.
@@ -225,10 +225,14 @@ Environment: pinned Rattle 3237c1496, Python 3.12, live PySpark 4.0.1 (ANSI), me
 | 1M | five-col CASE | A | 3.844 | 3.845 | 26.513 | 29.173 | 28.143 | 5.7618 |
 | 1M | five-col CASE | E | 11.222 | 4.294 | 29.982 | 34.440 | 28.143 | 5.7618 |
 
+**FIFO vs C file-I/O is descriptive only.** The C file-I/O column is a separate unverified C process that reads RSK1 from a file and writes RSO1 to a file. It is **not** the same process, the same I/O boundary, or an apples-to-apples speed comparison against either one-shot or the FIFO worker. Do not read any FIFO-vs-C-file-I/O cell as a “beats C” result.
+
+A symmetric 1M `a + b` rerun of the same code showed **high run-to-run variance**: C 15.275 ms, scalar A 11.000 ms, SIMD E 12.121 ms. An earlier run of the same code gave C 13.776 ms and E 15.260 ms. The 1M `a + b` row above (E FIFO 11.311 ms, C file-I/O 15.260 ms) is one noisy sample from a loaded box, not a kernel ranking.
+
 Boundary notes:
 - One-shot = fork/exec + file read + run_batch + file write.
 - FIFO worker = two FIFO open/read/close round trips + run_batch.
-- C file-I/O = the same process + file boundary as one-shot.
+- C file-I/O = a separate unverified C process on files; different boundary from one-shot and from FIFO.
 - The C kernel-only column times the unproved C .so through ctypes on already-decoded buffers. It is **not** a verified-executable timing. It shows that most of the file-I/O time is process and I/O overhead. At 1M rows the five-col kernel-only median (5.76 ms, min 5.01 ms) was noisy; the earlier measurement was 3.88 ms.
 - The box load average was 6-7 during these runs, so small differences are noise.
 - No demo.py Spark toArrow vs unproved .so ratio appears in any table here or in benchmarks/phase3_verified_bench.py (F-090(d)).

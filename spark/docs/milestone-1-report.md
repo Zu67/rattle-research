@@ -3,7 +3,7 @@
 All numbers below come from runs on this VM. Spark means local Apache Spark
 4.3.0 with `spark.sql.ansi.enabled=true` unless a legacy test says otherwise.
 
-The implementation repository is `Zu67/rattle-spark`.
+The implementation lives in the Spark compiler workspace (`spark/`).
 
 Track B adds a pre-extraction Catalyst-vs-IR checker, pre-optimization
 `.antt` specs, and a ~5 ms adversarial gate (2s budget). Both the checker

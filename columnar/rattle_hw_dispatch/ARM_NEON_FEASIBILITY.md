@@ -1,6 +1,6 @@
 # ARM NEON Portability Feasibility Study (Track 3)
 
-This note is an engineering feasibility study, not a port. It separates **upstream Rattle (`anthropics/rattle`) x86-64 limits** from **what `Zu67/rattle-columnar` would have to add** for an AArch64 / NEON (and later SVE) candidate family. Observations about this VM's CPU and the missing `rattle` binary are in `TRACK3_REPORT.md`.
+This note is an engineering feasibility study, not a port. It separates **upstream Rattle (`anthropics/rattle`) x86-64 limits** from **what the columnar benchmark suite (`columnar/`) would have to add** for an AArch64 / NEON (and later SVE) candidate family. Observations about this VM's CPU and the missing `rattle` binary are in `TRACK3_REPORT.md`.
 
 Sources consulted:
 
@@ -68,7 +68,7 @@ Until upstream grows (a) an AArch64 MIR→machine backend, (b) an AArch64 + Linu
 
 ---
 
-## 2. `Zu67/rattle-columnar` repo-level portability requirements
+## 2. Columnar suite (`columnar/`) repo-level portability requirements
 
 Track 3’s dispatcher and candidate schema are designed so a later NEON family can be added **additively** under `rattle_hw_dispatch/` without touching `phase1/`…`rattle_simd_perf/`.
 

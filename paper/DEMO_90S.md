@@ -33,7 +33,7 @@ Then show an `eval_tile8` mutation (e.g., dropping the left-NULL overflow gate) 
 
 **1:05–1:25 — Honest boundaries beat**
 - "The proof starts at the generated specification. The Spark extractor is trusted and tested."
-- "Against `clang -O3` C, the generated SIMD kernels are 1.16x to 2.24x slower as cached `unproved-so` timings. The proved static-PIE FIFO worker at 1M rows is 11.311 ms vs C file-I/O 15.260 ms on `a+b`, and 13.540 vs 13.800 ms on CASE — process-bound, not a kernel win. In-process C is still ~10x faster. Variant E trails Variant A on the FIFO worker because Rattle does not inline `asm fn`."
+- "Against `clang -O3` C, the generated SIMD kernels are 1.16x to 2.24x slower as cached `unproved-so` timings. FIFO-vs-C-file-I/O at 1M rows is descriptive only — different process and I/O boundary, high run-to-run variance, not a kernel win. In-process C is still ~10x faster. Variant E trails Variant A on the FIFO worker because Rattle does not inline `asm fn`."
 - "On a frozen 120-query unseen suite the SIMD path proved 66 of 120 (55%), with 0 wrong answers in 1,026 live Spark batches. Completeness missed 95% across 8 distinct extractor/generator failure codes."
 - "The public SQL API defaults to scalar Variant A; explicit `variant='E'` with `proved=True` runs the proved static-PIE Variant E."
 

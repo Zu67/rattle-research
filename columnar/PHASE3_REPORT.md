@@ -1,6 +1,6 @@
 # Phase 3 Report (Pass 2): Formally Verified Superoptimization, Architecture B Templates, and Pillar 5 Adversarial Benchmarks
 
-This report documents **Pass 2 (Phase 3)** of `Zu67/rattle-columnar` (Project A):
+This report documents **Pass 2 (Phase 3)** of the columnar benchmark suite (`columnar/`, Project A):
 - **Pass 2A:** Multi-ISA formally verified **Level-5** kernels (Scalar, AVX2 `asm fn`, AVX-512 `asm fn`, and verified runtime/policy dispatch), verified **direct-on-encoded** kernels (Dictionary and RLE without materializing column `a`), in-worker verified sequential decode→scan ops (`EXT-03`), and the **Architecture B parameterized template emitter** (`phase3/templates/`) for Project B (`rattle-spark`).
 - **Pass 2B + `EXT-03`:** Checkout-relative **Pillar 5 adversarial benchmarks** (`phase3/bench_pass2.py` + `phase3/c_baselines.c`) on non-periodic PCG64 signed `int64` data (with negative values and nulls) across 1M and 4M rows and four selectivities (~1%, ~10%, ~50%, ~90%), with **single-clock, alternating-order paired samples** for Direct vs Decode→Scan comparisons, reporting every win and every loss verbatim against GCC 14.2.0 (`-O3 -march=native` scalar, auto-vec, hand-tuned AVX2, hand-tuned AVX-512 `vpcompressq`), PyArrow 26.0.1, and DuckDB 2.0.1 (single-threaded `SET threads=1`).
 

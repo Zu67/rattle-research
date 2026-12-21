@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parents[2]  # git root (rattle-columnar)
+REPO = HERE.parents[2]  # git root (columnar/)
 sys.path.insert(0, str(REPO / "phase2"))
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(REPO))

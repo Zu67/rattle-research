@@ -191,7 +191,7 @@
    "manifest": {
     "artifact": "compress_worker",
     "sha256": "a376999233c69448fee71a1d99e2b50498d06d00ec28b0ef87d278bc44214d6b",
-    "source_repo": "Zu67/rattle-columnar",
+    "source_repo": "columnar/",
     "source_path": "rattle_simd_compress/bench/worker/src/main.rt",
     "milestone": "G2-B (branchless verified AVX-512 batch filter, independent review approved 5fde5f83)",
     "target": "x86-64-v4+vbmi2+vnni+vpopcntdq (static-pie ELF x86-64)",

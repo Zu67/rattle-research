@@ -4,7 +4,7 @@
 - **Responsible track:** `rattle-compiler`
 - **Research Question:** Can replacing per-byte loads and per-row appends inside run_batch with wider proved loads and a preallocated output buffer close the remaining gap between the proved Rattle static-PIE kernel and fused C (-O3 -march=native), while keeping the biconditional eval_row and run_batch contracts unchanged and extending proved batch kernels to BOOL and INT64?
 - **Hypothesis:** Wider proved loads and a reserved output buffer should close most of the remaining in-kernel gap to fused C without weakening the proof boundary (follow-on from EXP-006).
-- **Source Code Commit:** ebe6dfc6150cbc92587942058c0fe5e832ea7342 (branch main, rattle-spark repository; see [`spark/`](../spark/))
+- **Source Code Commit:** ebe6dfc6150cbc92587942058c0fe5e832ea7342 (the Spark compiler workspace, [`spark/`](../spark/))
 - **Hardware Specifications:** Linux x86-64 VM (AVX-512 supported)
 - **Software Versions:** Apache Spark 4.3.0 (local), PyArrow, GCC -O3 -march=native, Anthropic Rattle prebuilt commit 3237c1496bb7566637d2bacf51c67d8c984d4e56 (direct CLI)
 - **Execution Commands:** Direct CLI rattle theorem + rattle verdict -O3 and file-to-file / tmpfs (/dev/shm) benchmark suite on commit ebe6dfc6150cbc92587942058c0fe5e832ea7342 (docs/milestone-1-report.md, experiments/follow_on/wide-load.json)
