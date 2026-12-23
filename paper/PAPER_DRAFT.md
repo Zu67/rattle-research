@@ -1,7 +1,7 @@
 # Proof-Producing Compilation of Spark SQL Projections to Verified SIMD Machine Code: An Adversarial Evaluation
 
 **Draft — Phase 5B.**
-**Toolchain:** upstream `anthropics/rattle` pinned at `3237c1496` (unmaintained research preview). Core evaluation covers Phases 1–4; exploratory extensions are shipped in `columnar/` and `spark/`.
+**Toolchain:** upstream `anthropics/rattle` pinned at `3237c1496` (unmaintained research preview). Core evaluation covers Phases 1–4; exploratory extensions are shipped in [rattle-columnar](https://github.com/Zu67/rattle-columnar/tree/d967723a6575563e3757828e3d8c39629a11928c) and [rattle-spark](https://github.com/Zu67/rattle-spark/tree/02d985e7be6f8fe6c68094d9729a95210ea4abbd).
 
 **Live coordination (does not replace this cutoff):** [`../docs/CLAIMS_REGISTRY.md`](../docs/CLAIMS_REGISTRY.md).
 
@@ -13,9 +13,9 @@ We ask whether high-level data transformations can be compiled automatically int
 
 **Correctness (Phase 1, frozen 120-query unseen Spark SQL suite).** Soundness holds: **0 wrong answers** across **1,026/1,026** live PySpark 4.0.1 parity batches, **20/20** out-of-grammar boundary probes, and **12/12** eligible public-API cold+warm checks. Completeness does **not** meet the pre-registered ≥95% target: **66/120 (55.0%)** Variant E kernels proved end-to-end (**66/105 = 62.9%** post-extraction). All 54 failures are fail-closed. **35/39 (89.7%)** of post-extraction Variant E theorem failures prove cleanly under scalar Variant A. The shortfall is 8 distinct extractor/generator failure codes (54 total failures) plus confirmed `F-088`/`F-089`, not an AnTT scalability wall.
 
-**Fused pipeline vs SOTA (Phase 2, `columnar/rattle_fused_sota/`).** The outer streaming zlib decompress + filter + projection pipeline is Level-5 verified (scalar + AVX-512): **7/7** mutation kills plus **6** independent AVX-512 mutant kills, **46/46** differential tests, quiet-box **261/261** row-count + SHA-256 parity PASS. Against fused `zlib-ng 2.2.4` + C AVX-512, Rattle AVX-512 wins **25/25** cells (**1.26×–1.98×** committed JSON; **1.29×–2.14×** quiet-box rerun). Against fused `libdeflate 1.23` + C AVX-512 the split is **10/25 wins / 15/25 losses** committed (**8/25** wins on quiet-box rerun). L2-streaming fusion cuts peak RSS **2.80×** (`600.9 → 214.9 MB`, reproduced identically). The residual loss vs fused `libdeflate` is per-tile `asm fn` call-marshaling (5 ABI calls + `vzeroupper` + stack `[i64; 8]`), not the verified inflate engine.
+**Fused pipeline vs SOTA (Phase 2, [`columnar/rattle_fused_sota/`](https://github.com/Zu67/rattle-columnar/tree/d967723a6575563e3757828e3d8c39629a11928c/rattle_fused_sota)).** The outer streaming zlib decompress + filter + projection pipeline is Level-5 verified (scalar + AVX-512): **7/7** mutation kills plus **6** independent AVX-512 mutant kills, **46/46** differential tests, quiet-box **261/261** row-count + SHA-256 parity PASS. Against fused `zlib-ng 2.2.4` + C AVX-512, Rattle AVX-512 wins **25/25** cells (**1.26×–1.98×** committed JSON; **1.29×–2.14×** quiet-box rerun). Against fused `libdeflate 1.23` + C AVX-512 the split is **10/25 wins / 15/25 losses** committed (**8/25** wins on quiet-box rerun). L2-streaming fusion cuts peak RSS **2.80×** (`600.9 → 214.9 MB`, reproduced identically). The residual loss vs fused `libdeflate` is per-tile `asm fn` call-marshaling (5 ABI calls + `vzeroupper` + stack `[i64; 8]`), not the verified inflate engine.
 
-**Verified-executable projections (Phase 3, `spark/docs/phase3_bottleneck_analysis.md`).** `F-090` is closed. Full-toolchain **368/368** pytest (0 skipped), **18/18** `execute_sql` differential, **20/20** `test_phase3_bench.py`. FIFO `--worker` vs C file-I/O is **descriptive only** (different process and I/O boundary; not an apples-to-apples speed comparison against C). The recorded 1M `int32_ansi_add` table row (Variant E **11.311 ms**, C **15.260 ms**) is one noisy sample: a symmetric rerun of the same code gave C 15.275 ms, scalar A 11.000 ms, SIMD E 12.121 ms, and an earlier run of the same code gave C 13.776 ms and E 15.260 ms. Variant E `g1_case_gt100` was 13.540 ms vs C 13.800 ms on the recorded table. In-process unproved C kernels remain ~10× faster (1.086–5.762 ms); Variant E trails Variant A on FIFO `--worker` in **8/8** query/size cells because Rattle `3237c1496` does not inline `asm fn`.
+**Verified-executable projections (Phase 3, [`spark/docs/phase3_bottleneck_analysis.md`](https://github.com/Zu67/rattle-spark/blob/02d985e7be6f8fe6c68094d9729a95210ea4abbd/docs/phase3_bottleneck_analysis.md)).** `F-090` is closed. Full-toolchain **368/368** pytest (0 skipped), **18/18** `execute_sql` differential, **20/20** `test_phase3_bench.py`. FIFO `--worker` vs C file-I/O is **descriptive only** (different process and I/O boundary; not an apples-to-apples speed comparison against C). The recorded 1M `int32_ansi_add` table row (Variant E **11.311 ms**, C **15.260 ms**) is one noisy sample: a symmetric rerun of the same code gave C 15.275 ms, scalar A 11.000 ms, SIMD E 12.121 ms, and an earlier run of the same code gave C 13.776 ms and E 15.260 ms. Variant E `g1_case_gt100` was 13.540 ms vs C 13.800 ms on the recorded table. In-process unproved C kernels remain ~10× faster (1.086–5.762 ms); Variant E trails Variant A on FIFO `--worker` in **8/8** query/size cells because Rattle `3237c1496` does not inline `asm fn`.
 
 **Real-world (Phase 4, `benchmarks/phase4_databricks/`).** Databricks Free Edition run `<REDACTED>` (ARM Neoverse-V1, Photon locked ON, 0 correctness failures) cannot execute x86-64 verified Rattle. No Rattle-vs-Photon number exists. No cross-hardware claims are made.
 
@@ -134,10 +134,10 @@ Cached kernel times on pre-loaded NumPy buffers; **these are `unproved-so` timin
 
 Fair C beats Variant E on 5/5 queries (E/C 116.3%–224.3%) **in-process**. Compile of the E `.so` took ~330–370 ms; verification took ~7.8–11.9 s where it succeeded.
 
-#### 5.3.2 Phase 3 verified static-PIE (`spark/docs/phase3_bottleneck_analysis.md`)
+#### 5.3.2 Phase 3 verified static-PIE ([`spark/docs/phase3_bottleneck_analysis.md`](https://github.com/Zu67/rattle-spark/blob/02d985e7be6f8fe6c68094d9729a95210ea4abbd/docs/phase3_bottleneck_analysis.md))
 `F-090` closed: every timed C / one-shot / worker output is decoded outside the timed region and compared to live PySpark 4.0.1 ANSI (status, shape, type, validity, non-null values, 7/8/9-row tails). Header-only/stale/truncated/flipped-validity/exit-10 probes reject. Harness **refuses** `.so` artifacts. Independent verification: `rattle_spark.check`/`gate` exit 0, **368/368** pytest 0-skip, **20/20** `test_phase3_bench.py`, **18/18** `execute_sql` differential, probes on all 8 proved PIEs.
 
-Live box (pinned Rattle `3237c1496`, medians of 5 after 1 warmup). Source: `spark/docs/phase3_bottleneck_analysis.md`.
+Live box (pinned Rattle `3237c1496`, medians of 5 after 1 warmup). Source: [`spark/docs/phase3_bottleneck_analysis.md`](https://github.com/Zu67/rattle-spark/blob/02d985e7be6f8fe6c68094d9729a95210ea4abbd/docs/phase3_bottleneck_analysis.md).
 
 | rows | query | var | cold theorem (s) | verdict (s) | one-shot PIE | FIFO `--worker` PIE | C `-O3` file-I/O | C kernel-only `.so` (unproved, **not** a verified timing) |
 |---|---|---|---:|---:|---:|---:|---:|---:|
@@ -165,12 +165,12 @@ Live box (pinned Rattle `3237c1496`, medians of 5 after 1 warmup). Source: `spar
 - Box load average was 6–7; small differences are noise. Non-blocking `F-098` P2: worker overflow replies currently fail closed (exit 0 vs required 10).
 - Zero-copy `mmap` is rejected by the theorem prover. A length-prefixed `--stream` worker proved and was **slower** than FIFO on every cell; it was removed (documented negative result).
 
-### 5.4 Columnar AVX-512 filter (`columnar/rattle_simd_perf/`) — historical, not Phase 2 SOTA
+### 5.4 Columnar AVX-512 filter ([`columnar/rattle_simd_perf/`](https://github.com/Zu67/rattle-columnar/tree/d967723a6575563e3757828e3d8c39629a11928c/rattle_simd_perf)) — historical, not Phase 2 SOTA
 N = 1,000,000, 15 rotated samples. Retrospective per-selectivity best L0–L4 vs fastest branchless C AVX-512: i64 1.0485×–1.1620×, i32 1.0419×–1.1638×. Best single fixed kernels by worst case: i64 `rattle_b256` 1.1302×, i32 `rattle_b64` 1.1917×. All 14 filter variants Level-5 verified; 5/5 mutations rejected. Residual causes: store-forwarding from register-to-register `vpcompress` + unmasked store (reproduced in C: +14% i64, +24% i32 at 50%), and unisolated pipe-RPC overhead (hypothesis).
 
 Earlier G2-B: verified Rattle 1.54×–1.91× slower than strongest C AVX-512 on i64 and 1.92×–3.24× on i32 (same width), while faster than PyArrow and single-thread DuckDB.
 
-### 5.5 Fused pipelines (Phase 2 — `columnar/rattle_fused_sota/`)
+### 5.5 Fused pipelines (Phase 2 — [`columnar/rattle_fused_sota/`](https://github.com/Zu67/rattle-columnar/tree/d967723a6575563e3757828e3d8c39629a11928c/rattle_fused_sota))
 
 **Validation.** Level-5 proof and SOTA benchmark suite verified with zero `--unproved` or `unsafe` escapes.
 

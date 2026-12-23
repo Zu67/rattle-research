@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-command reproduction of the EXP-008 (Run #4, spark/ at f29e4c0c)
+# One-command reproduction of the EXP-008 (Run #4, rattle-spark historical SHA f29e4c0c)
 # CASE file-to-file benchmark: seeded data generation, copy baseline, fused C,
 # optional proved kernels, interleaved trials, optional PyArrow/codec timing.
 #
@@ -7,8 +7,7 @@
 #   ./reproduce_exp008.sh [OUT_DIR]
 #
 # Environment:
-#   SPARK_SRC     spark/ workspace at f29e4c0c (default: auto-detected next
-#                 to this repo is NOT assumed; required for fused C source and codec)
+#   SPARK_SRC     rattle-spark checkout (required for fused C source and codec)
 #   PROVED_F29    proved CASE static-PIE kernel built from f29e4c0c (optional)
 #   EBE6DFC       proved CASE static-PIE kernel built from ebe6dfc (optional)
 #   PYTHON        python interpreter (use one with PyArrow to get PyArrow timings)
@@ -20,7 +19,7 @@
 #
 # If PROVED_F29 is not set and SPARK_SRC plus a Rattle toolchain are available,
 # the script does not build kernels itself; build them with the direct CLI as in
-# spark/docs/milestone-1-report.md and pass the binary path.
+# rattle-spark docs/milestone-1-report.md and pass the binary path.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUT="${1:-$HERE/repro_out}"
@@ -32,7 +31,7 @@ mkdir -p "$OUT"
 
 NATIVE_C="$HERE/native_case.c"
 if [ ! -f "$NATIVE_C" ]; then
-  NATIVE_C="${SPARK_SRC:?set SPARK_SRC to the spark/ workspace at f29e4c0c}/benchmarks/native_case.c"
+  NATIVE_C="${SPARK_SRC:?set SPARK_SRC to a rattle-spark checkout}/benchmarks/native_case.c"
 fi
 
 "$PYTHON" "$HERE/generate_batches.py" --out "$OUT/data" --seed "$SEED"

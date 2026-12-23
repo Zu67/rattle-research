@@ -42,7 +42,7 @@ Full record: [`experiments/EXP-002-bazel-proof-build-and-isa-scope.md`](experime
 - **Incremental proof-checked AVX-512 build** (`--processor x86-64-v4+vbmi2+vnni+vpopcntdq`): **42.794s** elapsed, **35.94s** critical path, 43 actions executed (103 cache hits).
 
 ## EXP-005: Verified Rattle Columnar Execution Library (Phase 1 + Phase 2)
-Full record: [`experiments/EXP-005-verified-rattle-columnar-execution-library.md`](experiments/EXP-005-verified-rattle-columnar-execution-library.md). Implementation: [`columnar/`](columnar/) (raw JSON: `phase1/q4_results.json`, `phase1/q5_q6_results.json`, `phase2/results/*.json`). Baselines: PyArrow 26.0.1, GCC 14.2.0 `-O3 -march=native`, C AVX-512 intrinsics, Python `zlib`. All p50; all outputs bit-for-bit equal to PyArrow.
+Full record: [`experiments/EXP-005-verified-rattle-columnar-execution-library.md`](experiments/EXP-005-verified-rattle-columnar-execution-library.md). Implementation: [rattle-columnar](https://github.com/Zu67/rattle-columnar/tree/d967723a6575563e3757828e3d8c39629a11928c) (raw JSON: [`phase1/q4_results.json`](https://github.com/Zu67/rattle-columnar/blob/d967723a6575563e3757828e3d8c39629a11928c/phase1/q4_results.json), [`phase1/q5_q6_results.json`](https://github.com/Zu67/rattle-columnar/blob/d967723a6575563e3757828e3d8c39629a11928c/phase1/q5_q6_results.json), [`phase2/results/`](https://github.com/Zu67/rattle-columnar/tree/d967723a6575563e3757828e3d8c39629a11928c/phase2/results)). Baselines: PyArrow 26.0.1, GCC 14.2.0 `-O3 -march=native`, C AVX-512 intrinsics, Python `zlib`. All p50; all outputs bit-for-bit equal to PyArrow.
 
 ### Phase 1 Q4: PyArrow <-> Rattle transport (`SELECT (a*3+b) WHERE a > 100 AND b IS NOT NULL AND c < 500`)
 
@@ -111,9 +111,9 @@ Tier E build+verify: 5.86 s, 121,968-byte static-PIE, zero `--unproved`. Negativ
 
 ## Additional Benchmark Reports
 
-- **Spark SQL projection benchmarks (G1-B):** [`spark/benchmarks/G1B_BENCHMARK_REPORT.md`](spark/benchmarks/G1B_BENCHMARK_REPORT.md)
-- **Fused zlib SOTA comparison (`libdeflate`, `zlib-ng`, `zlib`):** [`columnar/rattle_fused_sota/PHASE2_SOTA_REPORT.md`](columnar/rattle_fused_sota/PHASE2_SOTA_REPORT.md)
-- **Phase 3 superoptimization & templates:** [`columnar/PHASE3_REPORT.md`](columnar/PHASE3_REPORT.md)
-- **Native-language & engine baselines (C, C++, Rust, DuckDB, Polars, PyArrow):** [`columnar/rattle_native_bench/results/track1_results.md`](columnar/rattle_native_bench/results/track1_results.md)
-- **Trillion-row benchmark:** [`columnar/rattle_trillion_row/TRILLION_ROW_REPORT.md`](columnar/rattle_trillion_row/TRILLION_ROW_REPORT.md)
+- **Spark SQL projection benchmarks (G1-B):** [`spark/benchmarks/G1B_BENCHMARK_REPORT.md`](https://github.com/Zu67/rattle-spark/blob/02d985e7be6f8fe6c68094d9729a95210ea4abbd/benchmarks/G1B_BENCHMARK_REPORT.md)
+- **Fused zlib SOTA comparison (`libdeflate`, `zlib-ng`, `zlib`):** [`columnar/rattle_fused_sota/PHASE2_SOTA_REPORT.md`](https://github.com/Zu67/rattle-columnar/blob/d967723a6575563e3757828e3d8c39629a11928c/rattle_fused_sota/PHASE2_SOTA_REPORT.md)
+- **Phase 3 superoptimization & templates:** [`columnar/PHASE3_REPORT.md`](https://github.com/Zu67/rattle-columnar/blob/d967723a6575563e3757828e3d8c39629a11928c/PHASE3_REPORT.md)
+- **Native-language & engine baselines (C, C++, Rust, DuckDB, Polars, PyArrow):** [`columnar/rattle_native_bench/results/track1_results.md`](https://github.com/Zu67/rattle-columnar/blob/d967723a6575563e3757828e3d8c39629a11928c/rattle_native_bench/results/track1_results.md)
+- **Trillion-row benchmark:** [`columnar/rattle_trillion_row/TRILLION_ROW_REPORT.md`](https://github.com/Zu67/rattle-columnar/blob/d967723a6575563e3757828e3d8c39629a11928c/rattle_trillion_row/TRILLION_ROW_REPORT.md)
 - **Databricks Free Edition (ARM64):** [`benchmarks/phase4_databricks/README.md`](benchmarks/phase4_databricks/README.md)

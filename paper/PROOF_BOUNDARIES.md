@@ -27,9 +27,9 @@ What this does **not** say: that `spec_preopt` equals what Spark computes for th
 | T5 | `rattle` executable, bootstrap, Bazel, caches | Compiler binary not itself verified | Upstream threat model; built from `3237c1496` |
 | T6 | **Spark plan extractor** (`extract_sql`, Catalyst `optimizedPlan()` snapshot) | Python; not proved | Bounded sampled-row Catalyst-vs-IR checker (`check`, `gate`); live PySpark differential tests (past bugs caught here included analyzed-vs-optimized plan mismatch and expression edge cases) |
 | T7 | **Spec and proof generator** (Python `specs.py`, `batch_proofs.py`, `simd_lowering.py`) | Generated specs could encode the wrong semantics | Root spec pinned to pre-opt IR; mutation tests with original-passes controls |
-| T8 | Reference semantics document (`spark/docs/semantics.md`) | Hand-written model of Spark behavior | Measured against live Spark 4.0.1 |
+| T8 | Reference semantics document ([`spark/docs/semantics.md`](https://github.com/Zu67/rattle-spark/blob/02d985e7be6f8fe6c68094d9729a95210ea4abbd/docs/semantics.md)) | Hand-written model of Spark behavior | Measured against live Spark 4.0.1 |
 | T9 | **Host marshaling**: Arrow/NumPy <-> RSK1 batch files, RSO1 output decode, Python driver | Outside Rattle | Unit and differential tests |
-| T10 | **IPC / process boundary** for columnar workers (pipe RPC, `memfd`, `pread64`/`pwrite64`) | Outside proof; C baselines timed in-process | Residual IPC attribution documented in `columnar/rattle_simd_perf/PERF_GAP_STUDY.md` |
+| T10 | **IPC / process boundary** for columnar workers (pipe RPC, `memfd`, `pread64`/`pwrite64`) | Outside proof; C baselines timed in-process | Residual IPC attribution documented in [`columnar/rattle_simd_perf/PERF_GAP_STUDY.md`](https://github.com/Zu67/rattle-columnar/blob/d967723a6575563e3757828e3d8c39629a11928c/rattle_simd_perf/PERF_GAP_STUDY.md) |
 | T11 | Spark fallback path (`_spark_fallback`) | Plain PySpark plumbing | Regression tests (including duplicate-alias handling) |
 | T12 | Parity comparators in demo/benchmark harness | Test oracle | Strict width-preserving lossless comparison |
 | T13 | Hardware and OS at run time | Upstream assumes no CPU/kernel bugs, no debugger, etc. | Upstream threat model |
@@ -38,11 +38,11 @@ What this does **not** say: that `spec_preopt` equals what Spark computes for th
 
 | Artifact | Proved? | Level | Notes |
 |---|---|---|---|
-| `spark/` proved static-PIE (`rattle verdict -O3`) | **Yes** | Functional contract on `eval_row`/`run_batch`/`eval_tile8` vs pre-opt spec; `main` uses unconfined file I/O and has no functional `ensures` | Verified execution path |
-| `spark/` `.so` (`rattle link --unproved --image`) | **No** | Crate-level checks at most | `rattle verdict --image` refuses exported `extern "C"` functions. Labeled `unproved-so`. Demo step 5b times this `.so` |
-| `spark/` `execute_sql` public API | **Yes** when `proved=True` | Runs scalar Variant A by default; explicit `variant='E'` with `proved=True` runs the proved static-PIE Variant E | See `spark/rattle_spark/api.py` |
+| [rattle-spark](https://github.com/Zu67/rattle-spark/tree/02d985e7be6f8fe6c68094d9729a95210ea4abbd) proved static-PIE (`rattle verdict -O3`) | **Yes** | Functional contract on `eval_row`/`run_batch`/`eval_tile8` vs pre-opt spec; `main` uses unconfined file I/O and has no functional `ensures` | Verified execution path |
+| [rattle-spark](https://github.com/Zu67/rattle-spark/tree/02d985e7be6f8fe6c68094d9729a95210ea4abbd) `.so` (`rattle link --unproved --image`) | **No** | Crate-level checks at most | `rattle verdict --image` refuses exported `extern "C"` functions. Labeled `unproved-so`. Demo step 5b times this `.so` |
+| [rattle-spark](https://github.com/Zu67/rattle-spark/tree/02d985e7be6f8fe6c68094d9729a95210ea4abbd) `execute_sql` public API | **Yes** when `proved=True` | Runs scalar Variant A by default; explicit `variant='E'` with `proved=True` runs the proved static-PIE Variant E | See [`rattle_spark/`](https://github.com/Zu67/rattle-spark/tree/02d985e7be6f8fe6c68094d9729a95210ea4abbd/rattle_spark) |
 | Columnar `perf_worker` (gap study) | **Yes** | **Level 5**: `result == length (filter_gt_expected a thresh n)` and `take result out.new == filter_gt_expected a thresh n` | 14 pure-Rattle functions; 5/5 mutations rejected |
-| Columnar `superopt_worker` | **Yes** | Level 5 exact output equality (scalar, AVX2, AVX-512, dispatcher, dict, RLE) | See `columnar/PHASE3_REPORT.md` |
+| Columnar `superopt_worker` | **Yes** | Level 5 exact output equality (scalar, AVX2, AVX-512, dispatcher, dict, RLE) | See [`columnar/PHASE3_REPORT.md`](https://github.com/Zu67/rattle-columnar/blob/d967723a6575563e3757828e3d8c39629a11928c/PHASE3_REPORT.md) |
 | Columnar `fused_zlib_stream` (Phase 2 SOTA) | **Yes** | **Level 5** exact equality to `Zlib.decode` + filter/project spec | Links upstream verified `zip::decompress` |
 | Columnar `.so` (`fused_encoded`, `arrow_kernel`, `col_lib`) | **No** (linked `--unproved`) | Source crate AnTT-checked only; binary not verdict-verified | `asm fn` lowers to scalar reference in `.so` builds (0 ZMM instructions) |
 

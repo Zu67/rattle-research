@@ -1,7 +1,7 @@
 # Final Verdict — Rattle Research
 
 **Toolchain:** upstream [`anthropics/rattle`](https://github.com/anthropics/rattle) pinned at `3237c1496` (unmaintained research preview).
-**Scope:** Core empirical claims below cover Phases 1–4. Experimental extensions (native-language baselines, multi-language frontends, hardware dispatch, verified optimization search, and the trillion-row harness) are included in `columnar/` and `spark/` as exploratory artifacts outside the core headline claims.
+**Scope:** Core empirical claims below cover Phases 1–4. Experimental extensions (native-language baselines, multi-language frontends, hardware dispatch, verified optimization search, and the trillion-row harness) are included in [rattle-columnar](https://github.com/Zu67/rattle-columnar/tree/d967723a6575563e3757828e3d8c39629a11928c) and [rattle-spark](https://github.com/Zu67/rattle-spark/tree/02d985e7be6f8fe6c68094d9729a95210ea4abbd) as exploratory artifacts outside the core headline claims.
 
 ---
 
@@ -17,7 +17,7 @@ The original hypothesis — *automatically generate formally verified, hardware-
 
 | Claim | Number | Notes |
 |---|---|---|
-| Wrong answers vs live Spark | **0** | Evaluated on frozen 120-query suite ([`spark/benchmarks/generalization_120/`](../spark/benchmarks/generalization_120/)) |
+| Wrong answers vs live Spark | **0** | Evaluated on frozen 120-query suite ([`benchmarks/generalization_120/`](../benchmarks/generalization_120/)) |
 | Live PySpark 4.0.1 lossless parity | **1,026/1,026** batches (142 ANSI overflow matches) | Exact value, nullability, and width parity |
 | Out-of-grammar boundary probes | **20/20** PASS, fail-closed | Unsupported SQL falls back or rejects cleanly |
 | Public API cold+warm (eligible queries) | **12/12** | 8/20 never reached Stage 6b |
@@ -49,11 +49,11 @@ A proved static-PIE implements its **generated pre-optimization specification** 
 
 Queries with 8–10 columns went **0/10** because `check.py:_domain` ignores `DOMAIN_CAP=4096`. Queries with 21–50 operations went **0/15** under the generator bugs above, not a `grind` step-limit. Passing kernels: theorem p50 **10.000 s**, verdict p50 **4.196 s**, total cold p50 **15.000 s**.
 
-### Fused pipeline (Phase 2 — `columnar/rattle_fused_sota/`)
+### Fused pipeline (Phase 2 — [`columnar/rattle_fused_sota/`](https://github.com/Zu67/rattle-columnar/tree/d967723a6575563e3757828e3d8c39629a11928c/rattle_fused_sota))
 
 | Claim | Number | Source |
 |---|---|---|
-| Level-5 proof of streaming fused zlib + filter + project | **Proved** (exact equality to `Zlib.decode` + filter/project spec) | [`columnar/rattle_fused_sota/PHASE2_SOTA_REPORT.md`](../columnar/rattle_fused_sota/PHASE2_SOTA_REPORT.md) |
+| Level-5 proof of streaming fused zlib + filter + project | **Proved** (exact equality to `Zlib.decode` + filter/project spec) | [`columnar/rattle_fused_sota/PHASE2_SOTA_REPORT.md`](https://github.com/Zu67/rattle-columnar/blob/d967723a6575563e3757828e3d8c39629a11928c/rattle_fused_sota/PHASE2_SOTA_REPORT.md) |
 | vs `zlib-ng 2.2.4` + C AVX-512 | **25/25 wins** (**1.26x–1.98x** committed; **1.29x–2.14x** quiet-box) | same |
 | vs stock `zlib 1.3.1` + C AVX-512 | **25/25 wins** (**2.73x–3.19x** committed; **2.52x–3.26x** quiet-box) | same |
 | Peak RSS vs unfused materialize | **2.80x** reduction | same |
@@ -61,15 +61,15 @@ Queries with 8–10 columns went **0/10** because `check.py:_domain` ignores `DO
 
 Zero `axiom`/`admit`/`sorry`/`unsafe`/`--unproved` on the fused pipeline.
 
-### Verified-executable projections (Phase 3 — `spark/docs/phase3_bottleneck_analysis.md`)
+### Verified-executable projections (Phase 3 — [`spark/docs/phase3_bottleneck_analysis.md`](https://github.com/Zu67/rattle-spark/blob/02d985e7be6f8fe6c68094d9729a95210ea4abbd/docs/phase3_bottleneck_analysis.md))
 
 | Claim | Number | Source |
 |---|---|---|
-| Output-validation gate | **Closed** | [`spark/docs/phase3_bottleneck_analysis.md`](../spark/docs/phase3_bottleneck_analysis.md) |
+| Output-validation gate | **Closed** | [`spark/docs/phase3_bottleneck_analysis.md`](https://github.com/Zu67/rattle-spark/blob/02d985e7be6f8fe6c68094d9729a95210ea4abbd/docs/phase3_bottleneck_analysis.md) |
 | Full-toolchain pytest (Phase 3 snapshot) | **368/368**, **0 skipped** | same |
 | `execute_sql` differential | **18/18** | same |
 | `test_phase3_bench.py` | **20/20** | same |
-| 1M `int32_ansi_add` FIFO `--worker` vs C file-I/O | **Descriptive only** (not apples-to-apples vs C). Recorded table: E 11.311 ms, C 15.260 ms. Symmetric rerun of the same code: C 15.275 ms, scalar A 11.000 ms, SIMD E 12.121 ms. Earlier run: C 13.776 ms, E 15.260 ms. | [`spark/docs/phase3_bottleneck_analysis.md`](../spark/docs/phase3_bottleneck_analysis.md) |
+| 1M `int32_ansi_add` FIFO `--worker` vs C file-I/O | **Descriptive only** (not apples-to-apples vs C). Recorded table: E 11.311 ms, C 15.260 ms. Symmetric rerun of the same code: C 15.275 ms, scalar A 11.000 ms, SIMD E 12.121 ms. Earlier run: C 13.776 ms, E 15.260 ms. | [`spark/docs/phase3_bottleneck_analysis.md`](https://github.com/Zu67/rattle-spark/blob/02d985e7be6f8fe6c68094d9729a95210ea4abbd/docs/phase3_bottleneck_analysis.md) |
 | 1M `g1_case_gt100` Variant E FIFO vs C file-I/O | 13.540 ms vs 13.800 ms — **descriptive only**, within noise on a loaded box | same |
 
 The Phase 3 harness refuses `.so` artifacts. `--stream` proved and was slower than FIFO (documented negative). `mmap` is rejected by the theorem prover.
@@ -134,15 +134,15 @@ For kernels that pass theorem+verdict: memory safety and functional agreement wi
 
 ## Experimental extensions included in this repository
 
-The following modules are shipped in `columnar/` and `spark/` as exploratory extensions beyond the core Phases 1–4 claims above:
+The following modules are shipped in [rattle-columnar](https://github.com/Zu67/rattle-columnar/tree/d967723a6575563e3757828e3d8c39629a11928c) and [rattle-spark](https://github.com/Zu67/rattle-spark/tree/02d985e7be6f8fe6c68094d9729a95210ea4abbd) as exploratory extensions beyond the core Phases 1–4 claims above:
 
 | Extension | Path in this repo | Note |
 |---|---|---|
-| Native-language baselines (C, C++, Rust, DuckDB, Polars, PyArrow) | [`columnar/rattle_native_bench/`](../columnar/rattle_native_bench/) | Exploratory benchmark suite |
-| Multi-language core (Python, JS, C-like frontends) | [`spark/rattle_core/`](../spark/rattle_core/) | Exploratory frontend extension |
-| Hardware dispatch (CPUID AVX-512 / AVX2 / scalar) | [`columnar/rattle_hw_dispatch/`](../columnar/rattle_hw_dispatch/) | Exploratory runtime dispatch |
-| Verified optimization search | [`columnar/rattle_verified_search/`](../columnar/rattle_verified_search/) | Exploratory search harness |
-| Trillion-row benchmark harness | [`columnar/rattle_trillion_row/`](../columnar/rattle_trillion_row/) | Exploratory scale benchmark |
+| Native-language baselines (C, C++, Rust, DuckDB, Polars, PyArrow) | [`columnar/rattle_native_bench/`](https://github.com/Zu67/rattle-columnar/tree/d967723a6575563e3757828e3d8c39629a11928c/rattle_native_bench) | Exploratory benchmark suite |
+| Multi-language core (Python, JS, C-like frontends) | [`spark/rattle_core/`](https://github.com/Zu67/rattle-spark/tree/02d985e7be6f8fe6c68094d9729a95210ea4abbd/rattle_core) | Exploratory frontend extension |
+| Hardware dispatch (CPUID AVX-512 / AVX2 / scalar) | [`columnar/rattle_hw_dispatch/`](https://github.com/Zu67/rattle-columnar/tree/d967723a6575563e3757828e3d8c39629a11928c/rattle_hw_dispatch) | Exploratory runtime dispatch |
+| Verified optimization search | [`columnar/rattle_verified_search/`](https://github.com/Zu67/rattle-columnar/tree/d967723a6575563e3757828e3d8c39629a11928c/rattle_verified_search) | Exploratory search harness |
+| Trillion-row benchmark harness | [`columnar/rattle_trillion_row/`](https://github.com/Zu67/rattle-columnar/tree/d967723a6575563e3757828e3d8c39629a11928c/rattle_trillion_row) | Exploratory scale benchmark |
 
 ---
 
