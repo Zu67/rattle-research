@@ -1,7 +1,7 @@
 # EXP-008 Reproducibility Artifacts
 
 Benchmark harness, deterministic data generator, single repro script, and raw
-samples for EXP-008 (Spark compiler workspace Run #4, `spark/` at commit `f29e4c0cf6ab8949bb5a3bd3bb7583241867ca17`).
+samples for EXP-008 (Spark compiler workspace Run #4, historical SHA `f29e4c0cf6ab8949bb5a3bd3bb7583241867ca17`; published as [rattle-spark](https://github.com/Zu67/rattle-spark/tree/02d985e7be6f8fe6c68094d9729a95210ea4abbd)).
 See [`../EXP-008-unchecked-rso1-writes-proved-case-kernel-run4.md`](../EXP-008-unchecked-rso1-writes-proved-case-kernel-run4.md).
 
 ## Files
@@ -24,12 +24,12 @@ See [`../EXP-008-unchecked-rso1-writes-proved-case-kernel-run4.md`](../EXP-008-u
 cd experiments/EXP-008
 PROVED_F29=/path/to/proved_case_f29e4c0 \
 EBE6DFC=/path/to/proved_case_ebe6dfc \
-SPARK_SRC=/path/to/spark-at-f29e4c0c \
+SPARK_SRC=/path/to/rattle-spark \
 PYTHON=/path/to/python-with-pyarrow \
 ./reproduce_exp008.sh repro_out
 ```
 
-- `PROVED_F29` / `EBE6DFC`: proved CASE static-PIE kernels built with the direct CLI (`rattle verdict -O3`) from `f29e4c0c` / `ebe6dfc`, as described in [`spark/docs/milestone-1-report.md`](../../spark/docs/milestone-1-report.md). Without them the script still runs copy and fused C.
+- `PROVED_F29` / `EBE6DFC`: proved CASE static-PIE kernels built with the direct CLI (`rattle verdict -O3`) from `f29e4c0c` / `ebe6dfc`, as described in [`spark/docs/milestone-1-report.md`](https://github.com/Zu67/rattle-spark/blob/02d985e7be6f8fe6c68094d9729a95210ea4abbd/docs/milestone-1-report.md). Without them the script still runs copy and fused C.
 - `SPARK_SRC` is only needed for the Python codec timing; PyArrow timings are skipped if PyArrow is missing.
 - `SEED`, `TRIALS`, `REPEATS`, `DISK_DIR`, `SHM_DIR` override defaults (`12345`, `5`, `9`, `OUT/disk`, `/dev/shm/exp008_repro`).
 

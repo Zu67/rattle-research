@@ -5,6 +5,15 @@ Copyright (c) 2026 Zubair Tahir
 
 This product is licensed under the MIT License (see LICENSE).
 
+This hub repository holds research write-ups, experiment records, and
+evaluation artifacts. Implementation code lives in the standalone public
+repositories pinned from README.md:
+
+  rattle-spark     https://github.com/Zu67/rattle-spark
+                   commit 02d985e7be6f8fe6c68094d9729a95210ea4abbd
+  rattle-columnar  https://github.com/Zu67/rattle-columnar
+                   commit d967723a6575563e3757828e3d8c39629a11928c
+
 Upstream dependency: Rattle
 --------------------------
 This project builds on Rattle, developed by Anthropic PBC:
@@ -14,17 +23,17 @@ This project builds on Rattle, developed by Anthropic PBC:
 
 Rattle is not vendored in this repository. The Rattle toolchain (compiler,
 `rattle theorem`, `rattle verdict`, and the AnTT proof checker) is used to
-compile, prove, and verify the kernels in this repository.
+compile, prove, and verify the kernels in rattle-spark and rattle-columnar.
 
-Some `.rt` sources under `columnar/` (for example
-`columnar/phase2/fused/fused_zlib_stream.rt`, `columnar/rattle_fused_sota/src/`,
-and `columnar/rattle_native_bench/baselines/rattle/`) link against and call
+Some `.rt` sources in rattle-columnar (for example
+`phase2/fused/fused_zlib_stream.rt`, `rattle_fused_sota/src/`,
+and `rattle_native_bench/baselines/rattle/`) link against and call
 upstream Rattle's formally proved RFC 1950 `zip::decompress` library from the
 Rattle standard library distribution.
 
-`spark/vendor/rattle_simd_lib/` contains verified SIMD library sources (`.rt`)
-and proofs (`.antt`) written for this research in the Rattle language; they are
-compiled and proved with the upstream Rattle toolchain.
+rattle-spark's `vendor/rattle_simd_lib/` contains verified SIMD library
+sources (`.rt`) and proofs (`.antt`) written for this research in the Rattle
+language; they are compiled and proved with the upstream Rattle toolchain.
 
 Rattle's own LICENSE and NOTICE (including its third-party notices for AnTT,
 the x86 model, and other bundled components) apply to the upstream toolchain

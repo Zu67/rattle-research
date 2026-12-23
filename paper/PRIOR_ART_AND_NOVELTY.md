@@ -2,7 +2,7 @@
 
 **Status:** Draft scaffold for the Phase 5 paper. Draft.
 **Prepared:** 2026-12-21 (ET), from evidence committed in `Zu67/rattle-research` through `21bf3ac`.
-**Evidence base inspected:** recorded benchmark artifacts and reports in `paper/`, `docs/`, `spark/`, and `columnar/`.
+**Evidence base inspected:** recorded benchmark artifacts and reports in `paper/`, `docs/`, [rattle-spark](https://github.com/Zu67/rattle-spark/tree/02d985e7be6f8fe6c68094d9729a95210ea4abbd), and [rattle-columnar](https://github.com/Zu67/rattle-columnar/tree/d967723a6575563e3757828e3d8c39629a11928c).
 
 **Posture:** this document tries to *disprove* our novelty. A claim survives only if neither upstream Rattle nor published prior art already provides it, and only if backed by measured artifacts in this repository.
 
@@ -40,7 +40,7 @@
 | Per-node compositional SIMD tile proofs (F-064 fix), helper opacity (F-038), origin-based helper binding (F-036) | No | Yes | **Ours** (engineering for proof scalability) |
 | 8-row SIMD tile lowering of SQL expressions (Variant E) | SIMD primitives upstream/G1 | Lowering + proofs | **Ours** for lowering; currently slower than fair C |
 | Fused decompression/decode → filter → projection pipelines | Verified zlib upstream | Yes (3A encoded, 3B zlib streaming) | **Ours** for fusion/streaming; 3B outer pipeline Level 3 today |
-| AVX-512 filter gap study (L0→L4 ablation, B sweep, store-forwarding attribution) | No | Yes (`columnar/rattle_simd_perf/`) | **Ours** (measurement study) |
+| AVX-512 filter gap study (L0→L4 ablation, B sweep, store-forwarding attribution) | No | Yes ([`columnar/rattle_simd_perf/`](https://github.com/Zu67/rattle-columnar/tree/d967723a6575563e3757828e3d8c39629a11928c/rattle_simd_perf)) | **Ours** (measurement study) |
 | Spark ↔ verified-machine-code bridge, cache, fallback | No | Yes | **Ours**, with the F-081 caveat (public API defaults to scalar A) |
 
 ---

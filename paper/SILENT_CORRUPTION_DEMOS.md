@@ -1,16 +1,16 @@
 # Silent Data-Corruption Demonstrations
 
-Every item below comes from bugs caught during development and differential testing of `spark/`. Each item includes its minimal reproducer and whether the proof layer could catch it.
+Every item below comes from bugs caught during development and differential testing of [rattle-spark](https://github.com/Zu67/rattle-spark/tree/02d985e7be6f8fe6c68094d9729a95210ea4abbd). Each item includes its minimal reproducer and whether the proof layer could catch it.
 
 **Honest framing:** these bugs were mostly found by **differential testing against live PySpark and by adversarial review**, not by the theorem prover alone. The formal proofs reject *kernel* mutations (wrong lane value, wrong validity, dropped overflow gate); the *front-end and harness* bugs were outside the proof boundary. The paper must say this.
 
 | # | Finding | Where | Caught by | Formal proof involved? | Status |
 |---|---|---|---|---|---|
-| 1 | F-046 / EXT-05 left-NULL overflow | Evaluator, codegen, specs | Differential testing vs live Spark | Yes, after fix: eager-right-error mutant rejected by `rattle theorem` | Fixed in `spark/` |
-| 2 | F-054 ANSI overflow/NULL via Catalyst reassociation | Extractor (`analyzed()` vs `optimizedPlan()`) | Differential testing vs live Spark | No (front end is trusted) | Fixed in `spark/` |
-| 3 | F-067 duplicate alias positional mismatch | Spark fallback | Differential testing | No (fallback outside verified path) | Fixed in `spark/` |
-| 4 | F-036 unsound constant-fold helper binding | Helper/spec binding | Code & proof audit | Intended: mutation rejected by `rattle theorem`; evidence weakened by F-086 | Fixed in `spark/` |
-| 5 | F-083 / EXT-09 integer width-casting parity | Demo/benchmark comparator | Comparator audit | No (test oracle) | Fixed in `spark/` |
+| 1 | F-046 / EXT-05 left-NULL overflow | Evaluator, codegen, specs | Differential testing vs live Spark | Yes, after fix: eager-right-error mutant rejected by `rattle theorem` | Fixed in [rattle-spark](https://github.com/Zu67/rattle-spark/tree/02d985e7be6f8fe6c68094d9729a95210ea4abbd) |
+| 2 | F-054 ANSI overflow/NULL via Catalyst reassociation | Extractor (`analyzed()` vs `optimizedPlan()`) | Differential testing vs live Spark | No (front end is trusted) | Fixed in [rattle-spark](https://github.com/Zu67/rattle-spark/tree/02d985e7be6f8fe6c68094d9729a95210ea4abbd) |
+| 3 | F-067 duplicate alias positional mismatch | Spark fallback | Differential testing | No (fallback outside verified path) | Fixed in [rattle-spark](https://github.com/Zu67/rattle-spark/tree/02d985e7be6f8fe6c68094d9729a95210ea4abbd) |
+| 4 | F-036 unsound constant-fold helper binding | Helper/spec binding | Code & proof audit | Intended: mutation rejected by `rattle theorem`; evidence weakened by F-086 | Fixed in [rattle-spark](https://github.com/Zu67/rattle-spark/tree/02d985e7be6f8fe6c68094d9729a95210ea4abbd) |
+| 5 | F-083 / EXT-09 integer width-casting parity | Demo/benchmark comparator | Comparator audit | No (test oracle) | Fixed in [rattle-spark](https://github.com/Zu67/rattle-spark/tree/02d985e7be6f8fe6c68094d9729a95210ea4abbd) |
 
 ---
 
@@ -25,7 +25,7 @@ SELECT (b + 1) - a FROM t;   -- Spark: ARITHMETIC_OVERFLOW
 SELECT a - (b + 1) FROM t;   -- row (0, 2147483647): ARITHMETIC_OVERFLOW
 ```
 
-In an earlier revision of `spark/`, `evaluate.py`, `codegen.py` and `specs.py` evaluated both children eagerly, so `a - (b + 1)` on `(NULL, INT_MAX)` raised overflow instead of returning NULL. Because the spec and the implementation shared the mistake, a proof against that spec would not have caught it; live Spark comparison did. After the fix, audit confirmed an `ovf_drop_left_null_gate` mutation of `eval_tile8` is rejected (`kind=proof`), and an `eager_right_error` mutant was rejected under compositional proofs (G1-B re-audit at `b471ec9d`).
+In an earlier revision of rattle-spark, `evaluate.py`, `codegen.py` and `specs.py` evaluated both children eagerly, so `a - (b + 1)` on `(NULL, INT_MAX)` raised overflow instead of returning NULL. Because the spec and the implementation shared the mistake, a proof against that spec would not have caught it; live Spark comparison did. After the fix, audit confirmed an `ovf_drop_left_null_gate` mutation of `eval_tile8` is rejected (`kind=proof`), and an `eager_right_error` mutant was rejected under compositional proofs (G1-B re-audit at `b471ec9d`).
 
 Frozen semantics: `left_over OR ((left_null = false) AND (right_over OR op_over))`.
 
@@ -61,7 +61,7 @@ PySpark `Row.__getitem__(str)` returns the first field with that name. Multi-out
 
 ## 4. F-036 — helper binding under constant folding, and a mutation test that can lie
 
-F-036: when the optimizer folded `a + (1 + 2)` inside a surviving helper subtree, `aligned_plans` found no canonical match and bundle generation failed closed. Fixed in `spark/` with origin-based binding; `add_chain_12/20/50_inner_fold` prove under `rattle verdict -O3`.
+F-036: when the optimizer folded `a + (1 + 2)` inside a surviving helper subtree, `aligned_plans` found no canonical match and bundle generation failed closed. Fixed in rattle-spark with origin-based binding; `add_chain_12/20/50_inner_fold` prove under `rattle verdict -O3`.
 
 The regression test mutates a helper body to return a constant:
 
@@ -74,7 +74,7 @@ def _mutate_first_helper(source: str) -> str:
 ```
 
 ```python
-# spark/tests/test_f036.py (earlier revision)
+# tests/test_f036.py in rattle-spark (earlier revision)
 mutated = _mutate_first_helper(source)
 ok, log, _seconds = run_theorem(post, source_text=mutated, spec_project=pre)
 self.assertFalse(ok, log[-2000:])
@@ -86,7 +86,7 @@ F-086 (P2, EXT-10): the test submits only the mutant and accepts "found 1 error"
 ## 5. F-083 / EXT-09 — parity comparator accepts different integers
 
 ```python
-# spark/rattle_spark/demo.py (earlier revision)
+# rattle_spark/demo.py in rattle-spark (earlier revision)
 got_vals = np.asarray(harness_result.numpy_values)
 ...
 if got_vals.dtype != spark_vals.dtype:

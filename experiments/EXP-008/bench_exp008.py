@@ -288,7 +288,7 @@ def main() -> None:
     report.update(bench_files(args, engines))
     if args.pyarrow:
         if not args.spark_src:
-            raise SystemExit("--pyarrow needs --spark-src (spark/ workspace at f29e4c0c)")
+            raise SystemExit("--pyarrow needs --spark-src (rattle-spark checkout)")
         report["pyarrow_and_python_codec"] = bench_pyarrow(args)
     report["machine"]["loadavg_end"] = [round(x, 2) for x in os.getloadavg()]
     Path(args.out).write_text(json.dumps(report, indent=1) + "\n")

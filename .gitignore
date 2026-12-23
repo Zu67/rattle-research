@@ -36,10 +36,3 @@ spark-warehouse/
 metastore_db/
 derby.log
 *.egg-info/
-spark/experiments/phase_zero/out/
-spark/benchmarks/out/
-spark/docs/measurements/
-
-# Keep recorded proof manifests
-!columnar/rattle_native_bench/baselines/rattle/work/
-!columnar/rattle_native_bench/baselines/rattle/work/proof_manifest.json

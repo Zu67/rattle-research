@@ -7,10 +7,10 @@ Determine whether Anthropic's **Rattle** (`https://github.com/anthropics/rattle`
 ## Two Parallel Research Tracks
 
 ### Project A — Rattle Native Execution (`rattle-native`)
-Investigate Rattle interoperability, verified computational primitives, columnar execution, Apache Arrow integration, SIMD (AVX2 / AVX-512), compression, and native execution performance relative to C/Rust/Python baselines (`zlib`, `libdeflate`, `pyarrow`).
+Investigate Rattle interoperability, verified computational primitives, columnar execution, Apache Arrow integration, SIMD (AVX2 / AVX-512), compression, and native execution performance relative to C/Rust/Python baselines (`zlib`, `libdeflate`, `pyarrow`). Implementation: [rattle-columnar](https://github.com/Zu67/rattle-columnar/tree/d967723a6575563e3757828e3d8c39629a11928c).
 
 ### Project B — Rattle Spark Compiler (`rattle-compiler`)
-Investigate automatic Spark expression compilation to Rattle/MIR, Spark SQL semantic preservation, operator fusion, AnTT formal verification, compiler optimization, compilation/verification latency, and Databricks runtime integration (Project Rattle-Spark).
+Investigate automatic Spark expression compilation to Rattle/MIR, Spark SQL semantic preservation, operator fusion, AnTT formal verification, compiler optimization, compilation/verification latency, and Databricks runtime integration (Project Rattle-Spark). Implementation: [rattle-spark](https://github.com/Zu67/rattle-spark/tree/02d985e7be6f8fe6c68094d9729a95210ea4abbd).
 
 ## Operating Principles
 

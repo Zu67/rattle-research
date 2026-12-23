@@ -1,6 +1,6 @@
 # 90-Second Technical Demo Script
 
-Walkthrough script using [`spark/scripts/demo.sh`](../spark/scripts/demo.sh) with upstream Rattle `3237c1496`. See [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) and [`FINAL_VERDICT.md`](FINAL_VERDICT.md) for environment setup and full benchmark numbers.
+Walkthrough script using [`spark/scripts/demo.sh`](https://github.com/Zu67/rattle-spark/blob/02d985e7be6f8fe6c68094d9729a95210ea4abbd/scripts/demo.sh) with upstream Rattle `3237c1496`. See [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) and [`FINAL_VERDICT.md`](FINAL_VERDICT.md) for environment setup and full benchmark numbers.
 
 ## Setup
 - Linux x86-64 machine with `RATTLE_ROOT` pointing to built `anthropics/rattle@3237c1496` and PySpark 4.0.1 installed.
@@ -11,7 +11,7 @@ Walkthrough script using [`spark/scripts/demo.sh`](../spark/scripts/demo.sh) wit
 **0:00–0:10 — Hook**
 "Query engines compile SQL to native code, but nothing checks that the machine code actually implements the query. I built a compiler that turns a Spark SQL projection into native SIMD code with a machine-checked proof down to the x86-64 executable, and then I tried hard to break it."
 
-**0:10–0:40 — Live run: `cd spark && ./scripts/demo.sh --rows 10000`**
+**0:10–0:40 — Live run: `cd rattle-spark && ./scripts/demo.sh --rows 10000`** (checkout [rattle-spark @ `02d985e7be6f8fe6c68094d9729a95210ea4abbd`](https://github.com/Zu67/rattle-spark/tree/02d985e7be6f8fe6c68094d9729a95210ea4abbd))
 Narrate the printed steps (`prove=True` default):
 1. Live PySpark table with NULLs and mixed `CASE` branches.
 2. Ordinary Spark SQL.

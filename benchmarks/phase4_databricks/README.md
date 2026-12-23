@@ -88,7 +88,7 @@ Parity column counts every checked engine output for that workload (Photon, Duck
 ## Hardware separation: local vs Databricks
 
 - **Databricks numbers (this folder)** come from ARM Neoverse-V1 serverless compute.
-- **Local numbers** elsewhere in research repo (G1-B, G2-B, and the `columnar/rattle_simd_perf/` gap study) come from x86-64 hosts with AVX-512, where the verified Rattle executables and hand-tuned AVX-512 C run.
+- **Local numbers** elsewhere in research repo (G1-B, G2-B, and the [`columnar/rattle_simd_perf/`](https://github.com/Zu67/rattle-columnar/tree/d967723a6575563e3757828e3d8c39629a11928c/rattle_simd_perf) gap study) come from x86-64 hosts with AVX-512, where the verified Rattle executables and hand-tuned AVX-512 C run.
 - **No cross-hardware comparison is made or implied.** A Databricks-vs-local ratio would confound CPU architecture, SIMD width, core count, memory, and Spark Connect overhead. Any such claim needs the same binary and workload on controlled hardware.
 
 ## Honest interpretation
