@@ -1,0 +1,1402 @@
+[
+ {
+  "id": "g00",
+  "bytes": {
+   "grouped16": 1954,
+   "wide": 1926
+  },
+  "insns": {
+   "grouped16": 353,
+   "wide": 347
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g01",
+  "bytes": {
+   "grouped16": 1501,
+   "wide": 1473
+  },
+  "insns": {
+   "grouped16": 277,
+   "wide": 271
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g02",
+  "bytes": {
+   "grouped16": 1479,
+   "wide": 1451
+  },
+  "insns": {
+   "grouped16": 273,
+   "wide": 267
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g03",
+  "bytes": {
+   "grouped16": 766,
+   "wide": 738
+  },
+  "insns": {
+   "grouped16": 142,
+   "wide": 136
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g04",
+  "bytes": {
+   "grouped16": 1548,
+   "wide": 1520
+  },
+  "insns": {
+   "grouped16": 281,
+   "wide": 275
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g05",
+  "bytes": {
+   "grouped16": 1654,
+   "wide": 1626
+  },
+  "insns": {
+   "grouped16": 303,
+   "wide": 297
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g06",
+  "bytes": {
+   "grouped16": 1318,
+   "wide": 1290
+  },
+  "insns": {
+   "grouped16": 246,
+   "wide": 240
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g07",
+  "bytes": {
+   "grouped16": 1289,
+   "wide": 1261
+  },
+  "insns": {
+   "grouped16": 238,
+   "wide": 232
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g08",
+  "bytes": {
+   "grouped16": 847,
+   "wide": 819
+  },
+  "insns": {
+   "grouped16": 159,
+   "wide": 153
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g09",
+  "bytes": {
+   "grouped16": 1185,
+   "wide": 1157
+  },
+  "insns": {
+   "grouped16": 220,
+   "wide": 214
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g10",
+  "bytes": {
+   "grouped16": 1318,
+   "wide": 1290
+  },
+  "insns": {
+   "grouped16": 246,
+   "wide": 240
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g11",
+  "bytes": {
+   "grouped16": 1722,
+   "wide": 1694
+  },
+  "insns": {
+   "grouped16": 314,
+   "wide": 308
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g12",
+  "bytes": {
+   "grouped16": 534,
+   "wide": 506
+  },
+  "insns": {
+   "grouped16": 103,
+   "wide": 97
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g13",
+  "bytes": {
+   "grouped16": 961,
+   "wide": 933
+  },
+  "insns": {
+   "grouped16": 182,
+   "wide": 176
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g14",
+  "bytes": {
+   "grouped16": 1828,
+   "wide": 1800
+  },
+  "insns": {
+   "grouped16": 331,
+   "wide": 325
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g15",
+  "bytes": {
+   "grouped16": 839,
+   "wide": 811
+  },
+  "insns": {
+   "grouped16": 158,
+   "wide": 152
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g16",
+  "bytes": {
+   "grouped16": 820,
+   "wide": 792
+  },
+  "insns": {
+   "grouped16": 155,
+   "wide": 149
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g17",
+  "bytes": {
+   "grouped16": 1338,
+   "wide": 1310
+  },
+  "insns": {
+   "grouped16": 246,
+   "wide": 240
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g18",
+  "bytes": {
+   "grouped16": 1861,
+   "wide": 1833
+  },
+  "insns": {
+   "grouped16": 337,
+   "wide": 331
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g19",
+  "bytes": {
+   "grouped16": 937,
+   "wide": 909
+  },
+  "insns": {
+   "grouped16": 174,
+   "wide": 168
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g20",
+  "bytes": {
+   "grouped16": 1730,
+   "wide": 1702
+  },
+  "insns": {
+   "grouped16": 315,
+   "wide": 309
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g21",
+  "bytes": {
+   "grouped16": 1714,
+   "wide": 1686
+  },
+  "insns": {
+   "grouped16": 313,
+   "wide": 307
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g22",
+  "bytes": {
+   "grouped16": 817,
+   "wide": 789
+  },
+  "insns": {
+   "grouped16": 154,
+   "wide": 148
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g23",
+  "bytes": {
+   "grouped16": 1043,
+   "wide": 1015
+  },
+  "insns": {
+   "grouped16": 196,
+   "wide": 190
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g24",
+  "bytes": {
+   "grouped16": 1561,
+   "wide": 1533
+  },
+  "insns": {
+   "grouped16": 287,
+   "wide": 281
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g25",
+  "bytes": {
+   "grouped16": 1591,
+   "wide": 1563
+  },
+  "insns": {
+   "grouped16": 292,
+   "wide": 286
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g26",
+  "bytes": {
+   "grouped16": 1812,
+   "wide": 1784
+  },
+  "insns": {
+   "grouped16": 329,
+   "wide": 323
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g27",
+  "bytes": {
+   "grouped16": 1253,
+   "wide": 1225
+  },
+  "insns": {
+   "grouped16": 231,
+   "wide": 225
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g28",
+  "bytes": {
+   "grouped16": 901,
+   "wide": 873
+  },
+  "insns": {
+   "grouped16": 172,
+   "wide": 166
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g29",
+  "bytes": {
+   "grouped16": 1632,
+   "wide": 1604
+  },
+  "insns": {
+   "grouped16": 299,
+   "wide": 293
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g30",
+  "bytes": {
+   "grouped16": 1962,
+   "wide": 1934
+  },
+  "insns": {
+   "grouped16": 354,
+   "wide": 348
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g31",
+  "bytes": {
+   "grouped16": 1474,
+   "wide": 1446
+  },
+  "insns": {
+   "grouped16": 268,
+   "wide": 262
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g32",
+  "bytes": {
+   "grouped16": 1618,
+   "wide": 1590
+  },
+  "insns": {
+   "grouped16": 296,
+   "wide": 290
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g33",
+  "bytes": {
+   "grouped16": 1430,
+   "wide": 1402
+  },
+  "insns": {
+   "grouped16": 265,
+   "wide": 259
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g34",
+  "bytes": {
+   "grouped16": 1438,
+   "wide": 1410
+  },
+  "insns": {
+   "grouped16": 266,
+   "wide": 260
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g35",
+  "bytes": {
+   "grouped16": 1662,
+   "wide": 1634
+  },
+  "insns": {
+   "grouped16": 304,
+   "wide": 298
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g36",
+  "bytes": {
+   "grouped16": 992,
+   "wide": 964
+  },
+  "insns": {
+   "grouped16": 184,
+   "wide": 178
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g37",
+  "bytes": {
+   "grouped16": 1054,
+   "wide": 1026
+  },
+  "insns": {
+   "grouped16": 198,
+   "wide": 192
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g38",
+  "bytes": {
+   "grouped16": 942,
+   "wide": 914
+  },
+  "insns": {
+   "grouped16": 179,
+   "wide": 173
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g39",
+  "bytes": {
+   "grouped16": 1608,
+   "wide": 1580
+  },
+  "insns": {
+   "grouped16": 291,
+   "wide": 285
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g40",
+  "bytes": {
+   "grouped16": 1051,
+   "wide": 1023
+  },
+  "insns": {
+   "grouped16": 197,
+   "wide": 191
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g41",
+  "bytes": {
+   "grouped16": 1357,
+   "wide": 1329
+  },
+  "insns": {
+   "grouped16": 249,
+   "wide": 243
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g42",
+  "bytes": {
+   "grouped16": 2011,
+   "wide": 1983
+  },
+  "insns": {
+   "grouped16": 362,
+   "wide": 356
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g43",
+  "bytes": {
+   "grouped16": 1133,
+   "wide": 1105
+  },
+  "insns": {
+   "grouped16": 211,
+   "wide": 205
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g44",
+  "bytes": {
+   "grouped16": 1367,
+   "wide": 1339
+  },
+  "insns": {
+   "grouped16": 254,
+   "wide": 248
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g45",
+  "bytes": {
+   "grouped16": 1335,
+   "wide": 1307
+  },
+  "insns": {
+   "grouped16": 245,
+   "wide": 239
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g46",
+  "bytes": {
+   "grouped16": 1654,
+   "wide": 1626
+  },
+  "insns": {
+   "grouped16": 303,
+   "wide": 297
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g47",
+  "bytes": {
+   "grouped16": 1487,
+   "wide": 1459
+  },
+  "insns": {
+   "grouped16": 274,
+   "wide": 268
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g48",
+  "bytes": {
+   "grouped16": 1741,
+   "wide": 1713
+  },
+  "insns": {
+   "grouped16": 317,
+   "wide": 311
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ },
+ {
+  "id": "g49",
+  "bytes": {
+   "grouped16": 1943,
+   "wide": 1915
+  },
+  "insns": {
+   "grouped16": 351,
+   "wide": 345
+  },
+  "hunks": [
+   {
+    "grouped16": [
+     "mov WORD PTR [r9],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x2],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x4],cx",
+     "shr rcx,0x10",
+     "mov WORD PTR [r9+0x6],cx"
+    ],
+    "wide": [
+     "mov QWORD PTR [r9],rcx"
+    ]
+   }
+  ],
+  "other": []
+ }
+]
