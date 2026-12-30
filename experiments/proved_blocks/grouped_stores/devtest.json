@@ -1,0 +1,30 @@
+{
+ "dev_n1": {
+  "proved": true,
+  "stage": "theorem",
+  "seconds": 3.83,
+  "error": "",
+  "as_expected": true
+ },
+ "dev_g1": {
+  "proved": true,
+  "stage": "theorem",
+  "seconds": 4.81,
+  "error": "",
+  "as_expected": true
+ },
+ "dev_n2": {
+  "proved": true,
+  "stage": "theorem",
+  "seconds": 3.59,
+  "error": "",
+  "as_expected": true
+ },
+ "swapped_stores": {
+  "proved": false,
+  "stage": "theorem",
+  "seconds": 3.64,
+  "error": "error: prove a part of the goal as a lemma of its own, with fewer hypotheses in reach; name the hypotheses that the call needs after `only`, `grind only (\u2026)`: it then reads no others\n    --> [workdir]/swapped_stores/proofs.antt:1543:29\n     |\n1543 |   within 5 ((i + 1",
+  "as_expected": true
+ }
+}
