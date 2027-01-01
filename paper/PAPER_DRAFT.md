@@ -1,6 +1,6 @@
 # Proof-Producing Compilation of Spark SQL Projections to Verified SIMD Machine Code: An Adversarial Evaluation
 
-**Draft — Phase 5B.**
+**Draft — Phase 5B, updated with studies through January 1, 2027 (Sections 4.1 and 5.7).**
 **Toolchain:** upstream `anthropics/rattle` pinned at `3237c1496` (unmaintained research preview). Core evaluation covers Phases 1–4; exploratory extensions are shipped in [rattle-columnar](https://github.com/Zu67/rattle-columnar/tree/d967723a6575563e3757828e3d8c39629a11928c) and [rattle-spark](https://github.com/Zu67/rattle-spark/tree/02d985e7be6f8fe6c68094d9729a95210ea4abbd).
 
 **Live coordination (does not replace this cutoff):** [`../docs/CLAIMS_REGISTRY.md`](../docs/CLAIMS_REGISTRY.md).
@@ -20,6 +20,8 @@ We ask whether high-level data transformations can be compiled automatically int
 **Real-world (Phase 4, `benchmarks/phase4_databricks/`).** Databricks Free Edition run `<REDACTED>` (ARM Neoverse-V1, Photon locked ON, 0 correctness failures) cannot execute x86-64 verified Rattle. No Rattle-vs-Photon number exists. No cross-hardware claims are made.
 
 The strong form of the hypothesis — *consistently matches or outperforms expert native code* — is **not supported**. The correctness half holds for kernels that pass verification and differential checks, with fail-closed incompleteness. The performance half is mixed: verified fused Rattle vs `zlib-ng` and stock `zlib` is a consistent win, loses most cells to fused `libdeflate` + inline C AVX-512, and Phase 3 FIFO-vs-C-file-I/O timings are **descriptive only**, not a kernel win over in-process C.
+
+**Later studies (Sections 4.1 and 5.7).** Recursive hierarchical composition proved generated expressions of up to 50,166 nodes with released Rattle, including the 20,015-node expression on which flat composition reached the default elaboration limit; partitioning and the top-level proof now limit further scaling. The recorded primary family is a chain, whereas the frozen plan specified balanced trees, and it kept 85.8%–86.4% of its nodes after simplification against a planned 90%. On runtime, proved range-lookup code beat the best of eight C experts compiled from the original expression on one held-out workload (0.95×), reached 1.10× on CMS-HCC (about 2.1× against experts compiled from the rewritten expression), and missed a preregistered ≤1.35× target on a gapped range case (1.494×). About 1.41×–1.59× remains against equally optimized C on the extension cases.
 
 ## 1. Introduction
 
@@ -77,6 +79,48 @@ Verified primitives, fused decode on encoded data (3A), fused streaming zlib dec
 | **Total cold compile** | **15.000 s** | **22.162 s** | **33.851 s** | **36.211 s** |
 
 Scaling by arity (same report §3.2): 1-col 2/2 (100%); 4-col 23/27 (85.2%); 5-col 12/36 (33.3%); 8–10 col **0/10**, all `F-091` extraction OOM/timeout — the driver Cartesian product in `check.py:_domain`, not AnTT. By op-count (§3.3): 02–12 ops 54/64 (84.4%); 13–20 ops 12/26 (46.2%); **21–50 ops 0/15**. Identifier-collision stratum F passed **15/15 (100%)**, so `F-070` is solved on unseen names.
+
+### 4.1 Hierarchical proof composition
+
+The results in this subsection are public in [`experiments/proved_blocks/hier_scale/`](../experiments/proved_blocks/hier_scale/RESULTS.md) and [`experiments/proved_blocks/scalable_pipeline/`](../experiments/proved_blocks/scalable_pipeline/RESULTS.md). The earlier results in Section 4 are kept as historical measurements.
+
+**From flat to hierarchical composition.** The staged pipeline splits a nullable CASE/arithmetic expression DAG into proved stages and composes the stage proofs into one kernel proof against the byte-identical, unmodified whole-expression specification (`specs.antt`). Under *flat* composition, that kernel proof elaborates every stage call in one proof term. Flat composition proved a 10,015-node shared expression (149 stages) in 85.2 s at 2.04 GB peak RSS, but the 20,015-node expression of the same family (274 stages) reached released Rattle's default 50-million-step elaboration limit inside `run_chunk-returns` (**proved** failure of the flat path; recorded in `scalable_pipeline`). *Hierarchical* composition groups proved stages into proved sub-kernels and repeats the grouping until the top-level kernel has at most `fanout` calls (default 16). For sub-kernels larger than 150 nodes it emits one congruence lemma per node instead of one large lemma. Intermediate stage and sub-kernel proofs are stored in a content-addressed cache whose entries are checked against a manifest and SHA-256 hashes before reuse. This follows the established pattern of an untrusted generator checked by a verified tool (translation validation; Rideau and Leroy's validated register allocation in CompCert) and of modular, cached verification obligations (Leino and Wüstholz).
+
+**Proof boundary.** All recorded proofs used released Rattle at `3237c1496` (binary SHA-256 `f33002fb…47e0`) with its default step limit and no added axioms, admitted statements or escapes. The partitioner, the hierarchy grouper, the stage emitters and the cache are untrusted: a wrong stage, a wrong wiring or a stale cache entry has to be rejected by `rattle theorem` or `rattle verdict`. The proof target is the specification emitted from the whole original expression; the driver checks that the kernel's `specs.antt` is byte-identical to it. The differential harness, the C reference evaluator and all timings are outside the proof.
+
+**Recorded results (proved).** Hierarchical composition proved the same 20,015-node expression that flat composition could not, in 185.2 s cold and 57.6 s warm, at 2.12 GB peak RSS. That expression is highly simplifiable: a separate simplification pass reduces it to 717 nodes (retention 0.036). The study therefore also ran generated expressions designed to keep most of their nodes. Each of the 12 resulting binaries was checked against the unchanged specification of its whole expression. **Tested:** differential testing compared each binary with an independent scalar C evaluator on 31,360 rows (376,320 rows in total) with no mismatches, and each triggered the `SIGTRAP` stack-guard check. Both negative controls, which introduced a mismatched specification at the first and at the second level of the hierarchy, were rejected by `rattle theorem`.
+
+| Family | Case | Nodes | Distinct stages | Cold (s) | Warm (s) | Peak RSS (MB) |
+|---|---|---:|---:|---:|---:|---:|
+| Shared DAG (wall-breaker) | `scale_20k_wide_shared_dag` | 20,015 | 28 | 185.2 | 57.6 | 2,119.5 |
+| High reuse | `irred_chain_2500` | 2,508 | 3 | 44.0 | 19.3 | 1,040.5 |
+| High reuse | `irred_chain_5000` | 5,016 | 3 | 56.4 | 35.2 | 1,076.2 |
+| High reuse | `irred_chain_10000` | 10,033 | 3 | 131.4 | 91.4 | 1,785.1 |
+| High reuse | `irred_chain_20000` | 20,066 | 3 | 293.5 | 240.2 | 3,253.5 |
+| High reuse | `irred_chain_50000` | 50,166 | 3 | 954.1 | 920.6 | 6,567.7 |
+| Zero reuse (post-freeze) | `low_reuse_chain_2500` | 3,601 | 77 | 362.8 | 33.7 | 1,651.4 |
+| Zero reuse (post-freeze) | `low_reuse_chain_5000` | 7,217 | 140 | 619.7 | 62.1 | 2,240.0 |
+| Zero reuse (post-freeze) | `low_reuse_chain_10000` | 14,451 | 288 | 1,203.6 | 165.7 | 3,696.2 |
+| Zero reuse (post-freeze) | `low_reuse_chain_20000` | 28,917 | 580 | 2,495.5 | 431.4 | 6,895.5 |
+| Unseen sum | `unseen_irred_sum_15k` | 15,255 | 38 | 358.8 | 113.7 | 2,429.9 |
+| Unseen tree | `unseen_irred_tree_25k` | 25,287 | 13 | 408.5 | 269.4 | 3,987.5 |
+
+Source: `hier_scale/study2_results.json` and `hier_scale/RESULTS.md`. Cold means an empty stage and sub-kernel cache; warm reuses the cache.
+
+The high-reuse family has three distinct stages per expression and was proved through 50,166 nodes. The zero-reuse family, in which every stage is distinct, was added after the plan was frozen; all four of its expressions were proved, up to 28,917 nodes. The two unseen expressions, generated after the plan was frozen (seed `2026123103`), were also proved and had no differential mismatches.
+
+The bottleneck depends on stage reuse (**measured**). With no reuse, stage proving took 74.5%–83.6% of cold time, and a warm cache reduced total time by 5.8×–10.8×. At 50,166 nodes with high reuse, a warm cache reduced time only from 954.1 s to 920.6 s; in the cold run, partitioning took 404.2 s and the top-level kernel proof 394.9 s. The largest zero-reuse case used 6.90 GB, more than the 6.57 GB used by the largest high-reuse case.
+
+**Scaling estimates (measured; small samples).** Fitting each measure to a power of the node count, cold time grew with exponent 1.064 on the high-reuse family (five points) and 0.929 on the zero-reuse family (four points); warm time grew with exponents 1.312 and 1.243. These fits describe the measured range only, and their 95% confidence intervals are wide (for example, high-reuse cold [0.75, 1.38]). Growth increased at the large end of the zero-reuse family: from 14,451 to 28,917 nodes, cold time rose 2.07× and top-level kernel time 2.73×.
+
+**Plan versus recorded experiments.** The frozen plan (`hier_scale/PLAN.md`) and the recorded study differ in three ways, stated here rather than reconciled after the fact.
+1. *Shape of the primary family.* The plan defines the primary scaling family (`irreducible_arith_case_tree`) as a "balanced binary tree whose leaves carry distinct constants … and whose internal nodes alternate arithmetic and CASE guards", and names its cases `irred_tree_20k`, `irred_tree_50k` and `irred_tree_100k` (predictions P1–P3). The recorded primary ladder is instead a chain: `irred_chain_2500` through `irred_chain_50000`. Its generator (`gen_irred_case_chain`) builds a single spine in which every step combines the running result with a leaf column, a constant or a small CASE, using four shared leaf columns and eight constants, which is why each expression has only three distinct stages. The chain generator is present from the earliest implementation commit after the freeze. Neither the plan, the results nor the commit messages record why the tree family was replaced, so we cannot give a reason; we report the recorded chain family as a deviation from the preregistered family. The only recorded tree-shaped case is the post-freeze unseen `unseen_irred_tree_25k`, a 4-way tree of chains.
+2. *Retention.* The plan required expressions meant to be irreducible to keep at least 90% of their nodes after simplification, including both unseen expressions. The high-reuse chain family kept 85.8%–86.4%, and the unseen expressions kept 75.8% and 85.9%. Only the post-freeze zero-reuse family met the target, keeping 99.99%–100%. P1, P2 and P4 were met on proof success, memory and differential tests, but not on the retention condition.
+3. *100k probe.* The plan's P3 included a probe at about 100,000 nodes. It was not run: extrapolating the 50,166-node measurements suggested that the top-level `theorem` step would approach the 16 GB memory of the host and exceed the plan's 15-minute limit for a single step. That boundary is an estimate, not an observed failure.
+
+These experiments use generated expressions and measure proof construction. They do not establish the same scaling for real database queries, and they do not evaluate the runtime performance of the generated code.
+
+**Independent reproduction.** An independent run from a fresh clone of this repository, following only the public instructions and using the released Rattle binary, proved `irred_chain_2500`, `wall20k` (20,015 nodes) and `irred_chain_50000` from a cold cache and rejected both negative controls. Peak RSS was within 0.7% of the recorded values. Wall times were slower: the run restricted the whole driver to one CPU while other jobs were running (for example, `wall20k` took 522.0 s cold against 185.2 s recorded). The 50,166-node warm run and its differential test were not completed in that run, and Rattle was not built from source. The other recorded cases were not re-run in that fresh-clone reproduction; an earlier independent audit re-proved five cases cold (`scale_20k`, `irred_chain_10000`, `unseen_irred_sum_15k`, `low_reuse_chain_2500`, `low_reuse_chain_5000`). Reproduction needs Linux on x86-64 with AVX-512 and at least 8 GB of RAM is recommended.
 
 ## 5. Evaluation
 
@@ -211,11 +255,82 @@ Representative medians (ms, N=1,000,000, 5 samples after 1 warmup). Scopes are *
 
 Full 22-row table: `benchmarks/phase4_databricks/README.md`.
 
+### 5.7 Later studies: proved blocks, staged composition and runtime
+
+This subsection summarizes studies run after the December 23 draft. **Availability.** The grouped-stores study (§5.7.1), the flat staged pipeline (§5.7.2) and the hierarchical scaling study (§4.1) are published in this repository under [`experiments/proved_blocks/`](../experiments/proved_blocks/). The case-split, pre-stage simplification, joint partitioner, range-lookup and range-lookup extension studies (§5.7.3–§5.7.7) are described from their recorded results, but **their code, plans and result files are not yet in this public repository**, so a reader cannot yet reproduce them from a clean clone.
+
+**Evidence labels.** *Proved* means accepted by released Rattle `3237c1496` (`rattle theorem` and `rattle verdict`) against the byte-identical specification emitted from the original whole expression, at the default step limit, with no axioms or admits. *Tested* means differential testing of the extracted executable against an independent C evaluator of the original expression, usually 31,360 rows per binary plus a `SIGTRAP` stack-guard check. *Measured* means a timing. Unless noted, timings are medians of 41 samples pinned to core 2; some independent checks were re-timed on core 4, and core-2 and core-4 results differ in places, as noted below. "Not independently re-run" marks a result that no independent reviewer re-executed.
+
+**Proof boundary for these studies.** The checker is released Rattle `3237c1496`, including its x86-64 model and its `contracts`/`theorem`/`bodies`/`verdict` pipeline. The expression generators, partitioners, simplifiers, rewriters, stage emitters and proof emitters are untrusted Python; their output is checked, not assumed. The specification emitted from the original expression is the proof target, so a rewrite is accepted only if the rewritten program is proved equivalent to the original specification. If a proof fails, the pipeline fails closed and produces no proved binary; a fallback, where one exists, is not verification. The C harness, the reference evaluator and all timing are outside the proof.
+
+#### 5.7.1 Grouped stores (public)
+
+An earlier change replaced four interleaved 16-bit validity-bitmap stores with one grouped 64-bit store. This study separates the two effects on 50 new nullable integer expressions with four proved arms: the existing compiler (`current`), four interleaved 16-bit stores (`unroll4`), four adjacent 16-bit stores from one address (`grouped16`), and one 64-bit store (`wide`). **Proved:** all 200 kernels. **Measured** (geometric-mean speedups; primary comparisons use Bonferroni-adjusted 98.75% intervals):
+
+| Comparison | 2048 rows | 8192 rows |
+|---|---|---|
+| Grouping: `grouped16` over `unroll4` | 1.018 (1.012–1.026) | 1.143 (1.079–1.217) |
+| Width: `wide` over `grouped16` | 1.012 (1.006–1.018) | 1.012 (1.007–1.018) |
+| `wide` over `unroll4` | 1.030 (1.022–1.039) | 1.157 (1.103–1.217) |
+
+The 8192-row gain comes mainly from grouping the bitmap writes; store width adds about 1%, inside the preset ±3% equivalence margin. At 2048 rows the grouping gain is below the 3% bar, so grouping is mixed overall. At 8192 the median grouping gain is only 2.2%, and the gain is almost entirely in the cheaper half of the kernels (1.295 vs 1.009). The grouping effect includes computing the bitmap address once instead of four times, and the width effect includes three shifts that unpack the masks. Source: [`grouped_stores/RESULTS.md`](../experiments/proved_blocks/grouped_stores/RESULTS.md). These timings are a single recorded measurement and were **not independently re-run**.
+
+#### 5.7.2 Flat staged pipeline (public write-up)
+
+**Proved:** 39/39 CASE-heavy expressions that had exhausted registers under monolithic compilation proved end-to-end with wide (up to 8-input) stages; a 10,015-node expression proved in 85.2 s at 2.04 GB; the 20,015-node case hit the 50-million-step limit (§4.1). The 39 previously passing cases were checked only for routing to the monolithic path, not re-proved. Six of six negative controls were rejected. **Tested:** 39/39 composed executables passed 1,223,040 differential rows in total with no mismatches (an earlier run, not repeated at the review-fix head). **Measured (core 2):** wide stages sped up the five deep chains by 1.82×–2.78× over 4-input stages, but those chains remained 2.16×–12.43× slower than the best of eight monolithic C experts compiled from the original expression. An independent review re-proved the 10,015-node case and, after a truncated hierarchical composer was restored, the three hierarchical cases and the controls. The deep-chain runtime ratios were **not independently re-run**. Source: [`scalable_pipeline/RESULTS.md`](../experiments/proved_blocks/scalable_pipeline/RESULTS.md).
+
+#### 5.7.3 Case splitting (not yet public)
+
+Splitting CASE-heavy DAGs into proved 4-input stages let 39/39 previously failing expressions prove end-to-end against their unmodified specifications, with 5/5 negative controls rejected (**proved**) and 1,223,040 differential rows with no mismatches (**tested**). **Measured (core 2, N=8192):** on deep chains and ladders the composed code ran at 5.53×–22.98× the best of eight monolithic C experts, and staged Clang on the same stage DAG showed the same 5.89×–23.24× gap, which attributes the overhead to the number of stage boundaries rather than to per-stage code quality. On `tier_10x` and balanced trees the ratio was 1.29×–4.40×. An independent review re-proved 4 of the 39 cases, including the largest 129-stage case, plus 3 reviewer-generated expressions; the other 35 proofs and the timings were **not independently re-run**.
+
+#### 5.7.4 Pre-stage simplification (not yet public)
+
+A simplification pass before staging applies path-sensitive range and validity propagation, dead-arm elimination, identical-arm merging, constant folding and CSE. The simplified program is proved equivalent to the original specification (**proved**: 6/6 target and 6/6 post-freeze synthetic cases; 4/4 unsound-rewrite controls rejected, plus 5 more in review). **Tested:** 12/12 binaries, 376,320 rows, no mismatches. An independent review cold-proved all 12.
+
+**Measured (core 2, N=8192):** on five synthetic deep chains and ladders, simplified proved code ran at 1.06×–1.35× the best of eight monolithic C experts compiled from the *original* expression, down from 2.16×–12.43× for unsimplified wide stages. Against experts compiled from the *same simplified* expression, the like-for-like ratio is 1.44×–1.60×, because simplification also speeds up Clang and GCC (by 1.19×–1.46×). The large shrinks on the synthetic chains (10.1×–12.4× on `t100x_chain_03/04/05`) come mostly from dead arms: 81–84 of about 100 branches were shadowed. On non-redundant SQL CASE ladders, dead-arm elimination fires 0 times and the shrink is only 1.00×–1.64× (via CSE), with flat runtime; for example, CMS-HCC 30-WHEN shrank 1.64× (347 → 212 nodes) and stayed at 4.83 ns/row, 3.18× the best original-expression expert. The speedups therefore measure removal of redundancy in over-specified generated expressions, not a general gain on already-minimal SQL CASE trees.
+
+#### 5.7.5 Joint proof-cost and runtime partitioner: a negative result (not yet public)
+
+A partitioner that models both proof cost and runtime was calibrated on training stages. **Proved:** 12/12 held-out partitions proved; 6/6 negative controls rejected. **Tested:** 376,320 differential rows, no mismatches. **Measured:** row-level leave-one-out cross-validation looked accurate (expression cold proof wall R² = 0.7666), but it is optimistic because of duplicated rows, and three of the four held-out shapes come from the training generators. On the 12 held-out points, expression cold-wall prediction reached **R² = 0.5941**, below the preregistered 0.60 kill floor, so that criterion fires; held-out peak-RSS prediction was worse than predicting the mean (R² = −0.3023). Splitting reduced cold proof wall time by 16.6%–21.4% on two shapes only with at least three workers, while increasing total proof work. The nominal runtime/proof-cost trade-offs are not robust: runtime differences are within noise or change sign with input size, and one changed sign on a core-4 re-timing. Re-partitioning did not close the CMS-HCC gap (3.09×–3.16×). An independent review re-proved 7 of the 12 partitions; the held-out statistics were recomputed from recorded data.
+
+#### 5.7.6 Range lookup (not yet public)
+
+A range-lookup pass rewrites sums of mutually exclusive range-guarded terms into a branchless compare-and-blend dispatch. Because released Rattle's assembly model has no `vpermd`/`vpgatherdd`, dispatch lowers to balanced compare-and-blend trees. **Proved:** 8/8 cases cold against the original specifications; 5/5 soundness controls rejected. **Tested:** 250,880 differential rows, no mismatches. An independent review cold-proved all 8 and re-timed 3 cases on core 4.
+
+**Measured (core 2, N=8192):** on CMS-HCC 30-WHEN, the pass cut the runtime from 4.946 to 1.667 ns/row, **1.10×** the best of eight original-expression C experts (down from 3.18×), and 1.19× faster than staged Clang. Against experts compiled from the *rewritten* expression, the like-for-like ratio is **2.09×** (core 4: 1.10× and 2.10×). `unseen_ps_buckets_16` went from 3.62× to 1.22× against original-expression experts, and 2.10× like-for-like. On contiguous disjoint range sums, the pass removes the multi-stage penalty and leaves the baseline single-stage code-generation gap.
+
+**Meeting the original-expression C baseline.** One workload ran faster than the best of eight monolithic C experts compiled from the original expression: the held-out `unseen_rl_tax_brackets_10`, at **0.95×** at N=8192 (0.445 vs 0.466 ns/row) and 0.98× at N=2048 (core 2, recorded). An independent core-4 re-timing measured **0.96×** (0.445 vs 0.464 ns/row). Like-for-like against rewritten-expression experts it is 1.50×. This is one held-out case, and the margin is small.
+
+#### 5.7.7 Range-lookup extension: gapped ranges and non-zero ELSE (not yet public)
+
+The extension handles gapped ranges and non-zero constant `ELSE` values. **Proved:** 5/5 firing targets against the original specifications, 13.0–18.4 s cold, 928–1,022 MB; 5/5 soundness controls rejected. **Tested:** 188,160 differential rows with no mismatches, plus 7,362 exhaustive boundary checks.
+
+**Measured (core 2, N=8192):**
+- The gapped `unseen_rl_tiered_pricing_14` reached **1.494×** the best original-expression C experts, which **misses** the preregistered target of ≤1.35× (it clears the 1.65× kill criterion).
+- The two non-gapped non-zero-`ELSE` cases reached **0.980×** (`unseen_rle_nonzero_else_mixed_14`) and **1.037×** (`unseen_rle_nonzero_else_2col_16`) of original-expression C, and beat staged Clang (0.747× and 0.849×). These two timings were **not independently re-run**.
+- The combined gapped and non-zero-`ELSE` case reached 1.342×.
+
+**Attribution.** On gapped ranges, both the range-lookup pass and a later stage-level cleanup (`opt_c+opt_r`) contribute. With the cleanup enabled on both sides, the pass alone is **1.52×** (`tiered_pricing_14`) and **1.56×** (`gapped_shipping_16`) faster than the cleanup-matched baseline at N=8192 on core 4. On core 2 the corresponding values are 1.52× and 1.72×; the core-2 shipping value is noisy (the baseline measured 2.1371 ns, 95% CI 1.9661–2.2003), and the same core-2 comparison at N=2048 gives 1.56×. On the non-gapped non-zero-`ELSE` cases the cleanup has no effect, so the speedup comes from the pass. An independent review re-proved 8 of 20 ablation variants (the `tiered_pricing_14` and `gapped_shipping_16` variants) and re-timed the core-4 comparisons; core-2 timing and the other 12 variants were **not independently re-run**.
+
+**Remaining gap.** Against the best of eight C experts compiled from the rewritten expression ("equally optimized" C), the extended pass leaves about **1.41×–1.59×** (paired ratios at N=8192 in the original extension study). Closing it would need instructions such as `vpermd`/`vpgatherdd` that released Rattle's assembly model does not provide.
+
+#### 5.7.8 Summary of runtime against C
+
+Across these studies, proved staged code moved from several times slower than monolithic C on deep CASE chains toward parity on specific range-sum workloads, but only one independently re-timed workload beat the original-expression C baseline (§5.7.6; a later non-zero-`ELSE` case recorded 0.980× but was not independently re-timed), and the like-for-like gap to equally optimized C remains about 1.41×–1.59× on the range-lookup extension cases. The strong form of the hypothesis in the abstract is still not supported.
+
 ## 6. Silent Divergences Found in Our Own Stack
 See `SILENT_CORRUPTION_DEMOS.md`: F-046, F-054, F-058, F-067, F-036/F-086, F-083. Most were caught by differential testing and review, not by proofs, because they lived in the trusted front end or harness. `F-081`/`F-083`/`F-086` are **closed** on `rattle-spark` an earlier revision (). `F-090` is **closed** on an earlier revision. Open completeness findings that still fail closed: `F-088`–`F-096` (Phase 1), `F-097` (Track 2 draft, not merged), `F-098` .
 
 ## 7. Prior Art
 See `PRIOR_ART_AND_NOVELTY.md`. Key overlaps: upstream Rattle (machine-code verification, verified SIMD zlib — Phase 2 ablation attributes the inflate win to **upstream** `zip::decompress`), DBCert and Q\*cert (verified SQL compilation to imperative code), GenDB-V (AI-synthesized verified SQL engines, source-level Verus proofs, reported speedups over DuckDB and Umbra). Our remaining distinction is per-query Spark-dialect projection → `rattle verdict -O3` SIMD machine code, with an adversarial evidence trail.
+
+**Prior work related to the later studies (Sections 4.1 and 5.7).** We make no novelty claim for these studies; each mechanism builds on established work.
+- *Checking generated artifacts.* Translation validation (Pnueli, Siegel and Singerman, TACAS 1998; Necula, PLDI 2000) and Alive2 (Lopes et al., PLDI 2021) check compiler outputs after the fact. Our pipeline likewise treats its generators and rewriters as untrusted and relies on the checker. Rideau and Leroy (CC 2010) validate untrusted register allocation and spilling inside CompCert (Leroy, CACM 2009); our wide stages use the same untrusted-generator/verified-checker split for spilling and stack-passed inputs.
+- *Per-program proofs and verified low-level code.* Rupicola (Pit-Claudel et al., PLDI 2022) produces a fresh proof for each compiled program. Fiat Cryptography (Erbsen et al., IEEE S&P 2019) and s2n-bignum generate or verify high-performance low-level code with machine-checked proofs. CryptoLine (Fu et al., ACM CCS 2019) verifies cryptographic assembly. These target chosen routines or algebraic programs rather than generated analytical expressions.
+- *Verified SQL.* DBCert (Benzaken et al., OOPSLA 2022) compiles canonical SQL, including NULL semantics, to imperative code with proofs; it is the reference for the NULL semantics our specifications encode.
+- *Optimization discovery and simplification.* LPO (Xu et al., ASPLOS 2026) and LPG (Liao et al., arXiv:2603.18477, 2026) use language models to discover or generalize LLVM peephole optimizations and check candidates with Alive2. They produce no proof terms for the compiled program. Our pre-stage simplification instead emits equivalence lemmas checked by Rattle against the original specification. Equality saturation (egg, Willsey et al., POPL 2021) and verified CSE in CompCert are established simplification techniques.
+- *Partitioning and proof cost.* DAG partitioning and pebbling (Sethi and Ullman, JACM 1970; Hong and Kung, STOC 1981), calibrated fusion cost models (Menon et al., PVLDB 2017), and modular verification caching (Leino and Wüstholz, CAV 2015) underlie the staged pipeline and the joint partitioner.
+- *Range dispatch.* Decision-tree and lookup-table lowering of switches (Bernstein, Software: Practice and Experience 1985; CompCert `Switch.v`) is established; the range-lookup pass applies a branchless compare-and-blend form and proves it against the original specification.
 
 ## 8. Limitations and Commercial Applicability
 - Narrow SQL fragment: single-output projections over leaf relations; BOOL/INT32/INT64 only.
@@ -226,6 +341,7 @@ See `PRIOR_ART_AND_NOVELTY.md`. Key overlaps: upstream Rattle (machine-code veri
 - Generated SIMD projections trail fair in-process C; Variant E trails Variant A on the verified FIFO worker because `asm fn` is not inlined.
 - Fused pipeline trails fused `libdeflate` + inline C AVX-512 on most cells for the same marshaling reason.
 - Upstream Rattle is a research preview, not security audited, with known holes.
+- Later studies (§4.1, §5.7): hierarchical scaling was measured on generated expressions, the recorded primary family differs from the preregistered tree family, and the 100,000-node probe was not run. Pre-stage simplification helps mainly on redundant generated expressions (1.00×–1.64× shrink on non-redundant SQL ladders). The joint partitioner's held-out prediction missed its preregistered floor. Proved range-lookup code remains about 1.41×–1.59× slower than equally optimized C on the extension cases, and the gapped-range target was missed. The case-split, pre-stage, joint-partitioner and range-lookup studies are not yet reproducible from this public repository.
 - **Commercial applicability today:** a verification and audit technique for generated data kernels, plus a fused inflate pipeline that is faster than `zlib-ng`/`zlib` and more memory-efficient than unfused materialize. It is **not** a faster engine than expert fused `libdeflate` + C AVX-512, and **not** a drop-in Spark/Photon replacement.
 
 Tier 2 expansion tracks (native-language baselines, multi-language core, hardware dispatch, verified search, independent audit, trillion-row challenge) are **experimental extensions**, not part of this paper's claims. See `DASHBOARD.md` and `FINAL_VERDICT.md`.
@@ -242,6 +358,7 @@ A per-query translation of Spark-dialect projection expressions into kernels tha
 - **Mixed, vs fused `libdeflate 1.23` + inline C AVX-512:** 10/25 committed wins (8/25 quiet-box). Robust wins only on high-entropy SplitMix64 (1.15×–1.25×). Axis-1 sizes and Zipf L6/L9 are `libdeflate` wins. Root cause: our AVX-512 filter+project is 8.6× slower than inline C (`82.5 vs 9.6 ms`) due to per-tile `asm fn` marshaling, while upstream `zip::decompress` itself is **faster** than `libdeflate` (1.21× / 1.10×).
 - **Descriptive only, vs C file-I/O on the verified PIE:** not apples-to-apples (high 1M `a + b` variance: recorded E 11.311 / C 15.260 ms; symmetric rerun C 15.275 / A 11.000 / E 12.121 ms; earlier run C 13.776 / E 15.260 ms). **No**, vs in-process fair C: G1-B unproved-so E/C 116.3%–224.3%; C kernel-only at 1M is 1.09–5.76 ms.
 - **No** vs Photon: Phase 4 could not run verified Rattle.
+- **Later studies (§5.7):** on one held-out range-sum workload (`unseen_rl_tax_brackets_10`), proved range-lookup code ran at 0.95× the best of eight C experts compiled from the original expression (0.96× on an independent core-4 re-timing). On the range-lookup extension cases it remains about 1.41×–1.59× slower than C experts compiled from the rewritten expression, and the gapped `tiered_pricing_14` case missed its preregistered ≤1.35× target at 1.494×.
 
 **Q3. What mathematical guarantees do we provide that those implementations do not?**
 For kernels that pass `rattle theorem` and `rattle verdict -O3`: memory safety and functional agreement of the kernel with its generated pre-optimization specification, checked down to x86-64 machine code under Rattle's TCB — including, for Phase 2, exact values, ordering and completeness of the fused stream against `Zlib.decode`. Expert C, DuckDB, Spark and Photon provide no such machine-checked guarantee. The guarantee does **not** cover the SQL-to-spec translation, which is tested, not proved. GenDB-V provides source-level verified SQL correctness; our distinction is reaching machine code. A failed proof emits no binary (fail-closed); it does not emit a slower-but-wrong kernel.
@@ -249,4 +366,24 @@ For kernels that pass `rattle theorem` and `rattle verdict -O3`: memory safety a
 **If the hypothesis fails:** it fails on the **performance-consistency** half and on the **≥95% generalization** half. Soundness (zero wrong answers) holds. Completeness failed because of 8 distinct extractor/generator failure codes (54 total failures) (`F-091`–`F-096` + `F-088`/`F-089`), 89.7% of which prove under scalar Variant A — not because AnTT cannot scale. Performance vs the strongest competitor (fused `libdeflate` + inline C AVX-512, and in-process `clang -O3` projections) fails because Rattle `asm fn` call-marshaling is not fused into one inline kernel. Beating `zlib-ng`/`zlib` and cutting RSS 2.80× are real, attributed partly to upstream inflate. A rigorous mixed/negative result is the deliverable.
 
 ## References
+The references below cover Sections 4.1 and 5.7. Earlier references are listed in `PRIOR_ART_AND_NOVELTY.md` §7.
+
+- X. Leroy. Formal verification of a realistic compiler. Communications of the ACM 52(7), 2009.
+- S. Rideau, X. Leroy. Validating register allocation and spilling. CC 2010 (LNCS 6011).
+- A. Pnueli, M. Siegel, E. Singerman. Translation validation. TACAS 1998 (LNCS 1384).
+- G. Necula. Translation validation for an optimizing compiler. PLDI 2000.
+- N. P. Lopes, J. Lee, C.-K. Hur, Z. Liu, J. Regehr. Alive2: bounded translation validation for LLVM. PLDI 2021.
+- C. Pit-Claudel, J. Philipoom, D. Jamner, A. Erbsen, A. Chlipala. Relational compilation for performance-critical applications (Rupicola). PLDI 2022.
+- A. Erbsen, J. Philipoom, J. Gross, R. Sloan, A. Chlipala. Simple high-level code for cryptographic arithmetic — with proofs, without compromises. IEEE S&P 2019.
+- Amazon Web Services. s2n-bignum: formally verified bignum routines for ARM and x86-64. https://github.com/awslabs/s2n-bignum
+- Y.-F. Fu, J. Liu, X. Shi, M.-H. Tsai, B.-Y. Wang, B.-Y. Yang. Signed cryptographic program verification with typed CryptoLine. ACM CCS 2019.
+- V. Benzaken, É. Contejean, S. Dumbrava, E. Kmets. Translating canonical SQL to imperative code in Coq (DBCert). OOPSLA 2022 (PACMPL 6).
+- Z. Xu, H. Xu, Y. Tian, X. Zhou, C. Sun. LPO: discovering missed peephole optimizations with large language models. ASPLOS 2026.
+- C. Liao, H. Xu, X. Zhou, Z. Xu, C. Sun. Leveraging large language models for generalizing peephole optimizations (LPG). arXiv:2603.18477, 2026.
+- M. Willsey, C. Nandi, Y. R. Wang, O. Flatt, Z. Tatlock, P. Panchekha. egg: fast and extensible equality saturation. POPL 2021.
+- K. R. M. Leino, V. Wüstholz. Fine-grained caching of verification results. CAV 2015.
+- R. Sethi, J. D. Ullman. The generation of optimal code for arithmetic expressions. Journal of the ACM 17(4), 1970.
+- J.-W. Hong, H. T. Kung. I/O complexity: the red-blue pebble game. STOC 1981.
+- P. Menon, A. Pavlo, T. C. Mowry. Relaxed operator fusion for in-memory databases. PVLDB 10(13), 2017.
+- R. Bernstein. Producing good code for the case statement. Software: Practice and Experience 15(10), 1985.
 See `PRIOR_ART_AND_NOVELTY.md` §7. adversarial evaluation reports: the recorded evaluation results, the recorded evaluation results (entries at research repo , , , ), the recorded evaluation results (`F-090`, `F-091`–`F-099`), `benchmarks/phase4_databricks/README.md` (research repo ).
