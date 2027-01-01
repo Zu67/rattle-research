@@ -1,0 +1,418 @@
+{
+  "seed": 2026123102,
+  "partition_scaling": {
+    "scale_1k_deep_chain": {
+      "name": "scale_1k_deep_chain",
+      "tier": "1k",
+      "shape": "deep_chain",
+      "raw_nodes": 1201,
+      "part_s": 1.474,
+      "n_stages": 9,
+      "n_distinct_stages": 9,
+      "within_expr_reuse_pct": 0.0,
+      "max_K": 5,
+      "n_slots": 2,
+      "est_total_ns": 8.2753
+    },
+    "scale_1k_case_ladder": {
+      "name": "scale_1k_case_ladder",
+      "tier": "1k",
+      "shape": "case_ladder",
+      "raw_nodes": 1001,
+      "part_s": 4.838,
+      "n_stages": 10,
+      "n_distinct_stages": 9,
+      "within_expr_reuse_pct": 10.0,
+      "max_K": 6,
+      "n_slots": 3,
+      "est_total_ns": 9.1994
+    },
+    "scale_1k_balanced_tree": {
+      "name": "scale_1k_balanced_tree",
+      "tier": "1k",
+      "shape": "balanced_tree",
+      "raw_nodes": 999,
+      "part_s": 0.854,
+      "n_stages": 30,
+      "n_distinct_stages": 30,
+      "within_expr_reuse_pct": 0.0,
+      "max_K": 8,
+      "n_slots": 12,
+      "est_total_ns": 14.8008
+    },
+    "scale_1k_wide_shared_dag": {
+      "name": "scale_1k_wide_shared_dag",
+      "tier": "1k",
+      "shape": "wide_shared_dag",
+      "raw_nodes": 1007,
+      "part_s": 0.304,
+      "n_stages": 37,
+      "n_distinct_stages": 28,
+      "within_expr_reuse_pct": 24.3,
+      "max_K": 8,
+      "n_slots": 10,
+      "est_total_ns": 7.5168
+    },
+    "scale_1k_real_chain_like": {
+      "name": "scale_1k_real_chain_like",
+      "tier": "1k",
+      "shape": "real_chain_like",
+      "raw_nodes": 527,
+      "part_s": 0.385,
+      "n_stages": 11,
+      "n_distinct_stages": 11,
+      "within_expr_reuse_pct": 0.0,
+      "max_K": 5,
+      "n_slots": 9,
+      "est_total_ns": 8.3668
+    },
+    "scale_10k_deep_chain": {
+      "name": "scale_10k_deep_chain",
+      "tier": "10k",
+      "shape": "deep_chain",
+      "raw_nodes": 12001,
+      "part_s": 17.727,
+      "n_stages": 83,
+      "n_distinct_stages": 83,
+      "within_expr_reuse_pct": 0.0,
+      "max_K": 5,
+      "n_slots": 2,
+      "est_total_ns": 75.4824
+    },
+    "scale_10k_case_ladder": {
+      "name": "scale_10k_case_ladder",
+      "tier": "10k",
+      "shape": "case_ladder",
+      "raw_nodes": 10001,
+      "part_s": 22.981,
+      "n_stages": 76,
+      "n_distinct_stages": 20,
+      "within_expr_reuse_pct": 73.7,
+      "max_K": 5,
+      "n_slots": 2,
+      "est_total_ns": 91.0136
+    },
+    "scale_10k_balanced_tree": {
+      "name": "scale_10k_balanced_tree",
+      "tier": "10k",
+      "shape": "balanced_tree",
+      "raw_nodes": 9999,
+      "part_s": 5.597,
+      "n_stages": 417,
+      "n_distinct_stages": 417,
+      "within_expr_reuse_pct": 0.0,
+      "max_K": 8,
+      "n_slots": 81,
+      "est_total_ns": 157.587
+    },
+    "scale_10k_wide_shared_dag": {
+      "name": "scale_10k_wide_shared_dag",
+      "tier": "10k",
+      "shape": "wide_shared_dag",
+      "raw_nodes": 10015,
+      "part_s": 1.441,
+      "n_stages": 149,
+      "n_distinct_stages": 28,
+      "within_expr_reuse_pct": 81.2,
+      "max_K": 8,
+      "n_slots": 10,
+      "est_total_ns": 42.7931
+    },
+    "scale_10k_real_chain_like": {
+      "name": "scale_10k_real_chain_like",
+      "tier": "10k",
+      "shape": "real_chain_like",
+      "raw_nodes": 8887,
+      "part_s": 6.039,
+      "n_stages": 175,
+      "n_distinct_stages": 143,
+      "within_expr_reuse_pct": 18.3,
+      "max_K": 6,
+      "n_slots": 26,
+      "est_total_ns": 140.0945
+    },
+    "scale_50k_wide_shared_dag": {
+      "name": "scale_50k_wide_shared_dag",
+      "tier": "50k",
+      "shape": "wide_shared_dag",
+      "raw_nodes": 50015,
+      "part_s": 13.359,
+      "n_stages": 649,
+      "n_distinct_stages": 28,
+      "within_expr_reuse_pct": 95.7,
+      "max_K": 8,
+      "n_slots": 10,
+      "est_total_ns": 199.5557
+    },
+    "scale_50k_real_chain_like": {
+      "name": "scale_50k_real_chain_like",
+      "tier": "50k",
+      "shape": "real_chain_like",
+      "raw_nodes": 44439,
+      "part_s": 5.349,
+      "n_stages": 3209,
+      "n_distinct_stages": 1548,
+      "within_expr_reuse_pct": 51.8,
+      "max_K": 6,
+      "n_slots": 591,
+      "est_total_ns": 525.501
+    },
+    "scale_100k_wide_shared_dag": {
+      "name": "scale_100k_wide_shared_dag",
+      "tier": "100k",
+      "shape": "wide_shared_dag",
+      "raw_nodes": 100015,
+      "part_s": 38.285,
+      "n_stages": 1274,
+      "n_distinct_stages": 28,
+      "within_expr_reuse_pct": 97.8,
+      "max_K": 8,
+      "n_slots": 10,
+      "est_total_ns": 395.3849
+    },
+    "scale_100k_real_chain_like": {
+      "name": "scale_100k_real_chain_like",
+      "tier": "100k",
+      "shape": "real_chain_like",
+      "raw_nodes": 88887,
+      "part_s": 9.195,
+      "n_stages": 3594,
+      "n_distinct_stages": 1550,
+      "within_expr_reuse_pct": 56.9,
+      "max_K": 6,
+      "n_slots": 684,
+      "est_total_ns": 572.2614
+    }
+  },
+  "end_to_end_1k": {
+    "scale_1k_deep_chain": {
+      "ok": true,
+      "path": "flat",
+      "spec_identical": true,
+      "n_stages": 10,
+      "n_distinct": 10,
+      "cache_hits_unique": 0,
+      "max_K": 5,
+      "n_slots": 2,
+      "stage_wall_s": 51.01,
+      "kernel_sec": 8.806,
+      "total_wall_s": 61.198,
+      "peak_rss_mb": 1160.7,
+      "run_rc": 0,
+      "failed_phase": null,
+      "error": null
+    },
+    "scale_1k_case_ladder": {
+      "ok": true,
+      "path": "flat",
+      "spec_identical": true,
+      "n_stages": 10,
+      "n_distinct": 9,
+      "cache_hits_unique": 0,
+      "max_K": 6,
+      "n_slots": 3,
+      "stage_wall_s": 45.402,
+      "kernel_sec": 8.369,
+      "total_wall_s": 58.524,
+      "peak_rss_mb": 1185.1,
+      "run_rc": 0,
+      "failed_phase": null,
+      "error": null
+    },
+    "scale_1k_balanced_tree": {
+      "ok": true,
+      "path": "flat",
+      "spec_identical": true,
+      "n_stages": 33,
+      "n_distinct": 33,
+      "cache_hits_unique": 0,
+      "max_K": 8,
+      "n_slots": 12,
+      "stage_wall_s": 92.428,
+      "kernel_sec": 9.381,
+      "total_wall_s": 102.686,
+      "peak_rss_mb": 1171.1,
+      "run_rc": 0,
+      "failed_phase": null,
+      "error": null
+    },
+    "scale_1k_wide_shared_dag": {
+      "ok": true,
+      "path": "flat",
+      "spec_identical": true,
+      "n_stages": 37,
+      "n_distinct": 29,
+      "cache_hits_unique": 0,
+      "max_K": 8,
+      "n_slots": 10,
+      "stage_wall_s": 61.746,
+      "kernel_sec": 9.032,
+      "total_wall_s": 71.128,
+      "peak_rss_mb": 1048.1,
+      "run_rc": 0,
+      "failed_phase": null,
+      "error": null
+    },
+    "scale_1k_real_chain_like": {
+      "ok": true,
+      "path": "flat",
+      "spec_identical": true,
+      "n_stages": 17,
+      "n_distinct": 17,
+      "cache_hits_unique": 0,
+      "max_K": 6,
+      "n_slots": 11,
+      "stage_wall_s": 59.216,
+      "kernel_sec": 8.134,
+      "total_wall_s": 68.064,
+      "peak_rss_mb": 1152.8,
+      "run_rc": 0,
+      "failed_phase": null,
+      "error": null
+    }
+  },
+  "n_max_probe": {
+    "nmax_wide_shared_2500": {
+      "target": 2500,
+      "raw_nodes": 2511,
+      "ok": true,
+      "path": "flat",
+      "spec_identical": true,
+      "n_stages": 56,
+      "n_distinct": 29,
+      "n_sub_kernels": 0,
+      "stage_wall_s": 46.428,
+      "kernel_steps": {
+        "contracts": {
+          "rc": 0,
+          "sec": 2.575,
+          "rss_mb": 525.9
+        },
+        "theorem": {
+          "rc": 0,
+          "sec": 7.621,
+          "rss_mb": 1075.8
+        },
+        "bodies": {
+          "rc": 0,
+          "sec": 0.012,
+          "rss_mb": 230.2
+        },
+        "verdict": {
+          "rc": 0,
+          "sec": 3.095,
+          "rss_mb": 1062.4
+        }
+      },
+      "total_wall_s": 60.151,
+      "peak_rss_mb": 1075.8,
+      "run_rc": 0,
+      "failed_phase": null,
+      "error": null
+    },
+    "nmax_wide_shared_5000": {
+      "target": 5000,
+      "raw_nodes": 5007,
+      "ok": true,
+      "path": "flat",
+      "spec_identical": true,
+      "n_stages": 87,
+      "n_distinct": 29,
+      "n_sub_kernels": 0,
+      "stage_wall_s": 46.938,
+      "kernel_steps": {
+        "contracts": {
+          "rc": 0,
+          "sec": 4.526,
+          "rss_mb": 663.4
+        },
+        "theorem": {
+          "rc": 0,
+          "sec": 13.809,
+          "rss_mb": 1369.9
+        },
+        "bodies": {
+          "rc": 0,
+          "sec": 0.013,
+          "rss_mb": 230.2
+        },
+        "verdict": {
+          "rc": 0,
+          "sec": 3.3,
+          "rss_mb": 1109.0
+        }
+      },
+      "total_wall_s": 69.413,
+      "peak_rss_mb": 1369.9,
+      "run_rc": 0,
+      "failed_phase": null,
+      "error": null
+    },
+    "nmax_wide_shared_10000": {
+      "target": 10000,
+      "raw_nodes": 10015,
+      "ok": true,
+      "path": "flat",
+      "spec_identical": true,
+      "n_stages": 149,
+      "n_distinct": 28,
+      "n_sub_kernels": 0,
+      "stage_wall_s": 40.687,
+      "kernel_steps": {
+        "contracts": {
+          "rc": 0,
+          "sec": 8.075,
+          "rss_mb": 957.1
+        },
+        "theorem": {
+          "rc": 0,
+          "sec": 31.366,
+          "rss_mb": 2036.2
+        },
+        "bodies": {
+          "rc": 0,
+          "sec": 0.016,
+          "rss_mb": 230.2
+        },
+        "verdict": {
+          "rc": 0,
+          "sec": 3.356,
+          "rss_mb": 1189.3
+        }
+      },
+      "total_wall_s": 85.21,
+      "peak_rss_mb": 2036.2,
+      "run_rc": 0,
+      "failed_phase": null,
+      "error": null
+    },
+    "nmax_wide_shared_20000": {
+      "target": 20000,
+      "raw_nodes": 20015,
+      "ok": false,
+      "path": "flat",
+      "spec_identical": true,
+      "n_stages": 274,
+      "n_distinct": 28,
+      "n_sub_kernels": 0,
+      "stage_wall_s": 39.718,
+      "kernel_steps": {
+        "contracts": {
+          "rc": 0,
+          "sec": 15.203,
+          "rss_mb": 1522.3
+        },
+        "theorem": {
+          "rc": 1,
+          "sec": 84.435,
+          "rss_mb": 3331.7
+        }
+      },
+      "total_wall_s": 143.57,
+      "peak_rss_mb": 3331.7,
+      "run_rc": null,
+      "failed_phase": null,
+      "error": "error: in its elaboration (it was elaborating the text at 44460:488\u201344460:515): stopped at the step limit (50000000 steps a task, the default)\n     --> $SCALABLE_PIPELINE_SCRATCH/scale_builds/nmax_wide_shared_20000/kernel/proofs.antt:43761:5\n      |\n43761 | pub run_chunk-returns {\ud835\udcc1} : run_chunk-returns-goal {\ud835\udcc1}\n      |     ^^^^^^^^^^^^^^^^^\n      of its 50007893 steps, 98% went to elaborating terms, 1% to comparisons (unification) (antt's JSON report has the figures, under `step"
+    }
+  }
+}
