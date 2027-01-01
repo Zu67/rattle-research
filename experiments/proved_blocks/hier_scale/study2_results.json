@@ -1,0 +1,2068 @@
+{
+  "seed": 2026123103,
+  "plan_freeze_sha": "5d6ab8b",
+  "direct_wall_breaker": {
+    "scale_20k_wide_shared_dag": {
+      "name": "scale_20k_wide_shared_dag",
+      "raw_nodes": 20015,
+      "simp_nodes": 717,
+      "retention": 0.0358,
+      "simp_s": 0.032,
+      "cold": {
+        "name": "scale_20k_wide_shared_dag",
+        "raw_nodes": 20015,
+        "fanout": 16,
+        "k_sub_max": 12,
+        "mode": "greedy",
+        "part_s": 3.302,
+        "n_stages": 274,
+        "max_K": 8,
+        "n_slots": 10,
+        "ok": true,
+        "stage_proof": {
+          "ok": true,
+          "n_stages": 274,
+          "n_distinct": 28,
+          "cache_hits_unique": 0,
+          "cache_misses_unique": 28,
+          "wall_s": 60.878,
+          "max_stage_rss_mb": 726.2
+        },
+        "hier_group_s": 0.391,
+        "depth": 2,
+        "n_top_stages": 9,
+        "level_sizes": [
+          24,
+          9
+        ],
+        "level_stats": [
+          {
+            "level": 1,
+            "n_total": 24,
+            "n_unique": 11,
+            "within_expr_reuse_pct": 54.2,
+            "cache_hits_unique": 0,
+            "cache_misses_unique": 11,
+            "wall_s": 37.726,
+            "peak_rss_mb": 742.7
+          },
+          {
+            "level": 2,
+            "n_total": 9,
+            "n_unique": 9,
+            "within_expr_reuse_pct": 0,
+            "cache_hits_unique": 0,
+            "cache_misses_unique": 9,
+            "wall_s": 32.48,
+            "peak_rss_mb": 912.6
+          }
+        ],
+        "spec_identical": true,
+        "kernel_steps": {
+          "contracts": {
+            "rc": 0,
+            "sec": 15.759,
+            "rss_mb": 1601.1
+          },
+          "theorem": {
+            "rc": 0,
+            "sec": 29.547,
+            "rss_mb": 2119.5
+          },
+          "bodies": {
+            "rc": 0,
+            "sec": 0.02,
+            "rss_mb": 103
+          },
+          "verdict": {
+            "rc": 0,
+            "sec": 4.468,
+            "rss_mb": 1325.2
+          }
+        },
+        "kernel_sec": 49.794,
+        "run_rc": 0,
+        "total_wall_s": 185.177,
+        "peak_rss_mb": 2119.5,
+        "binary": "$HIER_SCALE_SCRATCH/run_scale_20k_wide_shared_dag/cold/kernel/kernel"
+      },
+      "warm": {
+        "name": "scale_20k_wide_shared_dag",
+        "raw_nodes": 20015,
+        "fanout": 16,
+        "k_sub_max": 12,
+        "mode": "greedy",
+        "part_s": 3.291,
+        "n_stages": 274,
+        "max_K": 8,
+        "n_slots": 10,
+        "ok": true,
+        "stage_proof": {
+          "ok": true,
+          "n_stages": 274,
+          "n_distinct": 28,
+          "cache_hits_unique": 28,
+          "cache_misses_unique": 0,
+          "wall_s": 0.243,
+          "max_stage_rss_mb": 0
+        },
+        "hier_group_s": 0.36,
+        "depth": 2,
+        "n_top_stages": 9,
+        "level_sizes": [
+          24,
+          9
+        ],
+        "level_stats": [
+          {
+            "level": 1,
+            "n_total": 24,
+            "n_unique": 11,
+            "within_expr_reuse_pct": 54.2,
+            "cache_hits_unique": 11,
+            "cache_misses_unique": 0,
+            "wall_s": 0.211,
+            "peak_rss_mb": 0
+          },
+          {
+            "level": 2,
+            "n_total": 9,
+            "n_unique": 9,
+            "within_expr_reuse_pct": 0,
+            "cache_hits_unique": 9,
+            "cache_misses_unique": 0,
+            "wall_s": 0.236,
+            "peak_rss_mb": 0
+          }
+        ],
+        "spec_identical": true,
+        "kernel_steps": {
+          "contracts": {
+            "rc": 0,
+            "sec": 15.58,
+            "rss_mb": 1600.9
+          },
+          "theorem": {
+            "rc": 0,
+            "sec": 29.43,
+            "rss_mb": 2120.8
+          },
+          "bodies": {
+            "rc": 0,
+            "sec": 0.014,
+            "rss_mb": 118
+          },
+          "verdict": {
+            "rc": 0,
+            "sec": 7.618,
+            "rss_mb": 1323.1
+          }
+        },
+        "kernel_sec": 52.642,
+        "run_rc": 0,
+        "total_wall_s": 57.605,
+        "peak_rss_mb": 2120.8,
+        "binary": "$HIER_SCALE_SCRATCH/run_scale_20k_wide_shared_dag/warm/kernel/kernel"
+      },
+      "diff": {
+        "ok": true,
+        "runs": 112,
+        "rows": 31360,
+        "stack_trap_sigtrap": true,
+        "sec": 2.47
+      }
+    }
+  },
+  "irred_ladder": {
+    "irred_chain_2500": {
+      "name": "irred_chain_2500",
+      "raw_nodes": 2508,
+      "simp_nodes": 2166,
+      "retention": 0.8636,
+      "simp_s": 0.01,
+      "cold": {
+        "name": "irred_chain_2500",
+        "raw_nodes": 2508,
+        "fanout": 16,
+        "k_sub_max": 12,
+        "mode": "greedy",
+        "part_s": 8.498,
+        "n_stages": 90,
+        "max_K": 5,
+        "n_slots": 2,
+        "ok": true,
+        "stage_proof": {
+          "ok": true,
+          "n_stages": 90,
+          "n_distinct": 3,
+          "cache_hits_unique": 0,
+          "cache_misses_unique": 3,
+          "wall_s": 10.071,
+          "max_stage_rss_mb": 836.3
+        },
+        "hier_group_s": 0.088,
+        "depth": 1,
+        "n_top_stages": 6,
+        "level_sizes": [
+          6
+        ],
+        "level_stats": [
+          {
+            "level": 1,
+            "n_total": 6,
+            "n_unique": 3,
+            "within_expr_reuse_pct": 50,
+            "cache_hits_unique": 0,
+            "cache_misses_unique": 3,
+            "wall_s": 11.414,
+            "peak_rss_mb": 716.4
+          }
+        ],
+        "spec_identical": true,
+        "kernel_steps": {
+          "contracts": {
+            "rc": 0,
+            "sec": 2.611,
+            "rss_mb": 549.3
+          },
+          "theorem": {
+            "rc": 0,
+            "sec": 4.714,
+            "rss_mb": 883.8
+          },
+          "bodies": {
+            "rc": 0,
+            "sec": 0.01,
+            "rss_mb": 58.5
+          },
+          "verdict": {
+            "rc": 0,
+            "sec": 6.443,
+            "rss_mb": 1040.5
+          }
+        },
+        "kernel_sec": 13.778,
+        "run_rc": 0,
+        "total_wall_s": 43.961,
+        "peak_rss_mb": 1040.5,
+        "binary": "$HIER_SCALE_SCRATCH/run_irred_chain_2500/cold/kernel/kernel"
+      },
+      "warm": {
+        "name": "irred_chain_2500",
+        "raw_nodes": 2508,
+        "fanout": 16,
+        "k_sub_max": 12,
+        "mode": "greedy",
+        "part_s": 8.667,
+        "n_stages": 90,
+        "max_K": 5,
+        "n_slots": 2,
+        "ok": true,
+        "stage_proof": {
+          "ok": true,
+          "n_stages": 90,
+          "n_distinct": 3,
+          "cache_hits_unique": 3,
+          "cache_misses_unique": 0,
+          "wall_s": 0.091,
+          "max_stage_rss_mb": 0
+        },
+        "hier_group_s": 0.086,
+        "depth": 1,
+        "n_top_stages": 6,
+        "level_sizes": [
+          6
+        ],
+        "level_stats": [
+          {
+            "level": 1,
+            "n_total": 6,
+            "n_unique": 3,
+            "within_expr_reuse_pct": 50,
+            "cache_hits_unique": 3,
+            "cache_misses_unique": 0,
+            "wall_s": 0.077,
+            "peak_rss_mb": 0
+          }
+        ],
+        "spec_identical": true,
+        "kernel_steps": {
+          "contracts": {
+            "rc": 0,
+            "sec": 2.606,
+            "rss_mb": 549.6
+          },
+          "theorem": {
+            "rc": 0,
+            "sec": 5.009,
+            "rss_mb": 888.7
+          },
+          "bodies": {
+            "rc": 0,
+            "sec": 0.009,
+            "rss_mb": 69
+          },
+          "verdict": {
+            "rc": 0,
+            "sec": 2.666,
+            "rss_mb": 1042.3
+          }
+        },
+        "kernel_sec": 10.29,
+        "run_rc": 0,
+        "total_wall_s": 19.313,
+        "peak_rss_mb": 1042.3,
+        "binary": "$HIER_SCALE_SCRATCH/run_irred_chain_2500/warm/kernel/kernel"
+      },
+      "diff": {
+        "ok": true,
+        "runs": 112,
+        "rows": 31360,
+        "stack_trap_sigtrap": true,
+        "sec": 0.93
+      }
+    },
+    "irred_chain_5000": {
+      "name": "irred_chain_5000",
+      "raw_nodes": 5016,
+      "simp_nodes": 4316,
+      "retention": 0.8604,
+      "simp_s": 0.021,
+      "cold": {
+        "name": "irred_chain_5000",
+        "raw_nodes": 5016,
+        "fanout": 16,
+        "k_sub_max": 12,
+        "mode": "greedy",
+        "part_s": 18.369,
+        "n_stages": 179,
+        "max_K": 5,
+        "n_slots": 2,
+        "ok": true,
+        "stage_proof": {
+          "ok": true,
+          "n_stages": 179,
+          "n_distinct": 3,
+          "cache_hits_unique": 0,
+          "cache_misses_unique": 3,
+          "wall_s": 9.922,
+          "max_stage_rss_mb": 834.8
+        },
+        "hier_group_s": 0.341,
+        "depth": 1,
+        "n_top_stages": 12,
+        "level_sizes": [
+          12
+        ],
+        "level_stats": [
+          {
+            "level": 1,
+            "n_total": 12,
+            "n_unique": 3,
+            "within_expr_reuse_pct": 75,
+            "cache_hits_unique": 0,
+            "cache_misses_unique": 3,
+            "wall_s": 11.698,
+            "peak_rss_mb": 716.9
+          }
+        ],
+        "spec_identical": true,
+        "kernel_steps": {
+          "contracts": {
+            "rc": 0,
+            "sec": 4.869,
+            "rss_mb": 712.2
+          },
+          "theorem": {
+            "rc": 0,
+            "sec": 8.021,
+            "rss_mb": 1055.9
+          },
+          "bodies": {
+            "rc": 0,
+            "sec": 0.009,
+            "rss_mb": 79.1
+          },
+          "verdict": {
+            "rc": 0,
+            "sec": 2.922,
+            "rss_mb": 1076.2
+          }
+        },
+        "kernel_sec": 15.821,
+        "run_rc": 0,
+        "total_wall_s": 56.369,
+        "peak_rss_mb": 1076.2,
+        "binary": "$HIER_SCALE_SCRATCH/run_irred_chain_5000/cold/kernel/kernel"
+      },
+      "warm": {
+        "name": "irred_chain_5000",
+        "raw_nodes": 5016,
+        "fanout": 16,
+        "k_sub_max": 12,
+        "mode": "greedy",
+        "part_s": 18.526,
+        "n_stages": 179,
+        "max_K": 5,
+        "n_slots": 2,
+        "ok": true,
+        "stage_proof": {
+          "ok": true,
+          "n_stages": 179,
+          "n_distinct": 3,
+          "cache_hits_unique": 3,
+          "cache_misses_unique": 0,
+          "wall_s": 0.098,
+          "max_stage_rss_mb": 0
+        },
+        "hier_group_s": 0.313,
+        "depth": 1,
+        "n_top_stages": 12,
+        "level_sizes": [
+          12
+        ],
+        "level_stats": [
+          {
+            "level": 1,
+            "n_total": 12,
+            "n_unique": 3,
+            "within_expr_reuse_pct": 75,
+            "cache_hits_unique": 3,
+            "cache_misses_unique": 0,
+            "wall_s": 0.073,
+            "peak_rss_mb": 0
+          }
+        ],
+        "spec_identical": true,
+        "kernel_steps": {
+          "contracts": {
+            "rc": 0,
+            "sec": 4.873,
+            "rss_mb": 711
+          },
+          "theorem": {
+            "rc": 0,
+            "sec": 8.131,
+            "rss_mb": 1054.1
+          },
+          "bodies": {
+            "rc": 0,
+            "sec": 0.012,
+            "rss_mb": 80.6
+          },
+          "verdict": {
+            "rc": 0,
+            "sec": 2.896,
+            "rss_mb": 1093.9
+          }
+        },
+        "kernel_sec": 15.912,
+        "run_rc": 0,
+        "total_wall_s": 35.154,
+        "peak_rss_mb": 1093.9,
+        "binary": "$HIER_SCALE_SCRATCH/run_irred_chain_5000/warm/kernel/kernel"
+      },
+      "diff": {
+        "ok": true,
+        "runs": 112,
+        "rows": 31360,
+        "stack_trap_sigtrap": true,
+        "sec": 1.04
+      }
+    },
+    "irred_chain_10000": {
+      "name": "irred_chain_10000",
+      "raw_nodes": 10033,
+      "simp_nodes": 8616,
+      "retention": 0.8588,
+      "simp_s": 0.042,
+      "cold": {
+        "name": "irred_chain_10000",
+        "raw_nodes": 10033,
+        "fanout": 16,
+        "k_sub_max": 12,
+        "mode": "greedy",
+        "part_s": 41.964,
+        "n_stages": 359,
+        "max_K": 5,
+        "n_slots": 2,
+        "ok": true,
+        "stage_proof": {
+          "ok": true,
+          "n_stages": 359,
+          "n_distinct": 3,
+          "cache_hits_unique": 0,
+          "cache_misses_unique": 3,
+          "wall_s": 9.934,
+          "max_stage_rss_mb": 835.3
+        },
+        "hier_group_s": 2.491,
+        "depth": 2,
+        "n_top_stages": 2,
+        "level_sizes": [
+          23,
+          2
+        ],
+        "level_stats": [
+          {
+            "level": 1,
+            "n_total": 23,
+            "n_unique": 3,
+            "within_expr_reuse_pct": 87,
+            "cache_hits_unique": 0,
+            "cache_misses_unique": 3,
+            "wall_s": 11.052,
+            "peak_rss_mb": 712.4
+          },
+          {
+            "level": 2,
+            "n_total": 2,
+            "n_unique": 2,
+            "within_expr_reuse_pct": 0,
+            "cache_hits_unique": 0,
+            "cache_misses_unique": 2,
+            "wall_s": 20.32,
+            "peak_rss_mb": 1100.7
+          }
+        ],
+        "spec_identical": true,
+        "kernel_steps": {
+          "contracts": {
+            "rc": 0,
+            "sec": 9.387,
+            "rss_mb": 1408.8
+          },
+          "theorem": {
+            "rc": 0,
+            "sec": 31.767,
+            "rss_mb": 1785.1
+          },
+          "bodies": {
+            "rc": 0,
+            "sec": 0.01,
+            "rss_mb": 115.4
+          },
+          "verdict": {
+            "rc": 0,
+            "sec": 4.068,
+            "rss_mb": 1309.2
+          }
+        },
+        "kernel_sec": 45.232,
+        "run_rc": 0,
+        "total_wall_s": 131.438,
+        "peak_rss_mb": 1785.1,
+        "binary": "$HIER_SCALE_SCRATCH/run_irred_chain_10000/cold/kernel/kernel"
+      },
+      "warm": {
+        "name": "irred_chain_10000",
+        "raw_nodes": 10033,
+        "fanout": 16,
+        "k_sub_max": 12,
+        "mode": "greedy",
+        "part_s": 41.882,
+        "n_stages": 359,
+        "max_K": 5,
+        "n_slots": 2,
+        "ok": true,
+        "stage_proof": {
+          "ok": true,
+          "n_stages": 359,
+          "n_distinct": 3,
+          "cache_hits_unique": 3,
+          "cache_misses_unique": 0,
+          "wall_s": 0.075,
+          "max_stage_rss_mb": 0
+        },
+        "hier_group_s": 2.469,
+        "depth": 2,
+        "n_top_stages": 2,
+        "level_sizes": [
+          23,
+          2
+        ],
+        "level_stats": [
+          {
+            "level": 1,
+            "n_total": 23,
+            "n_unique": 3,
+            "within_expr_reuse_pct": 87,
+            "cache_hits_unique": 3,
+            "cache_misses_unique": 0,
+            "wall_s": 0.074,
+            "peak_rss_mb": 0
+          },
+          {
+            "level": 2,
+            "n_total": 2,
+            "n_unique": 2,
+            "within_expr_reuse_pct": 0,
+            "cache_hits_unique": 2,
+            "cache_misses_unique": 0,
+            "wall_s": 0.38,
+            "peak_rss_mb": 0
+          }
+        ],
+        "spec_identical": true,
+        "kernel_steps": {
+          "contracts": {
+            "rc": 0,
+            "sec": 9.682,
+            "rss_mb": 1408.1
+          },
+          "theorem": {
+            "rc": 0,
+            "sec": 32.408,
+            "rss_mb": 1790.5
+          },
+          "bodies": {
+            "rc": 0,
+            "sec": 0.01,
+            "rss_mb": 134.7
+          },
+          "verdict": {
+            "rc": 0,
+            "sec": 3.951,
+            "rss_mb": 1294.5
+          }
+        },
+        "kernel_sec": 46.051,
+        "run_rc": 0,
+        "total_wall_s": 91.439,
+        "peak_rss_mb": 1790.5,
+        "binary": "$HIER_SCALE_SCRATCH/run_irred_chain_10000/warm/kernel/kernel"
+      },
+      "diff": {
+        "ok": true,
+        "runs": 112,
+        "rows": 31360,
+        "stack_trap_sigtrap": true,
+        "sec": 2.26
+      }
+    },
+    "irred_chain_20000": {
+      "name": "irred_chain_20000",
+      "raw_nodes": 20066,
+      "simp_nodes": 17216,
+      "retention": 0.858,
+      "simp_s": 0.092,
+      "cold": {
+        "name": "irred_chain_20000",
+        "raw_nodes": 20066,
+        "fanout": 16,
+        "k_sub_max": 12,
+        "mode": "greedy",
+        "part_s": 100.688,
+        "n_stages": 717,
+        "max_K": 5,
+        "n_slots": 2,
+        "ok": true,
+        "stage_proof": {
+          "ok": true,
+          "n_stages": 717,
+          "n_distinct": 3,
+          "cache_hits_unique": 0,
+          "cache_misses_unique": 3,
+          "wall_s": 9.941,
+          "max_stage_rss_mb": 831.2
+        },
+        "hier_group_s": 11.244,
+        "depth": 2,
+        "n_top_stages": 3,
+        "level_sizes": [
+          45,
+          3
+        ],
+        "level_stats": [
+          {
+            "level": 1,
+            "n_total": 45,
+            "n_unique": 3,
+            "within_expr_reuse_pct": 93.3,
+            "cache_hits_unique": 0,
+            "cache_misses_unique": 3,
+            "wall_s": 11.753,
+            "peak_rss_mb": 714.9
+          },
+          {
+            "level": 2,
+            "n_total": 3,
+            "n_unique": 3,
+            "within_expr_reuse_pct": 0,
+            "cache_hits_unique": 0,
+            "cache_misses_unique": 3,
+            "wall_s": 38.798,
+            "peak_rss_mb": 1109.1
+          }
+        ],
+        "spec_identical": true,
+        "kernel_steps": {
+          "contracts": {
+            "rc": 0,
+            "sec": 18.508,
+            "rss_mb": 2172.5
+          },
+          "theorem": {
+            "rc": 0,
+            "sec": 96.184,
+            "rss_mb": 3253.5
+          },
+          "bodies": {
+            "rc": 0,
+            "sec": 0.012,
+            "rss_mb": 211.7
+          },
+          "verdict": {
+            "rc": 0,
+            "sec": 5.443,
+            "rss_mb": 1638.6
+          }
+        },
+        "kernel_sec": 120.147,
+        "run_rc": 0,
+        "total_wall_s": 293.526,
+        "peak_rss_mb": 3253.5,
+        "binary": "$HIER_SCALE_SCRATCH/run_irred_chain_20000/cold/kernel/kernel"
+      },
+      "warm": {
+        "name": "irred_chain_20000",
+        "raw_nodes": 20066,
+        "fanout": 16,
+        "k_sub_max": 12,
+        "mode": "greedy",
+        "part_s": 104.887,
+        "n_stages": 717,
+        "max_K": 5,
+        "n_slots": 2,
+        "ok": true,
+        "stage_proof": {
+          "ok": true,
+          "n_stages": 717,
+          "n_distinct": 3,
+          "cache_hits_unique": 3,
+          "cache_misses_unique": 0,
+          "wall_s": 0.084,
+          "max_stage_rss_mb": 0
+        },
+        "hier_group_s": 11.922,
+        "depth": 2,
+        "n_top_stages": 3,
+        "level_sizes": [
+          45,
+          3
+        ],
+        "level_stats": [
+          {
+            "level": 1,
+            "n_total": 45,
+            "n_unique": 3,
+            "within_expr_reuse_pct": 93.3,
+            "cache_hits_unique": 3,
+            "cache_misses_unique": 0,
+            "wall_s": 0.082,
+            "peak_rss_mb": 0
+          },
+          {
+            "level": 2,
+            "n_total": 3,
+            "n_unique": 3,
+            "within_expr_reuse_pct": 0,
+            "cache_hits_unique": 3,
+            "cache_misses_unique": 0,
+            "wall_s": 0.791,
+            "peak_rss_mb": 0
+          }
+        ],
+        "spec_identical": true,
+        "kernel_steps": {
+          "contracts": {
+            "rc": 0,
+            "sec": 18.623,
+            "rss_mb": 2176
+          },
+          "theorem": {
+            "rc": 0,
+            "sec": 97.346,
+            "rss_mb": 3254
+          },
+          "bodies": {
+            "rc": 0,
+            "sec": 0.016,
+            "rss_mb": 237.5
+          },
+          "verdict": {
+            "rc": 0,
+            "sec": 5.494,
+            "rss_mb": 1645.5
+          }
+        },
+        "kernel_sec": 121.479,
+        "run_rc": 0,
+        "total_wall_s": 240.223,
+        "peak_rss_mb": 3254,
+        "binary": "$HIER_SCALE_SCRATCH/run_irred_chain_20000/warm/kernel/kernel"
+      },
+      "diff": {
+        "ok": true,
+        "runs": 112,
+        "rows": 31360,
+        "stack_trap_sigtrap": true,
+        "sec": 4.91
+      }
+    },
+    "irred_chain_50000": {
+      "name": "irred_chain_50000",
+      "raw_nodes": 50166,
+      "simp_nodes": 43016,
+      "retention": 0.8575,
+      "simp_s": 0.272,
+      "cold": {
+        "name": "irred_chain_50000",
+        "raw_nodes": 50166,
+        "fanout": 16,
+        "k_sub_max": 12,
+        "mode": "greedy",
+        "part_s": 404.172,
+        "n_stages": 1792,
+        "max_K": 5,
+        "n_slots": 2,
+        "ok": true,
+        "stage_proof": {
+          "ok": true,
+          "n_stages": 1792,
+          "n_distinct": 3,
+          "cache_hits_unique": 0,
+          "cache_misses_unique": 3,
+          "wall_s": 10.321,
+          "max_stage_rss_mb": 832.6
+        },
+        "hier_group_s": 89.35,
+        "depth": 2,
+        "n_top_stages": 7,
+        "level_sizes": [
+          112,
+          7
+        ],
+        "level_stats": [
+          {
+            "level": 1,
+            "n_total": 112,
+            "n_unique": 3,
+            "within_expr_reuse_pct": 97.3,
+            "cache_hits_unique": 0,
+            "cache_misses_unique": 3,
+            "wall_s": 12.072,
+            "peak_rss_mb": 716.1
+          },
+          {
+            "level": 2,
+            "n_total": 7,
+            "n_unique": 3,
+            "within_expr_reuse_pct": 57.1,
+            "cache_hits_unique": 0,
+            "cache_misses_unique": 3,
+            "wall_s": 40.789,
+            "peak_rss_mb": 1128.6
+          }
+        ],
+        "spec_identical": true,
+        "kernel_steps": {
+          "contracts": {
+            "rc": 0,
+            "sec": 53.374,
+            "rss_mb": 3901.2
+          },
+          "theorem": {
+            "rc": 0,
+            "sec": 328.97,
+            "rss_mb": 6567.7
+          },
+          "bodies": {
+            "rc": 0,
+            "sec": 0.029,
+            "rss_mb": 418.4
+          },
+          "verdict": {
+            "rc": 0,
+            "sec": 12.549,
+            "rss_mb": 2062.4
+          }
+        },
+        "kernel_sec": 394.922,
+        "run_rc": 0,
+        "total_wall_s": 954.126,
+        "peak_rss_mb": 6567.7,
+        "binary": "$HIER_SCALE_SCRATCH/run_irred_chain_50000/cold/kernel/kernel"
+      },
+      "warm": {
+        "name": "irred_chain_50000",
+        "raw_nodes": 50166,
+        "fanout": 16,
+        "k_sub_max": 12,
+        "mode": "greedy",
+        "part_s": 443.743,
+        "n_stages": 1792,
+        "max_K": 5,
+        "n_slots": 2,
+        "ok": true,
+        "stage_proof": {
+          "ok": true,
+          "n_stages": 1792,
+          "n_distinct": 3,
+          "cache_hits_unique": 3,
+          "cache_misses_unique": 0,
+          "wall_s": 0.123,
+          "max_stage_rss_mb": 0
+        },
+        "hier_group_s": 94.923,
+        "depth": 2,
+        "n_top_stages": 7,
+        "level_sizes": [
+          112,
+          7
+        ],
+        "level_stats": [
+          {
+            "level": 1,
+            "n_total": 112,
+            "n_unique": 3,
+            "within_expr_reuse_pct": 97.3,
+            "cache_hits_unique": 3,
+            "cache_misses_unique": 0,
+            "wall_s": 0.09,
+            "peak_rss_mb": 0
+          },
+          {
+            "level": 2,
+            "n_total": 7,
+            "n_unique": 3,
+            "within_expr_reuse_pct": 57.1,
+            "cache_hits_unique": 3,
+            "cache_misses_unique": 0,
+            "wall_s": 0.844,
+            "peak_rss_mb": 0
+          }
+        ],
+        "spec_identical": true,
+        "kernel_steps": {
+          "contracts": {
+            "rc": 0,
+            "sec": 52.229,
+            "rss_mb": 3895.4
+          },
+          "theorem": {
+            "rc": 0,
+            "sec": 313.903,
+            "rss_mb": 6558.3
+          },
+          "bodies": {
+            "rc": 0,
+            "sec": 0.018,
+            "rss_mb": 433.5
+          },
+          "verdict": {
+            "rc": 0,
+            "sec": 12.422,
+            "rss_mb": 2060.5
+          }
+        },
+        "kernel_sec": 378.572,
+        "run_rc": 0,
+        "total_wall_s": 920.631,
+        "peak_rss_mb": 6558.3,
+        "binary": "$HIER_SCALE_SCRATCH/run_irred_chain_50000/warm/kernel/kernel"
+      },
+      "diff": {
+        "ok": true,
+        "runs": 112,
+        "rows": 31360,
+        "stack_trap_sigtrap": true,
+        "sec": 16.93
+      }
+    }
+  },
+  "unseen_suite": {
+    "unseen_irred_sum_15k": {
+      "name": "unseen_irred_sum_15k",
+      "raw_nodes": 15255,
+      "simp_nodes": 11557,
+      "retention": 0.7576,
+      "simp_s": 0.07,
+      "cold": {
+        "name": "unseen_irred_sum_15k",
+        "raw_nodes": 15255,
+        "fanout": 16,
+        "k_sub_max": 12,
+        "mode": "greedy",
+        "part_s": 40.936,
+        "n_stages": 2031,
+        "max_K": 6,
+        "n_slots": 7,
+        "ok": true,
+        "stage_proof": {
+          "ok": true,
+          "n_stages": 2031,
+          "n_distinct": 38,
+          "cache_hits_unique": 0,
+          "cache_misses_unique": 38,
+          "wall_s": 94.71,
+          "max_stage_rss_mb": 836.4
+        },
+        "hier_group_s": 0.689,
+        "depth": 2,
+        "n_top_stages": 13,
+        "level_sizes": [
+          135,
+          13
+        ],
+        "level_stats": [
+          {
+            "level": 1,
+            "n_total": 135,
+            "n_unique": 26,
+            "within_expr_reuse_pct": 80.7,
+            "cache_hits_unique": 0,
+            "cache_misses_unique": 26,
+            "wall_s": 95.485,
+            "peak_rss_mb": 727.9
+          },
+          {
+            "level": 2,
+            "n_total": 13,
+            "n_unique": 11,
+            "within_expr_reuse_pct": 15.4,
+            "cache_hits_unique": 0,
+            "cache_misses_unique": 11,
+            "wall_s": 57.473,
+            "peak_rss_mb": 1159.8
+          }
+        ],
+        "spec_identical": true,
+        "kernel_steps": {
+          "contracts": {
+            "rc": 0,
+            "sec": 14.139,
+            "rss_mb": 1796
+          },
+          "theorem": {
+            "rc": 0,
+            "sec": 45.406,
+            "rss_mb": 2429.9
+          },
+          "bodies": {
+            "rc": 0,
+            "sec": 0.01,
+            "rss_mb": 158.9
+          },
+          "verdict": {
+            "rc": 0,
+            "sec": 9.283,
+            "rss_mb": 1790.3
+          }
+        },
+        "kernel_sec": 68.838,
+        "run_rc": 0,
+        "total_wall_s": 358.836,
+        "peak_rss_mb": 2429.9,
+        "binary": "$HIER_SCALE_SCRATCH/run_unseen_irred_sum_15k/cold/kernel/kernel"
+      },
+      "warm": {
+        "name": "unseen_irred_sum_15k",
+        "raw_nodes": 15255,
+        "fanout": 16,
+        "k_sub_max": 12,
+        "mode": "greedy",
+        "part_s": 42.741,
+        "n_stages": 2031,
+        "max_K": 6,
+        "n_slots": 7,
+        "ok": true,
+        "stage_proof": {
+          "ok": true,
+          "n_stages": 2031,
+          "n_distinct": 38,
+          "cache_hits_unique": 38,
+          "cache_misses_unique": 0,
+          "wall_s": 0.607,
+          "max_stage_rss_mb": 0
+        },
+        "hier_group_s": 0.74,
+        "depth": 2,
+        "n_top_stages": 13,
+        "level_sizes": [
+          135,
+          13
+        ],
+        "level_stats": [
+          {
+            "level": 1,
+            "n_total": 135,
+            "n_unique": 26,
+            "within_expr_reuse_pct": 80.7,
+            "cache_hits_unique": 26,
+            "cache_misses_unique": 0,
+            "wall_s": 0.698,
+            "peak_rss_mb": 0
+          },
+          {
+            "level": 2,
+            "n_total": 13,
+            "n_unique": 11,
+            "within_expr_reuse_pct": 15.4,
+            "cache_hits_unique": 11,
+            "cache_misses_unique": 0,
+            "wall_s": 0.812,
+            "peak_rss_mb": 0
+          }
+        ],
+        "spec_identical": true,
+        "kernel_steps": {
+          "contracts": {
+            "rc": 0,
+            "sec": 14.535,
+            "rss_mb": 1788.2
+          },
+          "theorem": {
+            "rc": 0,
+            "sec": 45.391,
+            "rss_mb": 2428
+          },
+          "bodies": {
+            "rc": 0,
+            "sec": 0.012,
+            "rss_mb": 197.9
+          },
+          "verdict": {
+            "rc": 0,
+            "sec": 7.502,
+            "rss_mb": 1791.1
+          }
+        },
+        "kernel_sec": 67.44,
+        "run_rc": 0,
+        "total_wall_s": 113.718,
+        "peak_rss_mb": 2428,
+        "binary": "$HIER_SCALE_SCRATCH/run_unseen_irred_sum_15k/warm/kernel/kernel"
+      },
+      "diff": {
+        "ok": true,
+        "runs": 112,
+        "rows": 31360,
+        "stack_trap_sigtrap": true,
+        "sec": 4.02
+      }
+    },
+    "unseen_irred_tree_25k": {
+      "name": "unseen_irred_tree_25k",
+      "raw_nodes": 25287,
+      "simp_nodes": 21716,
+      "retention": 0.8588,
+      "simp_s": 0.137,
+      "cold": {
+        "name": "unseen_irred_tree_25k",
+        "raw_nodes": 25287,
+        "fanout": 16,
+        "k_sub_max": 12,
+        "mode": "greedy",
+        "part_s": 98.4,
+        "n_stages": 905,
+        "max_K": 6,
+        "n_slots": 5,
+        "ok": true,
+        "stage_proof": {
+          "ok": true,
+          "n_stages": 905,
+          "n_distinct": 13,
+          "cache_hits_unique": 0,
+          "cache_misses_unique": 13,
+          "wall_s": 39.929,
+          "max_stage_rss_mb": 839.3
+        },
+        "hier_group_s": 3.827,
+        "depth": 2,
+        "n_top_stages": 5,
+        "level_sizes": [
+          61,
+          5
+        ],
+        "level_stats": [
+          {
+            "level": 1,
+            "n_total": 61,
+            "n_unique": 13,
+            "within_expr_reuse_pct": 78.7,
+            "cache_hits_unique": 0,
+            "cache_misses_unique": 13,
+            "wall_s": 47.882,
+            "peak_rss_mb": 713.1
+          },
+          {
+            "level": 2,
+            "n_total": 5,
+            "n_unique": 5,
+            "within_expr_reuse_pct": 0,
+            "cache_hits_unique": 0,
+            "cache_misses_unique": 5,
+            "wall_s": 51.766,
+            "peak_rss_mb": 1116.6
+          }
+        ],
+        "spec_identical": true,
+        "kernel_steps": {
+          "contracts": {
+            "rc": 0,
+            "sec": 25.11,
+            "rss_mb": 2676.4
+          },
+          "theorem": {
+            "rc": 0,
+            "sec": 133.823,
+            "rss_mb": 3987.5
+          },
+          "bodies": {
+            "rc": 0,
+            "sec": 0.01,
+            "rss_mb": 268.1
+          },
+          "verdict": {
+            "rc": 0,
+            "sec": 6.594,
+            "rss_mb": 1917.2
+          }
+        },
+        "kernel_sec": 165.537,
+        "run_rc": 0,
+        "total_wall_s": 408.504,
+        "peak_rss_mb": 3987.5,
+        "binary": "$HIER_SCALE_SCRATCH/run_unseen_irred_tree_25k/cold/kernel/kernel"
+      },
+      "warm": {
+        "name": "unseen_irred_tree_25k",
+        "raw_nodes": 25287,
+        "fanout": 16,
+        "k_sub_max": 12,
+        "mode": "greedy",
+        "part_s": 99.078,
+        "n_stages": 905,
+        "max_K": 6,
+        "n_slots": 5,
+        "ok": true,
+        "stage_proof": {
+          "ok": true,
+          "n_stages": 905,
+          "n_distinct": 13,
+          "cache_hits_unique": 13,
+          "cache_misses_unique": 0,
+          "wall_s": 0.293,
+          "max_stage_rss_mb": 0
+        },
+        "hier_group_s": 3.915,
+        "depth": 2,
+        "n_top_stages": 5,
+        "level_sizes": [
+          61,
+          5
+        ],
+        "level_stats": [
+          {
+            "level": 1,
+            "n_total": 61,
+            "n_unique": 13,
+            "within_expr_reuse_pct": 78.7,
+            "cache_hits_unique": 13,
+            "cache_misses_unique": 0,
+            "wall_s": 0.32,
+            "peak_rss_mb": 0
+          },
+          {
+            "level": 2,
+            "n_total": 5,
+            "n_unique": 5,
+            "within_expr_reuse_pct": 0,
+            "cache_hits_unique": 5,
+            "cache_misses_unique": 0,
+            "wall_s": 1.001,
+            "peak_rss_mb": 0
+          }
+        ],
+        "spec_identical": true,
+        "kernel_steps": {
+          "contracts": {
+            "rc": 0,
+            "sec": 23.914,
+            "rss_mb": 2669.4
+          },
+          "theorem": {
+            "rc": 0,
+            "sec": 133.451,
+            "rss_mb": 3983.3
+          },
+          "bodies": {
+            "rc": 0,
+            "sec": 0.015,
+            "rss_mb": 279.9
+          },
+          "verdict": {
+            "rc": 0,
+            "sec": 6.261,
+            "rss_mb": 1920.2
+          }
+        },
+        "kernel_sec": 163.641,
+        "run_rc": 0,
+        "total_wall_s": 269.449,
+        "peak_rss_mb": 3983.3,
+        "binary": "$HIER_SCALE_SCRATCH/run_unseen_irred_tree_25k/warm/kernel/kernel"
+      },
+      "diff": {
+        "ok": true,
+        "runs": 112,
+        "rows": 31360,
+        "stack_trap_sigtrap": true,
+        "sec": 6.63
+      }
+    }
+  },
+  "negative_controls": {
+    "mut_level1_spec_mismatch": {
+      "ok": false,
+      "rejected": true,
+      "mut_fired": true,
+      "mut_level": 1,
+      "mut_crate": "l1_4b9215c253b7",
+      "depth": 2,
+      "failed_phase": "level_2_l2_a88d6f89cf30",
+      "error_snippet": "0.ve_123 C0.ve_124 C0.ve_125 C0.ve_126 C0.ve_127 C0.ve_128 C0.ve_129 C0.ve_13 C0.ve_130 C0.ve_131 C0.ve_132 C0.ve_133 C0.ve_134 C0.ve_135 C0.ve_136 C0.ve_137 C0.ve_138 C0.ve_139 C0.ve_14 C0.ve_140 C0.ve_141 C0.ve_142 C0.ve_143 C0.ve_144 C0.ve_145 C0.ve_146 C0.ve_147 C0.ve_148 C0.ve_149 C0.ve_15 C0.ve_150 C0.ve_151 C0.ve_152 C0.ve_153 C0.ve_154 C0.ve_155 C0.ve_156 C0.ve_157 C0.ve_158 C0.ve_159 C0.v"
+    },
+    "mut_level2_spec_mismatch": {
+      "ok": false,
+      "rejected": true,
+      "mut_fired": true,
+      "mut_level": 2,
+      "mut_crate": "l2_a88d6f89cf30",
+      "depth": 2,
+      "failed_phase": "kernel_theorem",
+      "error_snippet": ": write the line `unfolding C0.valid_row C0.ve_7178 C0.ve_7176` under the signature, as its one such line: a trial run with it got past this refusal\n     --> $HIER_SCALE_SCRATCH/neg_mut_level2_spec_mismatch/kernel/proofs.antt:57507:35\n      |\n57507 | st0_val c0 c1 c2 c3 b0 b1 b2 b3 = st0_ve_7176 c0 c1 c2 c3 b0 b1 b2 b3\n      |                                   ^^^^^^^^"
+    }
+  },
+  "scaling_fits": {
+    "cold_wall_s": {
+      "exponent": 1.064,
+      "coeff": 0.008177,
+      "r2": 0.9748,
+      "n_points": 5
+    },
+    "kernel_sec": {
+      "exponent": 1.19,
+      "coeff": 0.000891,
+      "r2": 0.9665,
+      "n_points": 5
+    },
+    "peak_rss_mb": {
+      "exponent": 0.654,
+      "coeff": 4.96792,
+      "r2": 0.951,
+      "n_points": 5
+    },
+    "warm_wall_s": {
+      "exponent": 1.312,
+      "coeff": 0.000563,
+      "r2": 0.9927,
+      "n_points": 5
+    },
+    "high_reuse_irred_ladder": {
+      "cold_wall_s": {
+        "exponent": 1.064,
+        "coeff": 0.008177,
+        "r2": 0.9748,
+        "n_points": 5
+      },
+      "kernel_sec": {
+        "exponent": 1.19,
+        "coeff": 0.000891,
+        "r2": 0.9665,
+        "n_points": 5
+      },
+      "peak_rss_mb": {
+        "exponent": 0.654,
+        "coeff": 4.96792,
+        "r2": 0.951,
+        "n_points": 5
+      },
+      "warm_wall_s": {
+        "exponent": 1.312,
+        "coeff": 0.000563,
+        "r2": 0.9927,
+        "n_points": 5
+      }
+    },
+    "low_reuse_ladder_post_freeze": {
+      "cold_wall_s": {
+        "exponent": 0.929,
+        "coeff": 0.171507,
+        "r2": 0.9953,
+        "n_points": 4
+      },
+      "kernel_sec": {
+        "exponent": 1.177,
+        "coeff": 0.001199,
+        "r2": 0.9575,
+        "n_points": 4
+      },
+      "peak_rss_mb": {
+        "exponent": 0.69,
+        "coeff": 5.360904,
+        "r2": 0.978,
+        "n_points": 4
+      },
+      "warm_wall_s": {
+        "exponent": 1.243,
+        "coeff": 0.001152,
+        "r2": 0.9899,
+        "n_points": 4
+      }
+    }
+  },
+  "low_reuse_ladder": {
+    "low_reuse_chain_2500": {
+      "name": "low_reuse_chain_2500",
+      "raw_nodes": 3601,
+      "simp_nodes": 3601,
+      "retention": 1.0,
+      "simp_s": 0.012,
+      "cold": {
+        "name": "low_reuse_chain_2500",
+        "raw_nodes": 3601,
+        "fanout": 16,
+        "k_sub_max": 12,
+        "mode": "greedy",
+        "part_s": 12.544,
+        "n_stages": 77,
+        "max_K": 6,
+        "n_slots": 4,
+        "ok": true,
+        "stage_proof": {
+          "ok": true,
+          "n_stages": 77,
+          "n_distinct": 77,
+          "cache_hits_unique": 0,
+          "cache_misses_unique": 77,
+          "wall_s": 296.839,
+          "max_stage_rss_mb": 1116.7
+        },
+        "hier_group_s": 0.057,
+        "depth": 1,
+        "n_top_stages": 6,
+        "level_sizes": [
+          6
+        ],
+        "level_stats": [
+          {
+            "level": 1,
+            "n_total": 6,
+            "n_unique": 6,
+            "within_expr_reuse_pct": 0.0,
+            "cache_hits_unique": 0,
+            "cache_misses_unique": 6,
+            "wall_s": 30.439,
+            "peak_rss_mb": 743.7
+          }
+        ],
+        "spec_identical": true,
+        "kernel_steps": {
+          "contracts": {
+            "rc": 0,
+            "sec": 3.621,
+            "rss_mb": 784.8
+          },
+          "theorem": {
+            "rc": 0,
+            "sec": 6.268,
+            "rss_mb": 1018.8
+          },
+          "bodies": {
+            "rc": 0,
+            "sec": 0.009,
+            "rss_mb": 120.0
+          },
+          "verdict": {
+            "rc": 0,
+            "sec": 12.903,
+            "rss_mb": 1651.4
+          }
+        },
+        "kernel_sec": 22.801,
+        "run_rc": 0,
+        "total_wall_s": 362.796,
+        "peak_rss_mb": 1651.4,
+        "binary": "$HIER_SCALE_SCRATCH/run_low_reuse_chain_2500/cold/kernel/kernel"
+      },
+      "warm": {
+        "name": "low_reuse_chain_2500",
+        "raw_nodes": 3601,
+        "fanout": 16,
+        "k_sub_max": 12,
+        "mode": "greedy",
+        "part_s": 12.471,
+        "n_stages": 77,
+        "max_K": 6,
+        "n_slots": 4,
+        "ok": true,
+        "stage_proof": {
+          "ok": true,
+          "n_stages": 77,
+          "n_distinct": 77,
+          "cache_hits_unique": 77,
+          "cache_misses_unique": 0,
+          "wall_s": 2.634,
+          "max_stage_rss_mb": 0.0
+        },
+        "hier_group_s": 0.056,
+        "depth": 1,
+        "n_top_stages": 6,
+        "level_sizes": [
+          6
+        ],
+        "level_stats": [
+          {
+            "level": 1,
+            "n_total": 6,
+            "n_unique": 6,
+            "within_expr_reuse_pct": 0.0,
+            "cache_hits_unique": 6,
+            "cache_misses_unique": 0,
+            "wall_s": 0.466,
+            "peak_rss_mb": 0.0
+          }
+        ],
+        "spec_identical": true,
+        "kernel_steps": {
+          "contracts": {
+            "rc": 0,
+            "sec": 3.777,
+            "rss_mb": 790.8
+          },
+          "theorem": {
+            "rc": 0,
+            "sec": 6.332,
+            "rss_mb": 1019.4
+          },
+          "bodies": {
+            "rc": 0,
+            "sec": 0.01,
+            "rss_mb": 128.6
+          },
+          "verdict": {
+            "rc": 0,
+            "sec": 7.831,
+            "rss_mb": 1659.9
+          }
+        },
+        "kernel_sec": 17.95,
+        "run_rc": 0,
+        "total_wall_s": 33.693,
+        "peak_rss_mb": 1659.9,
+        "binary": "$HIER_SCALE_SCRATCH/run_low_reuse_chain_2500/warm/kernel/kernel"
+      },
+      "diff": {
+        "ok": true,
+        "runs": 112,
+        "rows": 31360,
+        "stack_trap_sigtrap": true,
+        "sec": 0.43
+      },
+      "post_freeze_addition": true
+    },
+    "low_reuse_chain_5000": {
+      "name": "low_reuse_chain_5000",
+      "raw_nodes": 7217,
+      "simp_nodes": 7217,
+      "retention": 1.0,
+      "simp_s": 0.023,
+      "cold": {
+        "name": "low_reuse_chain_5000",
+        "raw_nodes": 7217,
+        "fanout": 16,
+        "k_sub_max": 12,
+        "mode": "greedy",
+        "part_s": 25.779,
+        "n_stages": 140,
+        "max_K": 6,
+        "n_slots": 4,
+        "ok": true,
+        "stage_proof": {
+          "ok": true,
+          "n_stages": 140,
+          "n_distinct": 140,
+          "cache_hits_unique": 0,
+          "cache_misses_unique": 140,
+          "wall_s": 517.772,
+          "max_stage_rss_mb": 1137.6
+        },
+        "hier_group_s": 0.206,
+        "depth": 1,
+        "n_top_stages": 10,
+        "level_sizes": [
+          10
+        ],
+        "level_stats": [
+          {
+            "level": 1,
+            "n_total": 10,
+            "n_unique": 10,
+            "within_expr_reuse_pct": 0.0,
+            "cache_hits_unique": 0,
+            "cache_misses_unique": 10,
+            "wall_s": 44.33,
+            "peak_rss_mb": 763.6
+          }
+        ],
+        "spec_identical": true,
+        "kernel_steps": {
+          "contracts": {
+            "rc": 0,
+            "sec": 6.401,
+            "rss_mb": 1252.8
+          },
+          "theorem": {
+            "rc": 0,
+            "sec": 10.565,
+            "rss_mb": 1375.4
+          },
+          "bodies": {
+            "rc": 0,
+            "sec": 0.01,
+            "rss_mb": 134.9
+          },
+          "verdict": {
+            "rc": 0,
+            "sec": 14.402,
+            "rss_mb": 2240.0
+          }
+        },
+        "kernel_sec": 31.378,
+        "run_rc": 0,
+        "total_wall_s": 619.689,
+        "peak_rss_mb": 2240.0,
+        "binary": "$HIER_SCALE_SCRATCH/run_low_reuse_chain_5000/cold/kernel/kernel"
+      },
+      "warm": {
+        "name": "low_reuse_chain_5000",
+        "raw_nodes": 7217,
+        "fanout": 16,
+        "k_sub_max": 12,
+        "mode": "greedy",
+        "part_s": 26.56,
+        "n_stages": 140,
+        "max_K": 6,
+        "n_slots": 4,
+        "ok": true,
+        "stage_proof": {
+          "ok": true,
+          "n_stages": 140,
+          "n_distinct": 140,
+          "cache_hits_unique": 140,
+          "cache_misses_unique": 0,
+          "wall_s": 4.747,
+          "max_stage_rss_mb": 0.0
+        },
+        "hier_group_s": 0.212,
+        "depth": 1,
+        "n_top_stages": 10,
+        "level_sizes": [
+          10
+        ],
+        "level_stats": [
+          {
+            "level": 1,
+            "n_total": 10,
+            "n_unique": 10,
+            "within_expr_reuse_pct": 0.0,
+            "cache_hits_unique": 10,
+            "cache_misses_unique": 0,
+            "wall_s": 0.887,
+            "peak_rss_mb": 0.0
+          }
+        ],
+        "spec_identical": true,
+        "kernel_steps": {
+          "contracts": {
+            "rc": 0,
+            "sec": 6.497,
+            "rss_mb": 1244.9
+          },
+          "theorem": {
+            "rc": 0,
+            "sec": 10.402,
+            "rss_mb": 1372.8
+          },
+          "bodies": {
+            "rc": 0,
+            "sec": 0.012,
+            "rss_mb": 159.0
+          },
+          "verdict": {
+            "rc": 0,
+            "sec": 12.588,
+            "rss_mb": 2199.3
+          }
+        },
+        "kernel_sec": 29.499,
+        "run_rc": 0,
+        "total_wall_s": 62.12,
+        "peak_rss_mb": 2199.3,
+        "binary": "$HIER_SCALE_SCRATCH/run_low_reuse_chain_5000/warm/kernel/kernel"
+      },
+      "diff": {
+        "ok": true,
+        "runs": 112,
+        "rows": 31360,
+        "stack_trap_sigtrap": true,
+        "sec": 0.99
+      },
+      "post_freeze_addition": true
+    },
+    "low_reuse_chain_10000": {
+      "name": "low_reuse_chain_10000",
+      "raw_nodes": 14451,
+      "simp_nodes": 14451,
+      "retention": 1.0,
+      "simp_s": 0.047,
+      "cold": {
+        "name": "low_reuse_chain_10000",
+        "raw_nodes": 14451,
+        "fanout": 16,
+        "k_sub_max": 12,
+        "mode": "greedy",
+        "part_s": 65.341,
+        "n_stages": 288,
+        "max_K": 6,
+        "n_slots": 4,
+        "ok": true,
+        "stage_proof": {
+          "ok": true,
+          "n_stages": 288,
+          "n_distinct": 288,
+          "cache_hits_unique": 0,
+          "cache_misses_unique": 288,
+          "wall_s": 923.329,
+          "max_stage_rss_mb": 1335.7
+        },
+        "hier_group_s": 1.616,
+        "depth": 2,
+        "n_top_stages": 2,
+        "level_sizes": [
+          21,
+          2
+        ],
+        "level_stats": [
+          {
+            "level": 1,
+            "n_total": 21,
+            "n_unique": 21,
+            "within_expr_reuse_pct": 0.0,
+            "cache_hits_unique": 0,
+            "cache_misses_unique": 21,
+            "wall_s": 93.086,
+            "peak_rss_mb": 766.4
+          },
+          {
+            "level": 2,
+            "n_total": 2,
+            "n_unique": 2,
+            "within_expr_reuse_pct": 0.0,
+            "cache_hits_unique": 0,
+            "cache_misses_unique": 2,
+            "wall_s": 29.998,
+            "peak_rss_mb": 1972.1
+          }
+        ],
+        "spec_identical": true,
+        "kernel_steps": {
+          "contracts": {
+            "rc": 0,
+            "sec": 14.379,
+            "rss_mb": 3084.9
+          },
+          "theorem": {
+            "rc": 0,
+            "sec": 46.78,
+            "rss_mb": 2541.8
+          },
+          "bodies": {
+            "rc": 0,
+            "sec": 0.01,
+            "rss_mb": 221.9
+          },
+          "verdict": {
+            "rc": 0,
+            "sec": 28.594,
+            "rss_mb": 3696.2
+          }
+        },
+        "kernel_sec": 89.763,
+        "run_rc": 0,
+        "total_wall_s": 1203.577,
+        "peak_rss_mb": 3696.2,
+        "binary": "$HIER_SCALE_SCRATCH/run_low_reuse_chain_10000/cold/kernel/kernel"
+      },
+      "warm": {
+        "name": "low_reuse_chain_10000",
+        "raw_nodes": 14451,
+        "fanout": 16,
+        "k_sub_max": 12,
+        "mode": "greedy",
+        "part_s": 64.596,
+        "n_stages": 288,
+        "max_K": 6,
+        "n_slots": 4,
+        "ok": true,
+        "stage_proof": {
+          "ok": true,
+          "n_stages": 288,
+          "n_distinct": 288,
+          "cache_hits_unique": 288,
+          "cache_misses_unique": 0,
+          "wall_s": 9.483,
+          "max_stage_rss_mb": 0.0
+        },
+        "hier_group_s": 1.602,
+        "depth": 2,
+        "n_top_stages": 2,
+        "level_sizes": [
+          21,
+          2
+        ],
+        "level_stats": [
+          {
+            "level": 1,
+            "n_total": 21,
+            "n_unique": 21,
+            "within_expr_reuse_pct": 0.0,
+            "cache_hits_unique": 21,
+            "cache_misses_unique": 0,
+            "wall_s": 1.783,
+            "peak_rss_mb": 0.0
+          },
+          {
+            "level": 2,
+            "n_total": 2,
+            "n_unique": 2,
+            "within_expr_reuse_pct": 0.0,
+            "cache_hits_unique": 2,
+            "cache_misses_unique": 0,
+            "wall_s": 0.878,
+            "peak_rss_mb": 0.0
+          }
+        ],
+        "spec_identical": true,
+        "kernel_steps": {
+          "contracts": {
+            "rc": 0,
+            "sec": 13.823,
+            "rss_mb": 3086.2
+          },
+          "theorem": {
+            "rc": 0,
+            "sec": 46.312,
+            "rss_mb": 2544.2
+          },
+          "bodies": {
+            "rc": 0,
+            "sec": 0.01,
+            "rss_mb": 226.5
+          },
+          "verdict": {
+            "rc": 0,
+            "sec": 26.749,
+            "rss_mb": 3747.2
+          }
+        },
+        "kernel_sec": 86.894,
+        "run_rc": 0,
+        "total_wall_s": 165.681,
+        "peak_rss_mb": 3747.2,
+        "binary": "$HIER_SCALE_SCRATCH/run_low_reuse_chain_10000/warm/kernel/kernel"
+      },
+      "diff": {
+        "ok": true,
+        "runs": 112,
+        "rows": 31360,
+        "stack_trap_sigtrap": true,
+        "sec": 1.69
+      },
+      "post_freeze_addition": true
+    },
+    "low_reuse_chain_20000": {
+      "name": "low_reuse_chain_20000",
+      "raw_nodes": 28917,
+      "simp_nodes": 28914,
+      "retention": 0.9999,
+      "simp_s": 0.094,
+      "cold": {
+        "name": "low_reuse_chain_20000",
+        "raw_nodes": 28917,
+        "fanout": 16,
+        "k_sub_max": 12,
+        "mode": "greedy",
+        "part_s": 142.421,
+        "n_stages": 580,
+        "max_K": 6,
+        "n_slots": 4,
+        "ok": true,
+        "stage_proof": {
+          "ok": true,
+          "n_stages": 580,
+          "n_distinct": 580,
+          "cache_hits_unique": 0,
+          "cache_misses_unique": 580,
+          "wall_s": 1858.767,
+          "max_stage_rss_mb": 1253.4
+        },
+        "hier_group_s": 8.681,
+        "depth": 2,
+        "n_top_stages": 3,
+        "level_sizes": [
+          40,
+          3
+        ],
+        "level_stats": [
+          {
+            "level": 1,
+            "n_total": 40,
+            "n_unique": 40,
+            "within_expr_reuse_pct": 0.0,
+            "cache_hits_unique": 0,
+            "cache_misses_unique": 40,
+            "wall_s": 183.056,
+            "peak_rss_mb": 772.1
+          },
+          {
+            "level": 2,
+            "n_total": 3,
+            "n_unique": 3,
+            "within_expr_reuse_pct": 0.0,
+            "cache_hits_unique": 0,
+            "cache_misses_unique": 3,
+            "wall_s": 56.376,
+            "peak_rss_mb": 2076.8
+          }
+        ],
+        "spec_identical": true,
+        "kernel_steps": {
+          "contracts": {
+            "rc": 0,
+            "sec": 32.813,
+            "rss_mb": 6895.5
+          },
+          "theorem": {
+            "rc": 0,
+            "sec": 148.273,
+            "rss_mb": 5475.4
+          },
+          "bodies": {
+            "rc": 0,
+            "sec": 0.01,
+            "rss_mb": 246.6
+          },
+          "verdict": {
+            "rc": 0,
+            "sec": 64.137,
+            "rss_mb": 6345.4
+          }
+        },
+        "kernel_sec": 245.233,
+        "run_rc": 0,
+        "total_wall_s": 2495.49,
+        "peak_rss_mb": 6895.5,
+        "binary": "$HIER_SCALE_SCRATCH/run_low_reuse_chain_20000/cold/kernel/kernel"
+      },
+      "warm": {
+        "name": "low_reuse_chain_20000",
+        "raw_nodes": 28917,
+        "fanout": 16,
+        "k_sub_max": 12,
+        "mode": "greedy",
+        "part_s": 152.533,
+        "n_stages": 580,
+        "max_K": 6,
+        "n_slots": 4,
+        "ok": true,
+        "stage_proof": {
+          "ok": true,
+          "n_stages": 580,
+          "n_distinct": 580,
+          "cache_hits_unique": 580,
+          "cache_misses_unique": 0,
+          "wall_s": 20.948,
+          "max_stage_rss_mb": 0.0
+        },
+        "hier_group_s": 9.466,
+        "depth": 2,
+        "n_top_stages": 3,
+        "level_sizes": [
+          40,
+          3
+        ],
+        "level_stats": [
+          {
+            "level": 1,
+            "n_total": 40,
+            "n_unique": 40,
+            "within_expr_reuse_pct": 0.0,
+            "cache_hits_unique": 40,
+            "cache_misses_unique": 0,
+            "wall_s": 3.676,
+            "peak_rss_mb": 0.0
+          },
+          {
+            "level": 2,
+            "n_total": 3,
+            "n_unique": 3,
+            "within_expr_reuse_pct": 0.0,
+            "cache_hits_unique": 3,
+            "cache_misses_unique": 0,
+            "wall_s": 1.881,
+            "peak_rss_mb": 0.0
+          }
+        ],
+        "spec_identical": true,
+        "kernel_steps": {
+          "contracts": {
+            "rc": 0,
+            "sec": 32.904,
+            "rss_mb": 6910.4
+          },
+          "theorem": {
+            "rc": 0,
+            "sec": 144.657,
+            "rss_mb": 5474.3
+          },
+          "bodies": {
+            "rc": 0,
+            "sec": 0.01,
+            "rss_mb": 406.0
+          },
+          "verdict": {
+            "rc": 0,
+            "sec": 64.362,
+            "rss_mb": 6238.7
+          }
+        },
+        "kernel_sec": 241.933,
+        "run_rc": 0,
+        "total_wall_s": 431.396,
+        "peak_rss_mb": 6910.4,
+        "binary": "$HIER_SCALE_SCRATCH/run_low_reuse_chain_20000/warm/kernel/kernel"
+      },
+      "diff": {
+        "ok": true,
+        "runs": 112,
+        "rows": 31360,
+        "stack_trap_sigtrap": true,
+        "sec": 3.54
+      },
+      "post_freeze_addition": true
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "mut_wrong_cut": {
+    "rejected": true,
+    "path": "flat",
+    "failed_step": "theorem",
+    "error_snippet": "error: as printed, the two types first differ where one has `C2.lane` (expected), right after `C2.case_row (`, and the other has `S.lane` (found)\n    --> $SCALABLE_PIPELINE_SCRATCH/recheck_fix/neg_controls/mut_wrong_cut/kernel/proofs.antt:5559:89\n     |\n5559 |         let h_2 = it.c"
+  },
+  "mut_stale_slot": {
+    "rejected": true,
+    "path": "flat",
+    "failed_step": "theorem",
+    "error_snippet": "error: under `only` the hypotheses are just those that the goal binds: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `length it.borrow-case_batch-3.new` = 1, `length_in {\ud835\udcc1} \u2124 it.borrow-case_batch.new` = 1, and 0 for every other atom. It read 18 hypoth"
+  },
+  "mut_validity_mixup": {
+    "rejected": true,
+    "path": "flat",
+    "failed_step": "theorem",
+    "error_snippet": "error: as printed, the two types first differ where one has `C2.lane` (expected), right after `C2.case_row (`, and the other has `S.lane` (found)\n    --> $SCALABLE_PIPELINE_SCRATCH/recheck_fix/neg_controls/mut_validity_mixup/kernel/proofs.antt:5559:89\n     |\n5559 |         let h_2 ="
+  },
+  "mut_subkernel_spec_mismatch": {
+    "rejected": true,
+    "path": "hierarchical",
+    "failed_step": "theorem",
+    "error_snippet": "error: `C0.e_100` is not a definition that can be named here: `unfolding` names definitions\n   --> $SCALABLE_PIPELINE_SCRATCH/recheck_fix/neg_controls/mut_subkernel_spec_mismatch/kernel/proofs.antt:127:38\n    |\n127 | unfolding C0.case_row C0.e_1 C0.e_10 C0.e_100 C0.e_101 C0.e_102 C0",
+    "sub_kernels": [
+      {
+        "crate_name": "sub_468ddf8e13dc",
+        "ok": true,
+        "cached": true
+      },
+      {
+        "crate_name": "sub_4c6f10337951",
+        "ok": true,
+        "cached": true
+      },
+      {
+        "crate_name": "sub_07aeb917322d",
+        "ok": true,
+        "cached": true
+      },
+      {
+        "crate_name": "sub_45e87f283ff7",
+        "ok": true,
+        "cached": true
+      }
+    ]
+  },
+  "mut_tail_offby1": {
+    "rejected": true,
+    "path": "flat",
+    "failed_step": "theorem",
+    "error_snippet": "error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `length it.args.out.new` = 16, `it.len-n.result` = 16, `length it.args.out.old` = 16, `length it.loop-off.out` = 16, `length it.loop-off.outv` = 1, `address_space it.target` = 18446744073709551616, "
+  },
+  "mut_cache_poison": {
+    "rejected": true,
+    "manifest_integrity_caught": true,
+    "manifest_error": "Artifact SHA-256 mismatch for st_cd512b526aa8.bodies: expected bb69fe667333a7f94f0ef2f0bbc78b677b0f3b883eda25554fcc78de9afbd75e, got 22669b2014d7cc78fce5d80c113687bdcaad43608bbd9dbd2674da366e130ac9",
+    "rattle_verdict_tampered_theorem_caught": true,
+    "verdict_failed_step": "verdict"
+  }
+}
