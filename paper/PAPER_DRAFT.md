@@ -64,7 +64,7 @@ Verified primitives, fused decode on encoded data (3A), fused streaming zlib dec
 ## 4. Compositional Proof Scaling
 
 - F-038: leaking callee helper specs into callers made a 50-op add chain unfold 304 names and fail; stopping at helper boundaries dropped it to 25 names and it proved in 12.39 s.
-- F-064: monolithic tile proofs hit AnTT's 12.8M-step `grind` limit and 50M-step elaboration limit. Compositional per-node proofs fixed it; profiling measured all 9 G1-B targets at 4.90–9.57 s ().
+- F-064: monolithic tile proofs hit AnTT's 12.8M-step `grind` limit and 50M-step elaboration limit. Compositional per-node proofs fixed it; profiling measured all 9 G1-B targets at 4.90–9.57 s.
 - A spot check found column count, not IR depth, is the dominant proof-time factor: 2-col add 6.70 s, 3-col 8.20 s, 5-col 12.09 s.
 
 **Phase 1 latency (66 passing Variant E cases on the frozen 120-query suite):**
@@ -131,7 +131,7 @@ Evaluation host: Intel Xeon with AVX-512 (VBMI2/VNNI), 4–8 CPUs, ~15 GiB RAM; 
 
 **Freeze:** frozen 120-query unseen Spark SQL projection suite with zero query-specific fixes during evaluation.
 
-Round-1 historical baseline: 87/87 live PySpark parity on compiled Variant E binaries; 3/20 (15%) of blind unseen queries passed `rattle theorem` + `verdict -O3`. Round-2 on an earlier revision `a21cc840` (research repo `faceb69`): **16/20 (80%)** proved, 231/231 parity. Phase 1 is a **fresh** 120-case suite, not a reuse of those 20.
+Round-1 historical baseline: 87/87 live PySpark parity on compiled Variant E binaries; 3/20 (15%) of blind unseen queries passed `rattle theorem` + `verdict -O3`. Round-2 on an earlier revision of rattle-spark `a21cc840`: **16/20 (80%)** proved, 231/231 parity. Phase 1 is a **fresh** 120-case suite, not a reuse of those 20.
 
 | Metric | Round 1 (historical) | Phase 1 (frozen 120-query) |
 |---|---|---|
