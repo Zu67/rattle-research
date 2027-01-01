@@ -43,3 +43,13 @@ Third-party software used as benchmark baselines or build dependencies
 (for example zlib, libdeflate, zlib-ng, PyArrow, DuckDB, Polars, Apache Spark /
 PySpark, flate2, and libc) is not vendored here and remains under its own
 license.
+
+Proved-blocks modules
+---------------------
+The modules under `experiments/proved_blocks/` and `experiments/verified_compiler/`
+(the proved-blocks library, the nullable-CASE emitter, the wide-stage backends, the
+pre-stage simplifier, and the differential harness) were written for this research and
+are covered by this repository's MIT License. They generate Rattle (`.rt`) and AnTT
+(`.antt`) sources that are checked by the upstream Rattle toolchain; no upstream Rattle
+source files are vendored here. `lib/tool.py` locates the toolchain and passes the same
+logic-library arguments that the proof commands need, without bundling upstream code.

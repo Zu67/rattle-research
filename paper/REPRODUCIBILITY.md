@@ -72,3 +72,68 @@ python3 -m unittest test_feasibility.py
 - Only standalone static-PIE executables produced by `rattle verdict -O3` (without `--unproved`) carry machine-checked x86-64 proofs.
 - In-process `.so` shared objects built with `rattle build --unproved` check the source crate with AnTT but do **not** verify the linked shared object.
 - See [`PROOF_BOUNDARIES.md`](PROOF_BOUNDARIES.md) for the complete trusted computing base.
+
+## Hierarchical proof composition scaling study
+
+Study: [`experiments/proved_blocks/hier_scale/`](../experiments/proved_blocks/hier_scale/README.md). The modules imported by its driver are included in this repository, so a clean clone plus released rattle is enough to re-run the proofs and differential tests.
+
+### Hardware and software
+
+- Linux x86-64 with AVX-512. About 7 GB of free RAM for the largest recorded cases (recorded peak RSS 6.90 GB for `low_reuse_chain_20000`, 6.57 GB for `irred_chain_50000`). The small representative case `irred_chain_2500` recorded 1.04 GB.
+- Python 3.11+ (standard library only), GCC, `nm` (binutils), Bash.
+- Released [Rattle](https://github.com/anthropics/rattle) at commit `3237c1496`, binary SHA-256 `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`. Building it from source follows upstream's own instructions and, per upstream, takes four to six hours and needs Bazel; the library proofs and checked logic are Bazel outputs.
+
+### 1. Build released rattle
+
+```bash
+git clone https://github.com/anthropics/rattle.git
+cd rattle
+git checkout 3237c1496
+# Build the compiler as described in the upstream README ("Building from source").
+# This produces build/rattle.
+sha256sum build/rattle    # expect f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+# Build the library proofs and checked logic that the proof commands load:
+bazel build //bazel:checked_logic //bazel:checked_linux_logic //library/core //library/os //library/access //library/heap //library/global //library/alloc //library/std
+export RATTLE_ROOT="$PWD"
+export RATTLE_BIN="$PWD/build/rattle"
+cd ..
+```
+
+### 2. Clone this repository and build the CaseBlocks cache
+
+```bash
+git clone https://github.com/Zu67/rattle-research.git
+cd rattle-research
+git checkout publish-hier-scale-modules    # the pull request branch; use main once it is merged
+cd experiments/proved_blocks/hier_scale
+export BLOCKS_CACHE="$PWD/blocks_cache"
+export HIER_SCALE_SCRATCH="$PWD/work"
+python3 build_blocks_cache.py             # checks the CaseBlocks logic once (about 10 s here)
+```
+
+### 3. Re-run a representative subset
+
+`run_study2.py` skips cases already recorded in its results file, so write reproduction results to a new file:
+
+```bash
+export HIER_SCALE_RESULTS="$PWD/work/repro_results.json"
+python3 run_study2.py irred_chain_2500        # 2,508 nodes, depth 1
+python3 run_study2.py scale_20k_wide_shared_dag  # the 20,015-node case that failed flat composition
+python3 run_study2.py neg                     # two spec-mismatch negative controls, both must be rejected
+```
+
+Each case runs cold from an empty cache, then warm, then a differential test of the produced `rattle verdict` executable against an independent scalar C evaluator (31,360 rows) plus a stack-guard check that must end in `SIGTRAP`. Recorded values: `irred_chain_2500` 44.0 s cold / 19.3 s warm, 1,040.5 MB peak RSS; `scale_20k_wide_shared_dag` 185.2 s cold / 57.6 s warm, 2,119.5 MB.
+
+### 4. Re-run the largest case
+
+```bash
+python3 run_study2.py low_reuse_chain_20000   # 28,917 nodes, recorded 6.90 GB peak RSS
+```
+
+Recorded: 2,495.5 s cold / 431.4 s warm, 6,895.5 MB peak RSS. The largest case by node count is `irred_chain_50000` (50,166 nodes; recorded 954.1 s cold / 920.6 s warm, 6,567.7 MB):
+
+```bash
+python3 run_study2.py irred_chain_50000
+```
+
+The full study is `python3 run_study2.py` with no arguments. Compare `cold.ok`, `spec_identical`, `diff.rows`, and `diff.stack_trap_sigtrap` in the reproduction results with `study2_results.json`; wall times and RSS vary between machines.

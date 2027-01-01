@@ -1,0 +1,253 @@
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌*◌, ◌/◌, ◌<◌, ◌≤◌, ◌^◌, ◌%◌, bit_and
+from RattleGenerated.Prelude use List, pos, ℤ, ◌+ℤ◌, ◌-ℤ◌, ⊤
+from native.List use get_elem?, get_or, get_or-set-ne, get_or-set_same, length, length-set, set
+from std.List use [], ◌∷◌
+from std.Option use some, none
+from std.Bool use Bool, cond, false, true, not, ◌||◌, ◌&&◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+from RattleAssembly.Proofs.Running use run, Contents, Job, Block, loaded, stored, with_area
+from RattleAssembly.Machine use Instruction
+from RattleAssembly.Calls use Entry, registers_at, saved
+from RattleAssembly.State use Registers, rsp, joined, lane as machine_lane, set_general, set_mask, set_vector, size32, size16, size64, bytes, bits
+from RattleAssembly.Body use IsValid, signed, array, count_of, number_at
+from RattleAssembly.Wide use after, before, has_bit, is_in_order, with_bits
+from RattleAssembly.Vector use lane_count, on_integers, difference, sum, product, both_bits, precedes, bits512, byte_count
+from RattleAssembly.Vector use mask as lane_mask
+from RattleAssembly.Proofs.Lanes use lane-joined, joined-cong, joined-lanes, joined-lt, lane-lt
+from RattleAssembly.Proofs.Masks use has_bit-with_bits, with_bits-lt
+from RattleAssembly.Operands use is_negative, signed_less, wrap
+from RattleIntegers.Integer use ltb_ℤ, modulo, neg_ℤ, negsuc, positive_part, negative_part
+from native.Bool use ltb, eqb, leb, ltb-eq-true_iff, ltb-eq-false_iff, eqb-eq-true_iff, eqb-eq-false_iff
+from native.Bits use test_bit, test_bit_def, test_bit-bit_and, bit_and_self, bit_and-zero, zero-bit_and
+
+-- Helpers carried over from emit_nullable.py and emit_case_batch.py, checked once here.
+abbrev pub bits_nb : List ℕ → ℕ → Bool
+bits_nb xs t = test_bit (get_or xs (t / 16) 0) (t % 16)
+pub get_or_of_some {ℓ} : {A : Type ℓ} → (l : List A) → (i : ℕ) → (x d : A)
+    → get_elem? l i ≡ some x → get_or l i d ≡ x
+get_or_of_some [] i x d h = grind only (h)
+get_or_of_some (a ∷ xs) zero x d h = grind only (h)
+get_or_of_some (a ∷ xs) (suc i) x d h = get_or_of_some xs i x d h
+
+
+pub bool_cases : (b : Bool) → (b ≡ true) ⊎ (b ≡ false)
+bool_cases true = inl refl
+bool_cases false = inr refl
+
+unfoldable pub bits_at : List ℤ → ℕ → ℕ
+bits_at xs i = modulo (get_or xs i (pos 0)) (2 ^ 32)
+
+pub ones_mod : (b : Bool) → cond b 4294967295 0 % 2 ^ 32 ≡ cond b 4294967295 0
+ones_mod true = grind_qf
+ones_mod false = grind_qf
+
+pub and_lanes : (a b : Bool)
+    → bit_and (cond a 4294967295 0) (cond b 4294967295 0) % 2 ^ 32 ≡ cond (a && b) 4294967295 0
+and_lanes true true = rw (bit_and_self 4294967295) grind_qf
+and_lanes true false = rw (bit_and-zero 4294967295) grind_qf
+and_lanes false b = rw (zero-bit_and (cond b 4294967295 0)) grind_qf
+
+pub neg_lane : (b : Bool) → is_negative size32 (cond b 4294967295 0) ≡ b
+neg_lane true = grind_qf
+neg_lane false = grind_qf
+
+pub same_mod : (t i : ℕ) → t / 16 ≡ i / 16 → eqb (t % 16) (i % 16) ≡ eqb t i
+same_mod t i sw =
+    elim (bool_cases (eqb t i)) [
+      | inl e ↦
+          let te : t ≡ i = (eqb-eq-true_iff t i).0 e in
+          rw e ((eqb-eq-true_iff (t % 16) (i % 16)).1 (ap (λ x. x % 16) te))
+      | inr ne ↦
+          rw ne ((eqb-eq-false_iff (t % 16) (i % 16)).1 (λ m. (eqb-eq-false_iff t i).0 ne (omega (sw, m))))
+    ]
+
+pub nb_at : (xs : List ℕ) (w j : ℕ) → j < 16 → bits_nb xs (16 * w + j) ≡ test_bit (get_or xs w 0) j
+nb_at xs w j hj =
+    let q : (16 * w + j) / 16 ≡ w = omega hj in
+    let r : (16 * w + j) % 16 ≡ j = omega hj in
+    rw (q, r) refl
+
+pub tab_nat : ℕ → (ℕ → ℕ) → List ℕ
+tab_nat zero _ = []
+tab_nat (suc count) f = f 0 ∷ tab_nat count λ i. f (suc i)
+
+pub length_tab_nat : (count : ℕ) (f : ℕ → ℕ) → length (tab_nat count f) ≡ count
+unfolding tab_nat
+length_tab_nat zero f = refl
+length_tab_nat (suc count) f = grind only (length_tab_nat count λ i. f (suc i))
+
+pub get_or_tab_nat : (count : ℕ) (f : ℕ → ℕ) (i : ℕ) → i < count → get_or (tab_nat count f) i 0 ≡ f i
+unfolding tab_nat
+get_or_tab_nat zero f i is_in = absurd (omega is_in)
+get_or_tab_nat (suc count) f zero _ = refl
+get_or_tab_nat (suc count) f (suc i) is_in = get_or_tab_nat count (λ j. f (suc j)) i omega
+
+pub stored16_keeps : (index j value : ℕ) (elements : ℕ → ℕ)
+    → j < index
+    → stored size16 index 1 value elements j ≡ elements j
+unfolding stored
+stored16_keeps index j value elements earlier = grind only (earlier)
+
+pub stored16_hit : (index value : ℕ) (elements : ℕ → ℕ)
+    → stored size16 index 1 value elements index ≡ machine_lane size16 0 value
+unfolding stored
+stored16_hit index value elements = grind_qf
+
+abbrev pub rest_of : List ℕ → List ℕ
+rest_of [] = []
+rest_of (_ ∷ xs) = xs
+
+pub saved_back : (s : Registers) (e : Entry) (x : ℕ) → x ≡ e.general rsp
+    → rest_of (saved s) ≡ rest_of (saved (registers_at e))
+    → saved (set_general rsp x s) ≡ saved (registers_at e)
+saved_back s e x hx hk = λ i. hx i ∷ hk i
+
+pub slot_after : (e : ℕ → ℕ) (idx value : ℕ) → value < 2 ^ 512
+    → loaded size64 idx 8 (stored size64 idx 8 value e) ≡ value
+unfolding stored
+slot_after e idx value small =
+    joined-cong size64 8 _ (λ k. machine_lane size64 (0 + k) value) (λ k hk. grind_qf only (hk))
+      ∙ joined-lanes size64 0 8 value ∙ grind_qf only (small)
+
+pub slot_at : (e : ℕ → ℕ) (idx value w : ℕ) → value ≡ w → w < 2 ^ 512
+    → loaded size64 idx 8 (stored size64 idx 8 value e) ≡ w
+slot_at e idx value w same small = rw (sym same) (slot_after e idx value (rw same small))
+
+pub slot_keep : (e : ℕ → ℕ) (idx at value : ℕ) → (idx + 8 ≤ at) ⊎ (at + 8 ≤ idx)
+    → loaded size64 idx 8 (stored size64 at 8 value e) ≡ loaded size64 idx 8 e
+unfolding stored
+slot_keep e idx at value apart =
+    joined-cong size64 8 _ _ (λ k hk. elim apart [ inl a ↦ grind_qf only (hk, a) | inr b ↦ grind_qf only (hk, b) ])
+
+pub word_value : (x y : ℕ) → x ≡ y → y < 2 ^ 16 → machine_lane size16 0 (x % 2 ^ 16) ≡ y
+unfolding machine_lane
+word_value x y same small = rw same (grind_qf only (small))
+
+pub tab_rows : ℕ → (ℕ → ℤ) → List ℤ
+tab_rows zero _ = []
+tab_rows (suc count) f = f 0 ∷ tab_rows count λ i. f (suc i)
+
+pub length_tab_rows : (count : ℕ) (f : ℕ → ℤ) → length (tab_rows count f) ≡ count
+unfolding tab_rows
+length_tab_rows zero f = refl
+length_tab_rows (suc count) f = grind only (length_tab_rows count λ i. f (suc i))
+
+pub get_or_tab_rows : (count : ℕ) (f : ℕ → ℤ) (i : ℕ) → i < count → get_or (tab_rows count f) i (pos 0) ≡ f i
+unfolding tab_rows
+get_or_tab_rows zero f i is_in = absurd (omega is_in)
+get_or_tab_rows (suc count) f zero _ = refl
+get_or_tab_rows (suc count) f (suc i) is_in = get_or_tab_rows count (λ j. f (suc j)) i omega
+
+pub same_rows : (count : ℕ) (xs ys : List ℤ)
+    → length xs ≡ count → length ys ≡ count
+    → ((i : ℕ) → i < count → get_or xs i (pos 0) ≡ get_or ys i (pos 0))
+    → xs ≡ ys
+same_rows zero [] [] _ _ _ = refl
+same_rows zero (_ ∷ _) _ hl _ _ = absurd (omega hl)
+same_rows zero [] (_ ∷ _) _ hl _ = absurd (omega hl)
+same_rows (suc count) [] _ hl _ _ = absurd (omega hl)
+same_rows (suc count) (_ ∷ _) [] _ hl _ = absurd (omega hl)
+same_rows (suc count) (x ∷ xs) (y ∷ ys) hx hy each =
+    let head = each 0 omega in
+    let tail = same_rows count xs ys omega omega λ i is_in. each (suc i) omega in
+    rw (head, tail) refl
+
+pub above_of_flag : (a b : ℕ) → not (ltb a b || eqb a b) ≡ true → b < a
+above_of_flag a b flag =
+    elim (bool_cases (ltb a b)) [
+      | inl below ↦ absurd (grind only (flag, below))
+      | inr not_below ↦
+          let ge : b ≤ a = omega ((ltb-eq-false_iff a b).0 not_below) in
+          elim (bool_cases (eqb a b)) [
+            | inl same ↦ absurd (grind only (flag, not_below, same))
+            | inr different ↦ omega (ge, (eqb-eq-false_iff a b).0 different)
+          ]
+    ]
+
+pub at_most_of_flag : (a b : ℕ) → not (ltb a b || eqb a b) ≡ false → a ≤ b
+at_most_of_flag a b flag =
+    elim (bool_cases (ltb a b)) [
+      | inl below ↦ omega ((ltb-eq-true_iff a b).0 below)
+      | inr not_below ↦
+          elim (bool_cases (eqb a b)) [
+            | inl same ↦ omega ((eqb-eq-true_iff a b).0 same)
+            | inr different ↦ absurd (grind only (flag, not_below, different))
+          ]
+    ]
+
+pub count_i32 : (n : ℕ) → count_of (array (signed size32) n) ≡ n
+unfolding count_of
+count_i32 n = refl
+
+pub number_i32 : (xs : List ℤ) (j : ℕ)
+    → number_at (array (signed size32) (length xs)) xs j ≡ bits_at xs j
+unfolding number_at bits_at
+number_i32 xs j = refl
+
+pub same_loaded : (i : ℕ) (c : ℕ → ℕ) (xs : List ℤ)
+    → ((j : ℕ) → c j ≡ bits_at xs j)
+    → loaded size32 i 16 c ≡ loaded size32 i 16 (bits_at xs)
+unfolding loaded
+same_loaded i c xs same =
+    joined-cong size32 16 (λ k. c (i + k)) (λ k. bits_at xs (i + k)) λ k hk. same (i + k)
+
+pub tile_width : byte_count bits512 / bytes size32 ≡ 16
+unfolding byte_count bytes
+tile_width = refl
+
+pub hit_lane : (index j count value lane_value : ℕ) (elements : ℕ → ℕ)
+    → count ≡ 16
+    → index ≤ j
+    → j < index + count
+    → lane_value ≡ machine_lane size32 (j - index) value
+    → cond (leb index j && ltb j (index + count)) lane_value (elements j)
+        ≡ machine_lane size32 (j - index) value
+hit_lane index j count value lane_value elements same_count low high same_lane =
+    grind only (same_count, low, high, same_lane)
+
+pub stored_hit : (index j value : ℕ) (elements : ℕ → ℕ)
+    → index ≤ j → j < index + 16
+    → stored size32 index 16 value elements j ≡ machine_lane size32 (j - index) value
+unfolding stored machine_lane
+stored_hit index j value elements low high = grind only (low, high)
+
+pub stored_keeps : (index j value : ℕ) (elements : ℕ → ℕ)
+    → j < index
+    → stored size32 index 16 value elements j ≡ elements j
+unfolding stored
+stored_keeps index j value elements earlier = grind only (earlier)
+
+pub past_block : (i n : ℕ) → i ≤ n → i % 16 ≡ 0 → n % 16 ≡ 0 → n < i + 16 → i ≡ n
+past_block i n below aligned_i aligned_n short = omega (below, aligned_i, aligned_n, short)
+
+pub indexed_at :
+    (start index count : ℕ)
+    → start + 4 * count < 2 ^ 64
+    → index + 16 ≤ count
+    → (start + 4 * index) % (2 ^ 64) ≡ start + 4 * index
+       × index + 16 ≤ count
+       × (64 ≡ 4 * 16)
+indexed_at start index count fits room = (omega (fits, room), room, refl)
+
+
+
+pub and_true : (x : Bool) → (x && true) ≡ x
+and_true true = refl
+and_true false = refl
+
+pub cond_cong {ℓ} : {A : Type ℓ} → (x : Bool) (a b c d : A) → (x ≡ true → a ≡ c) → (x ≡ false → b ≡ d)
+    → cond x a b ≡ cond x c d
+cond_cong true a b c d on_true on_false = on_true refl
+cond_cong false a b c d on_true on_false = on_false refl
+
+pub cond_same : (p x : Bool) → cond p x x ≡ x
+cond_same true x = refl
+cond_same false x = refl
+pub set_same : (index : ℕ) (s : Registers) → set_vector index (s.vector index) s ≡ s
+unfolding set_vector
+set_same index s = grind
+
+pub mask_same : (index : ℕ) (s : Registers) → set_mask index (s.mask index) s ≡ s
+unfolding set_mask
+mask_same index s = grind

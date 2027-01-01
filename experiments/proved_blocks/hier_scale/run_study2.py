@@ -10,9 +10,9 @@ Runs:
   5. Differential tests (31,360 rows + SIGTRAP) on extracted ELFs
 
 Local toolchain and work-directory paths from the original run are omitted.
-Set RATTLE_BIN, BLOCKS_CACHE, and HIER_SCALE_SCRATCH to reproduce. Full rerun
-also needs the unpublished proved-blocks composer, emit_nullable, simplify_dag,
-and diff harness (see README.md).
+Set RATTLE_BIN, RATTLE_ROOT, BLOCKS_CACHE, and HIER_SCALE_SCRATCH to reproduce,
+and HIER_SCALE_RESULTS to keep the recorded study2_results.json unchanged
+(see README.md).
 """
 from __future__ import annotations
 
@@ -56,7 +56,8 @@ SCRATCH = Path(os.environ.get("HIER_SCALE_SCRATCH", str(HERE / "work")))
 SCRATCH.mkdir(parents=True, exist_ok=True)
 HARNESS = SCRATCH / "harness_hier"
 EXPROOT = SCRATCH / "ref_so"
-RESULTS_PATH = HERE / "study2_results.json"
+# Set HIER_SCALE_RESULTS to write a reproduction run elsewhere and keep the recorded study2_results.json.
+RESULTS_PATH = Path(os.environ.get("HIER_SCALE_RESULTS", str(HERE / "study2_results.json")))
 
 
 def ensure_harness():

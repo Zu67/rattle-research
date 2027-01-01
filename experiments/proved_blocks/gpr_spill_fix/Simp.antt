@@ -1,0 +1,363 @@
+-- General simplification rules with explicit side conditions, preserving wrap32 and NULL semantics.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌*◌, ◌/◌, ◌<◌, ◌≤◌, ◌^◌, ◌%◌
+from RattleGenerated.Prelude use pos, ℤ, ◌+ℤ◌, ◌-ℤ◌
+from std.Path use ◌∙◌
+from native.Nat use mod-mul-mod, mul-mod-mod, mul_assoc, mul_comm
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+from RattleIntegers.Integer use ltb_ℤ, modulo, neg_ℤ, negsuc, ◌*ℤ◌, difference as zdiff
+from RattleIntegers.Proofs.Modulo use modulo-lt, modulo-add, modulo-sub, modulo-mul
+from native.Bool use ltb, eqb
+from CaseBlocks.Base use bool_cases
+from CaseBlocks.Blocks use I32, key, key_facts, lt_key, u32of, wrap32, unwrap32, wrap32_fits, w_add, w_sub, w_mul
+
+-- ================= Helpers =================
+pub wrap32_eq : (a b : ℤ) → u32of a ≡ u32of b → wrap32 a ≡ wrap32 b
+wrap32_eq a b h = ap (λ m. cond (ltb m (2 ^ (32 - 1))) (pos m) (zdiff m (2 ^ 32))) h
+
+pub wrap32_idem : (x : ℤ) → wrap32 (wrap32 x) ≡ wrap32 x
+wrap32_idem x = wrap32_eq (wrap32 x) x (unwrap32 x)
+
+pub wrap32_i32 : (x : ℤ) → I32 x → wrap32 x ≡ x
+wrap32_i32 (pos n) h = grind_qf only (h)
+wrap32_i32 (negsuc n) h = grind_qf only (h)
+
+pub and_self : (b : Bool) → (b && b) ≡ b
+and_self true = refl
+and_self false = refl
+
+-- ================= Type-bound impossible tests =================
+-- Explicit side condition: I32 x.
+gt_max_f : (x : ℤ) → I32 x → ltb_ℤ (pos 2147483647) x ≡ false
+gt_max_f (pos n) h = grind_qf only (h)
+gt_max_f (negsuc n) h = grind_qf only (h)
+
+lt_min_f : (x : ℤ) → I32 x → ltb_ℤ x (neg_ℤ (pos 2147483648)) ≡ false
+lt_min_f (pos n) h = grind_qf only (h)
+lt_min_f (negsuc n) h = grind_qf only (h)
+
+pub r_gt_max : {A : Type 0} → (b : Bool) (x : ℤ) (t f : A) → I32 x → cond (b && ltb_ℤ (pos 2147483647) x) t f ≡ f
+r_gt_max true x t f h = rw (gt_max_f x h) refl
+r_gt_max false _ _ _ _ = refl
+
+pub r_lt_min : {A : Type 0} → (b : Bool) (x : ℤ) (t f : A) → I32 x → cond (b && ltb_ℤ x (neg_ℤ (pos 2147483648))) t f ≡ f
+r_lt_min true x t f h = rw (lt_min_f x h) refl
+r_lt_min false _ _ _ _ = refl
+
+-- ================= Identical arms =================
+pub r_same : {A : Type 0} → (p : Bool) (a : A) → cond p a a ≡ a
+r_same true a = refl
+r_same false a = refl
+
+-- ================= Branch congruence & fact extraction =================
+pub r_if_cong : {A : Type 0} → (p : Bool) (t1 t2 f1 f2 : A) → (p ≡ true → t1 ≡ t2) → (p ≡ false → f1 ≡ f2) → cond p t1 f1 ≡ cond p t2 f2
+r_if_cong true t1 t2 f1 f2 ht _ = ht refl
+r_if_cong false t1 t2 f1 f2 _ hf = hf refl
+
+pub r_cond_eq : {A : Type 0} → (p q : Bool) (t f : A) → p ≡ q → cond p t f ≡ cond q t f
+r_cond_eq p q t f h = ap (λ c. cond c t f) h
+
+pub and_l : (a b : Bool) → (a && b) ≡ true → a ≡ true
+and_l true _ _ = refl
+and_l false _ h = h
+
+pub and_r : (a b : Bool) → (a && b) ≡ true → b ≡ true
+and_r true b h = h
+and_r false _ h = absurd (grind only (h))
+
+pub and_f : (a b : Bool) → (a && b) ≡ false → a ≡ true → b ≡ false
+and_f true b h _ = h
+and_f false _ _ e = absurd (grind only (e))
+
+-- Integer order lemmas (all on I32 values via key).
+ltb_irrefl_gt : (a b : ℤ) → I32 a → I32 b → ltb_ℤ a b ≡ true → ltb_ℤ b (a +ℤ pos 1) ≡ false
+ltb_irrefl_gt a b va vb h =
+    let ka = key_facts a va in
+    let kb = key_facts b vb in
+    let lt1 : ltb (key a) (key b) ≡ true = sym (lt_key a b va vb) ∙ h in
+    let fit1 : I32 (a +ℤ pos 1) = grind_qf only (va, vb, lt1, ka, kb) in
+    let k1 : key (a +ℤ pos 1) ≡ key a + 1 = grind_qf only (va, vb, lt1, ka, kb) in
+    lt_key b (a +ℤ pos 1) vb fit1 ∙ rw k1 (grind_qf only (lt1))
+
+ltb_irrefl_lt : (a b : ℤ) → I32 a → I32 b → ltb_ℤ a b ≡ true → ltb_ℤ (b -ℤ pos 1) a ≡ false
+ltb_irrefl_lt a b va vb h =
+    let ka = key_facts a va in
+    let kb = key_facts b vb in
+    let lt1 : ltb (key a) (key b) ≡ true = sym (lt_key a b va vb) ∙ h in
+    let fit1 : I32 (b -ℤ pos 1) = grind_qf only (va, vb, lt1, ka, kb) in
+    let k1 : key (b -ℤ pos 1) ≡ key b - 1 = grind_qf only (va, vb, lt1, ka, kb) in
+    lt_key (b -ℤ pos 1) a fit1 va ∙ rw k1 (grind_qf only (lt1))
+
+-- Fact extraction from taken/else branches of gt/lt:
+-- Taken gt(x, imm): b = true and lo = imm + 1 (i.e. ltb x (imm + 1) = false).
+pub fact_gt_yes : (b : Bool) (x imm lo : ℤ) → I32 x → I32 imm → lo ≡ imm +ℤ pos 1 → (b && ltb_ℤ imm x) ≡ true → (b ≡ true → ltb_ℤ x lo ≡ false)
+fact_gt_yes b x imm lo vx vi hlo h _ = rw hlo (ltb_irrefl_gt imm x vi vx (and_r b (ltb_ℤ imm x) h))
+
+-- Else gt(x, imm): hi = imm (i.e. b = true → ltb imm x = false).
+pub fact_gt_no : (b : Bool) (x imm : ℤ) → (b && ltb_ℤ imm x) ≡ false → (b ≡ true → ltb_ℤ imm x ≡ false)
+fact_gt_no b x imm h hb = and_f b (ltb_ℤ imm x) h hb
+
+-- Taken lt(x, imm): b = true and hi = imm - 1 (i.e. ltb (imm - 1) x = false).
+pub fact_lt_yes : (b : Bool) (x imm hi : ℤ) → I32 x → I32 imm → hi ≡ imm -ℤ pos 1 → (b && ltb_ℤ x imm) ≡ true → (b ≡ true → ltb_ℤ hi x ≡ false)
+fact_lt_yes b x imm hi vx vi hhi h _ = rw hhi (ltb_irrefl_lt x imm vx vi (and_r b (ltb_ℤ x imm) h))
+
+-- Else lt(x, imm): lo = imm (i.e. b = true → ltb x imm = false).
+pub fact_lt_no : (b : Bool) (x imm : ℤ) → (b && ltb_ℤ x imm) ≡ false → (b ≡ true → ltb_ℤ x imm ≡ false)
+fact_lt_no b x imm h hb = and_f b (ltb_ℤ x imm) h hb
+
+-- ================= Enclosing-condition pruning =================
+le_trans_gt : (x hi imm : ℤ) → I32 x → I32 hi → I32 imm → ltb_ℤ hi x ≡ false → ltb_ℤ imm hi ≡ false → ltb_ℤ imm x ≡ false
+le_trans_gt x hi imm vx vh vi h1 h2 =
+    let k1 : ltb (key hi) (key x) ≡ false = sym (lt_key hi x vh vx) ∙ h1 in
+    let k2 : ltb (key imm) (key hi) ≡ false = sym (lt_key imm hi vi vh) ∙ h2 in
+    lt_key imm x vi vx ∙ grind_qf only (k1, k2)
+
+le_trans_lt : (x lo imm : ℤ) → I32 x → I32 lo → I32 imm → ltb_ℤ x lo ≡ false → ltb_ℤ lo imm ≡ false → ltb_ℤ x imm ≡ false
+le_trans_lt x lo imm vx vl vi h1 h2 =
+    let k1 : ltb (key x) (key lo) ≡ false = sym (lt_key x lo vx vl) ∙ h1 in
+    let k2 : ltb (key lo) (key imm) ≡ false = sym (lt_key lo imm vl vi) ∙ h2 in
+    lt_key x imm vx vi ∙ grind_qf only (k1, k2)
+
+lt_trans_gt : (x lo imm : ℤ) → I32 x → I32 lo → I32 imm → ltb_ℤ x lo ≡ false → ltb_ℤ imm lo ≡ true → ltb_ℤ imm x ≡ true
+lt_trans_gt x lo imm vx vl vi h1 h2 =
+    let k1 : ltb (key x) (key lo) ≡ false = sym (lt_key x lo vx vl) ∙ h1 in
+    let k2 : ltb (key imm) (key lo) ≡ true = sym (lt_key imm lo vi vl) ∙ h2 in
+    lt_key imm x vi vx ∙ grind_qf only (k1, k2)
+
+lt_trans_lt : (x hi imm : ℤ) → I32 x → I32 hi → I32 imm → ltb_ℤ hi x ≡ false → ltb_ℤ hi imm ≡ true → ltb_ℤ x imm ≡ true
+lt_trans_lt x hi imm vx vh vi h1 h2 =
+    let k1 : ltb (key hi) (key x) ≡ false = sym (lt_key hi x vh vx) ∙ h1 in
+    let k2 : ltb (key hi) (key imm) ≡ true = sym (lt_key hi imm vh vi) ∙ h2 in
+    lt_key x imm vx vi ∙ grind_qf only (k1, k2)
+
+pub r_prune_false_gt : {A : Type 0} → (b : Bool) (x hi imm : ℤ) (t f : A) → I32 x → I32 hi → I32 imm
+    → (b ≡ true → ltb_ℤ hi x ≡ false) → ltb_ℤ imm hi ≡ false → cond (b && ltb_ℤ imm x) t f ≡ f
+r_prune_false_gt true x hi imm t f vx vh vi h1 h2 = rw (le_trans_gt x hi imm vx vh vi (h1 refl) h2) refl
+r_prune_false_gt false _ _ _ _ _ _ _ _ _ _ = refl
+
+pub r_prune_false_lt : {A : Type 0} → (b : Bool) (x lo imm : ℤ) (t f : A) → I32 x → I32 lo → I32 imm
+    → (b ≡ true → ltb_ℤ x lo ≡ false) → ltb_ℤ lo imm ≡ false → cond (b && ltb_ℤ x imm) t f ≡ f
+r_prune_false_lt true x lo imm t f vx vl vi h1 h2 = rw (le_trans_lt x lo imm vx vl vi (h1 refl) h2) refl
+r_prune_false_lt false _ _ _ _ _ _ _ _ _ _ = refl
+
+pub r_prune_valid_gt : {A : Type 0} → (b : Bool) (x lo imm : ℤ) (t f : A) → I32 x → I32 lo → I32 imm
+    → (b ≡ true → ltb_ℤ x lo ≡ false) → ltb_ℤ imm lo ≡ true → cond (b && ltb_ℤ imm x) t f ≡ cond b t f
+r_prune_valid_gt true x lo imm t f vx vl vi h1 h2 = rw (lt_trans_gt x lo imm vx vl vi (h1 refl) h2) refl
+r_prune_valid_gt false _ _ _ _ _ _ _ _ _ _ = refl
+
+pub r_prune_valid_lt : {A : Type 0} → (b : Bool) (x hi imm : ℤ) (t f : A) → I32 x → I32 hi → I32 imm
+    → (b ≡ true → ltb_ℤ hi x ≡ false) → ltb_ℤ hi imm ≡ true → cond (b && ltb_ℤ x imm) t f ≡ cond b t f
+r_prune_valid_lt true x hi imm t f vx vh vi h1 h2 = rw (lt_trans_lt x hi imm vx vh vi (h1 refl) h2) refl
+r_prune_valid_lt false _ _ _ _ _ _ _ _ _ _ = refl
+
+pub r_prune_true : {A : Type 0} → (b : Bool) (t f : A) → b ≡ true → cond b t f ≡ t
+r_prune_true true t f _ = refl
+r_prune_true false _ _ h = absurd (grind only (h))
+
+-- ================= Constant folding & algebraic identities =================
+pub r_add_zero_r : (x : ℤ) → I32 x → wrap32 (x +ℤ pos 0) ≡ x
+r_add_zero_r x vx = wrap32_eq (x +ℤ pos 0) x (modulo-add (2 ^ 32) omega x (pos 0) ∙ grind_qf only (modulo-lt (2 ^ 32) omega x)) ∙ wrap32_i32 x vx
+
+pub r_add_zero_l : (x : ℤ) → I32 x → wrap32 (pos 0 +ℤ x) ≡ x
+r_add_zero_l x vx = wrap32_eq (pos 0 +ℤ x) x (modulo-add (2 ^ 32) omega (pos 0) x ∙ grind_qf only (modulo-lt (2 ^ 32) omega x)) ∙ wrap32_i32 x vx
+
+pub r_sub_zero : (x : ℤ) → I32 x → wrap32 (x -ℤ pos 0) ≡ x
+r_sub_zero x vx = wrap32_eq (x -ℤ pos 0) x (modulo-sub (2 ^ 32) omega x (pos 0) ∙ grind_qf only (modulo-lt (2 ^ 32) omega x)) ∙ wrap32_i32 x vx
+
+pub r_mul_one_r : (x : ℤ) → I32 x → wrap32 (x *ℤ pos 1) ≡ x
+r_mul_one_r x vx = wrap32_eq (x *ℤ pos 1) x (modulo-mul (2 ^ 32) omega x (pos 1) ∙ grind_qf only (modulo-lt (2 ^ 32) omega x)) ∙ wrap32_i32 x vx
+
+pub r_mul_one_l : (x : ℤ) → I32 x → wrap32 (pos 1 *ℤ x) ≡ x
+r_mul_one_l x vx = wrap32_eq (pos 1 *ℤ x) x (modulo-mul (2 ^ 32) omega (pos 1) x ∙ grind_qf only (modulo-lt (2 ^ 32) omega x)) ∙ wrap32_i32 x vx
+
+pub r_mul_zero_r : (x : ℤ) → wrap32 (x *ℤ pos 0) ≡ pos 0
+r_mul_zero_r x = wrap32_eq (x *ℤ pos 0) (pos 0) (modulo-mul (2 ^ 32) omega x (pos 0) ∙ grind_qf)
+
+pub r_mul_zero_l : (x : ℤ) → wrap32 (pos 0 *ℤ x) ≡ pos 0
+r_mul_zero_l x = wrap32_eq (pos 0 *ℤ x) (pos 0) (modulo-mul (2 ^ 32) omega (pos 0) x ∙ grind_qf)
+
+pub r_sub_self : (x : ℤ) → wrap32 (x -ℤ x) ≡ pos 0
+r_sub_self x = wrap32_eq (x -ℤ x) (pos 0) (modulo-sub (2 ^ 32) omega x x ∙ grind_qf only (modulo-lt (2 ^ 32) omega x))
+
+-- Associative constant folds: wrap32 (wrap32 (x op1 a) op2 b) ≡ wrap32 (x op k).
+pub r_assoc_aa : (x a b k : ℤ) → u32of k ≡ (u32of a + u32of b) % 2 ^ 32 → wrap32 (wrap32 (x +ℤ a) +ℤ b) ≡ wrap32 (x +ℤ k)
+r_assoc_aa x a b k hk =
+    wrap32_eq (wrap32 (x +ℤ a) +ℤ b) (x +ℤ k)
+      (modulo-add (2 ^ 32) omega (wrap32 (x +ℤ a)) b
+       ∙ ap (λ t. (t + u32of b) % 2 ^ 32) (w_add x a)
+       ∙ grind_qf only (modulo-lt (2 ^ 32) omega x, modulo-lt (2 ^ 32) omega a, modulo-lt (2 ^ 32) omega b, hk)
+       ∙ sym (modulo-add (2 ^ 32) omega x k))
+
+pub r_assoc_as : (x a b k : ℤ) → u32of k ≡ (u32of a + (2 ^ 32 - u32of b)) % 2 ^ 32 → wrap32 (wrap32 (x +ℤ a) -ℤ b) ≡ wrap32 (x +ℤ k)
+r_assoc_as x a b k hk =
+    wrap32_eq (wrap32 (x +ℤ a) -ℤ b) (x +ℤ k)
+      (modulo-sub (2 ^ 32) omega (wrap32 (x +ℤ a)) b
+       ∙ ap (λ t. (t + (2 ^ 32 - u32of b)) % 2 ^ 32) (w_add x a)
+       ∙ grind_qf only (modulo-lt (2 ^ 32) omega x, modulo-lt (2 ^ 32) omega a, modulo-lt (2 ^ 32) omega b, hk)
+       ∙ sym (modulo-add (2 ^ 32) omega x k))
+
+pub r_assoc_sa : (x a b k : ℤ) → u32of k ≡ ((2 ^ 32 - u32of a) + u32of b) % 2 ^ 32 → wrap32 (wrap32 (x -ℤ a) +ℤ b) ≡ wrap32 (x +ℤ k)
+r_assoc_sa x a b k hk =
+    wrap32_eq (wrap32 (x -ℤ a) +ℤ b) (x +ℤ k)
+      (modulo-add (2 ^ 32) omega (wrap32 (x -ℤ a)) b
+       ∙ ap (λ t. (t + u32of b) % 2 ^ 32) (unwrap32 (x -ℤ a) ∙ modulo-sub (2 ^ 32) omega x a)
+       ∙ grind_qf only (modulo-lt (2 ^ 32) omega x, modulo-lt (2 ^ 32) omega a, modulo-lt (2 ^ 32) omega b, hk)
+       ∙ sym (modulo-add (2 ^ 32) omega x k))
+
+pub r_assoc_ss : (x a b k : ℤ) → u32of k ≡ ((2 ^ 32 - u32of a) + (2 ^ 32 - u32of b)) % 2 ^ 32 → wrap32 (wrap32 (x -ℤ a) -ℤ b) ≡ wrap32 (x +ℤ k)
+r_assoc_ss x a b k hk =
+    wrap32_eq (wrap32 (x -ℤ a) -ℤ b) (x +ℤ k)
+      (modulo-sub (2 ^ 32) omega (wrap32 (x -ℤ a)) b
+       ∙ ap (λ t. (t + (2 ^ 32 - u32of b)) % 2 ^ 32) (unwrap32 (x -ℤ a) ∙ modulo-sub (2 ^ 32) omega x a)
+       ∙ grind_qf only (modulo-lt (2 ^ 32) omega x, modulo-lt (2 ^ 32) omega a, modulo-lt (2 ^ 32) omega b, hk)
+       ∙ sym (modulo-add (2 ^ 32) omega x k))
+
+pub r_assoc_la : (x a b k : ℤ) → u32of k ≡ (u32of a + u32of b) % 2 ^ 32 → wrap32 (a +ℤ wrap32 (x +ℤ b)) ≡ wrap32 (x +ℤ k)
+r_assoc_la x a b k hk =
+    wrap32_eq (a +ℤ wrap32 (x +ℤ b)) (x +ℤ k)
+      (modulo-add (2 ^ 32) omega a (wrap32 (x +ℤ b))
+       ∙ ap (λ t. (u32of a + t) % 2 ^ 32) (w_add x b)
+       ∙ grind_qf only (modulo-lt (2 ^ 32) omega x, modulo-lt (2 ^ 32) omega a, modulo-lt (2 ^ 32) omega b, hk)
+       ∙ sym (modulo-add (2 ^ 32) omega x k))
+
+pub r_assoc_ls : (x a b k : ℤ) → u32of k ≡ (u32of a + (2 ^ 32 - u32of b)) % 2 ^ 32 → wrap32 (a +ℤ wrap32 (x -ℤ b)) ≡ wrap32 (x +ℤ k)
+r_assoc_ls x a b k hk =
+    wrap32_eq (a +ℤ wrap32 (x -ℤ b)) (x +ℤ k)
+      (modulo-add (2 ^ 32) omega a (wrap32 (x -ℤ b))
+       ∙ ap (λ t. (u32of a + t) % 2 ^ 32) (unwrap32 (x -ℤ b) ∙ modulo-sub (2 ^ 32) omega x b)
+       ∙ grind_qf only (modulo-lt (2 ^ 32) omega x, modulo-lt (2 ^ 32) omega a, modulo-lt (2 ^ 32) omega b, hk)
+       ∙ sym (modulo-add (2 ^ 32) omega x k))
+
+pub r_assoc_mm : (x a b k : ℤ) → wrap32 (a *ℤ b) ≡ k → wrap32 (wrap32 (x *ℤ a) *ℤ b) ≡ wrap32 (x *ℤ k)
+r_assoc_mm x a b k h =
+  let e1 : u32of (wrap32 (wrap32 (x *ℤ a) *ℤ b)) ≡ (u32of x * u32of a) * u32of b % 2 ^ 32 =
+    w_mul (wrap32 (x *ℤ a)) b
+    ∙ rw (w_mul x a) (mod-mul-mod (u32of x * u32of a) (u32of b) (2 ^ 32)) in
+  let e2 : u32of (wrap32 (x *ℤ k)) ≡ u32of x * (u32of a * u32of b) % 2 ^ 32 =
+    w_mul x k
+    ∙ rw (sym h, w_mul a b) (mul-mod-mod (u32of x) (u32of a * u32of b) (2 ^ 32)) in
+  wrap32_eq (wrap32 (x *ℤ a) *ℤ b) (x *ℤ k)
+    (sym (unwrap32 (wrap32 (x *ℤ a) *ℤ b)) ∙ e1 ∙ rw (mul_assoc (u32of x) (u32of a) (u32of b)) (sym e2) ∙ unwrap32 (x *ℤ k))
+
+pub r_assoc_lm : (x a b k : ℤ) → wrap32 (a *ℤ b) ≡ k → wrap32 (a *ℤ wrap32 (x *ℤ b)) ≡ wrap32 (x *ℤ k)
+r_assoc_lm x a b k h =
+  let e1 : u32of (wrap32 (a *ℤ wrap32 (x *ℤ b))) ≡ u32of a * (u32of x * u32of b) % 2 ^ 32 =
+    w_mul a (wrap32 (x *ℤ b))
+    ∙ rw (w_mul x b) (mul-mod-mod (u32of a) (u32of x * u32of b) (2 ^ 32)) in
+  let e2 : u32of (wrap32 (x *ℤ k)) ≡ u32of x * (u32of a * u32of b) % 2 ^ 32 =
+    w_mul x k
+    ∙ rw (sym h, w_mul a b) (mul-mod-mod (u32of x) (u32of a * u32of b) (2 ^ 32)) in
+  let e3 : u32of a * (u32of x * u32of b) ≡ u32of x * (u32of a * u32of b) =
+    sym (mul_assoc (u32of a) (u32of x) (u32of b))
+    ∙ rw (mul_comm (u32of a) (u32of x)) (mul_assoc (u32of x) (u32of a) (u32of b)) in
+  wrap32_eq (a *ℤ wrap32 (x *ℤ b)) (x *ℤ k)
+    (sym (unwrap32 (a *ℤ wrap32 (x *ℤ b))) ∙ e1 ∙ rw e3 (sym e2) ∙ unwrap32 (x *ℤ k))
+
+-- Congruence helpers for expression and validity trees
+pub ap_add : (a a' b b' : ℤ) → a ≡ a' → b ≡ b' → wrap32 (a +ℤ b) ≡ wrap32 (a' +ℤ b')
+ap_add a a' b b' ha hb = rw (ha, hb) refl
+
+pub ap_sub : (a a' b b' : ℤ) → a ≡ a' → b ≡ b' → wrap32 (a -ℤ b) ≡ wrap32 (a' -ℤ b')
+ap_sub a a' b b' ha hb = rw (ha, hb) refl
+
+pub ap_mul : (a a' b b' : ℤ) → a ≡ a' → b ≡ b' → wrap32 (a *ℤ b) ≡ wrap32 (a' *ℤ b')
+ap_mul a a' b b' ha hb = rw (ha, hb) refl
+
+pub ap_and : (a a' b b' : Bool) → a ≡ a' → b ≡ b' → (a && b) ≡ (a' && b')
+ap_and a a' b b' ha hb = rw (ha, hb) refl
+
+pub and_true_r : (b : Bool) → (b && true) ≡ b
+and_true_r true = refl
+and_true_r false = refl
+
+pub r_valid_true : {A : Type 0} → (b : Bool) (t f : A) → b ≡ true → cond b t f ≡ t
+r_valid_true b t f h = rw h refl
+
+-- Enclosing-condition implication lemmas (explicit side conditions on k1, k2)
+pub gt_imp_gt : (x k1 k2 : ℤ) → ltb_ℤ k1 x ≡ true → ltb_ℤ k1 k2 ≡ false → ltb_ℤ k2 x ≡ true
+gt_imp_gt (pos n) (pos a) (pos b) h1 h2 = grind_qf only (h1, h2)
+gt_imp_gt (pos n) (pos a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+gt_imp_gt (pos n) (negsuc a) (pos b) h1 h2 = grind_qf only (h1, h2)
+gt_imp_gt (pos n) (negsuc a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+gt_imp_gt (negsuc n) (pos a) (pos b) h1 h2 = grind_qf only (h1, h2)
+gt_imp_gt (negsuc n) (pos a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+gt_imp_gt (negsuc n) (negsuc a) (pos b) h1 h2 = grind_qf only (h1, h2)
+gt_imp_gt (negsuc n) (negsuc a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+
+pub gt_imp_not_lt : (x k1 k2 : ℤ) → ltb_ℤ k1 x ≡ true → ltb_ℤ (k1 +ℤ pos 1) k2 ≡ false → ltb_ℤ x k2 ≡ false
+gt_imp_not_lt (pos n) (pos a) (pos b) h1 h2 = grind_qf only (h1, h2)
+gt_imp_not_lt (pos n) (pos a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+gt_imp_not_lt (pos n) (negsuc a) (pos b) h1 h2 = grind_qf only (h1, h2)
+gt_imp_not_lt (pos n) (negsuc a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+gt_imp_not_lt (negsuc n) (pos a) (pos b) h1 h2 = grind_qf only (h1, h2)
+gt_imp_not_lt (negsuc n) (pos a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+gt_imp_not_lt (negsuc n) (negsuc a) (pos b) h1 h2 = grind_qf only (h1, h2)
+gt_imp_not_lt (negsuc n) (negsuc a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+
+pub le_imp_not_gt : (x k1 k2 : ℤ) → ltb_ℤ k1 x ≡ false → ltb_ℤ k2 k1 ≡ false → ltb_ℤ k2 x ≡ false
+le_imp_not_gt (pos n) (pos a) (pos b) h1 h2 = grind_qf only (h1, h2)
+le_imp_not_gt (pos n) (pos a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+le_imp_not_gt (pos n) (negsuc a) (pos b) h1 h2 = grind_qf only (h1, h2)
+le_imp_not_gt (pos n) (negsuc a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+le_imp_not_gt (negsuc n) (pos a) (pos b) h1 h2 = grind_qf only (h1, h2)
+le_imp_not_gt (negsuc n) (pos a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+le_imp_not_gt (negsuc n) (negsuc a) (pos b) h1 h2 = grind_qf only (h1, h2)
+le_imp_not_gt (negsuc n) (negsuc a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+
+pub le_imp_lt : (x k1 k2 : ℤ) → ltb_ℤ k1 x ≡ false → ltb_ℤ k1 k2 ≡ true → ltb_ℤ x k2 ≡ true
+le_imp_lt (pos n) (pos a) (pos b) h1 h2 = grind_qf only (h1, h2)
+le_imp_lt (pos n) (pos a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+le_imp_lt (pos n) (negsuc a) (pos b) h1 h2 = grind_qf only (h1, h2)
+le_imp_lt (pos n) (negsuc a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+le_imp_lt (negsuc n) (pos a) (pos b) h1 h2 = grind_qf only (h1, h2)
+le_imp_lt (negsuc n) (pos a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+le_imp_lt (negsuc n) (negsuc a) (pos b) h1 h2 = grind_qf only (h1, h2)
+le_imp_lt (negsuc n) (negsuc a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+
+pub lt_imp_lt : (x k1 k2 : ℤ) → ltb_ℤ x k1 ≡ true → ltb_ℤ k2 k1 ≡ false → ltb_ℤ x k2 ≡ true
+lt_imp_lt (pos n) (pos a) (pos b) h1 h2 = grind_qf only (h1, h2)
+lt_imp_lt (pos n) (pos a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+lt_imp_lt (pos n) (negsuc a) (pos b) h1 h2 = grind_qf only (h1, h2)
+lt_imp_lt (pos n) (negsuc a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+lt_imp_lt (negsuc n) (pos a) (pos b) h1 h2 = grind_qf only (h1, h2)
+lt_imp_lt (negsuc n) (pos a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+lt_imp_lt (negsuc n) (negsuc a) (pos b) h1 h2 = grind_qf only (h1, h2)
+lt_imp_lt (negsuc n) (negsuc a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+
+pub lt_imp_not_gt : (x k1 k2 : ℤ) → ltb_ℤ x k1 ≡ true → ltb_ℤ k2 (k1 -ℤ pos 1) ≡ false → ltb_ℤ k2 x ≡ false
+lt_imp_not_gt (pos n) (pos a) (pos b) h1 h2 = grind_qf only (h1, h2)
+lt_imp_not_gt (pos n) (pos a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+lt_imp_not_gt (pos n) (negsuc a) (pos b) h1 h2 = grind_qf only (h1, h2)
+lt_imp_not_gt (pos n) (negsuc a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+lt_imp_not_gt (negsuc n) (pos a) (pos b) h1 h2 = grind_qf only (h1, h2)
+lt_imp_not_gt (negsuc n) (pos a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+lt_imp_not_gt (negsuc n) (negsuc a) (pos b) h1 h2 = grind_qf only (h1, h2)
+lt_imp_not_gt (negsuc n) (negsuc a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+
+pub ge_imp_not_lt : (x k1 k2 : ℤ) → ltb_ℤ x k1 ≡ false → ltb_ℤ k1 k2 ≡ false → ltb_ℤ x k2 ≡ false
+ge_imp_not_lt (pos n) (pos a) (pos b) h1 h2 = grind_qf only (h1, h2)
+ge_imp_not_lt (pos n) (pos a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+ge_imp_not_lt (pos n) (negsuc a) (pos b) h1 h2 = grind_qf only (h1, h2)
+ge_imp_not_lt (pos n) (negsuc a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+ge_imp_not_lt (negsuc n) (pos a) (pos b) h1 h2 = grind_qf only (h1, h2)
+ge_imp_not_lt (negsuc n) (pos a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+ge_imp_not_lt (negsuc n) (negsuc a) (pos b) h1 h2 = grind_qf only (h1, h2)
+ge_imp_not_lt (negsuc n) (negsuc a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+
+pub ge_imp_gt : (x k1 k2 : ℤ) → ltb_ℤ x k1 ≡ false → ltb_ℤ k2 k1 ≡ true → ltb_ℤ k2 x ≡ true
+ge_imp_gt (pos n) (pos a) (pos b) h1 h2 = grind_qf only (h1, h2)
+ge_imp_gt (pos n) (pos a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+ge_imp_gt (pos n) (negsuc a) (pos b) h1 h2 = grind_qf only (h1, h2)
+ge_imp_gt (pos n) (negsuc a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+ge_imp_gt (negsuc n) (pos a) (pos b) h1 h2 = grind_qf only (h1, h2)
+ge_imp_gt (negsuc n) (pos a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+ge_imp_gt (negsuc n) (negsuc a) (pos b) h1 h2 = grind_qf only (h1, h2)
+ge_imp_gt (negsuc n) (negsuc a) (negsuc b) h1 h2 = grind_qf only (h1, h2)
+
+-- Constant-fold concrete check helper: u32of match suffices for wrap32 (x) ≡ k when I32 k
+pub r_cfold : (x k : ℤ) → I32 k → u32of x ≡ u32of k → wrap32 x ≡ k
+r_cfold x k hk h = wrap32_eq x k h ∙ wrap32_i32 k hk
+
+pub cond_i32 : (p : Bool) (t f : ℤ) → I32 t → I32 f → I32 (cond p t f)
+cond_i32 true _ _ ht _ = ht
+cond_i32 false _ _ _ hf = hf

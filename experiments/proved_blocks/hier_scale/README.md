@@ -20,6 +20,7 @@ Flat-composition wall and supporting pipeline: [`../scalable_pipeline/RESULTS.md
 | [`multi_hier.py`](multi_hier.py) | Recursive multi-level hierarchical composer |
 | [`run_study2.py`](run_study2.py) | Study 2 driver (cold/warm, unseen suite, negative controls, fits) |
 | [`../scalable_pipeline/`](../scalable_pipeline/) | Flat pipeline, 20,015-node failure, and the modules `multi_hier.py` imports from this tree |
+| [`build_blocks_cache.py`](build_blocks_cache.py) | Builds the pre-checked CaseBlocks logic cache into `$BLOCKS_CACHE` |
 
 Regenerate the figure from the published measurements (does not need Rattle; needs matplotlib):
 
@@ -29,24 +30,55 @@ python3 plot_scaling.py
 
 ## Reproduction
 
-Exact released rattle build: `3237c1496`, binary SHA-256 `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`. Default 50M-step limit (released rattle has no option to raise it). Host RAM: about 7 GB peak for the largest recorded cases (6.90 GB at 28,917 nodes; 6.57 GB at 50,166 nodes).
+Exact released rattle build: `3237c1496`, binary SHA-256 `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`. Default 50M-step limit (released rattle has no option to raise it). Host: Linux x86-64 with AVX-512; about 7 GB peak RAM for the largest recorded cases (6.90 GB at 28,917 nodes; 6.57 GB at 50,166 nodes). The modules `run_study2.py` and `multi_hier.py` import are published in this repository (see "Published modules" below). Full clean-clone instructions are in [`../../../paper/REPRODUCIBILITY.md`](../../../paper/REPRODUCIBILITY.md#hierarchical-proof-composition-scaling-study).
+
+### Environment variables
+
+| Variable | Meaning |
+|---|---|
+| `RATTLE_BIN` | Released `rattle` executable (`<rattle checkout>/build/rattle`). |
+| `RATTLE_ROOT` | The `anthropics/rattle` checkout at `3237c1496` that holds the Bazel-built library proofs and checked logic (`bazel-bin/library/...`, `bazel-bin/bazel/checked_logic`). Optional when `RATTLE_BIN` is `<checkout>/build/rattle`. |
+| `BLOCKS_CACHE` | Directory of the pre-checked CaseBlocks logic cache, written by `build_blocks_cache.py`. |
+| `HIER_SCALE_SCRATCH` | Work directory for generated crates, caches and the differential harness. Default: `hier_scale/work/`. |
+| `HIER_SCALE_RESULTS` | Where `run_study2.py` reads and writes its results. Default: `study2_results.json`. The driver skips any case already present in that file, so point this at a new file to re-run recorded cases without overwriting the recorded measurements. |
+| `CASE_SPLIT_SCRATCH` | Optional work directory used by `diff_and_bench.py` defaults. Default: `case_split/work/`. |
+
+### Short form (after building rattle as described in `paper/REPRODUCIBILITY.md`)
 
 ```bash
-export RATTLE_BIN=/path/to/rattle          # must match the SHA-256 above
-export BLOCKS_CACHE=/path/to/caseblocks    # CaseBlocks logic cache
-export HIER_SCALE_SCRATCH=/path/to/scratch # work directory for generated crates
-python3 run_study2.py                      # full Study 2 (needs unpublished modules; see below)
+cd experiments/proved_blocks/hier_scale
+export RATTLE_BIN=/path/to/rattle/build/rattle
+export RATTLE_ROOT=/path/to/rattle
+export BLOCKS_CACHE="$PWD/blocks_cache"
+export HIER_SCALE_SCRATCH="$PWD/work"
+python3 build_blocks_cache.py
+export HIER_SCALE_RESULTS="$PWD/work/repro_results.json"
+python3 run_study2.py irred_chain_2500     # representative small case
+python3 run_study2.py low_reuse_chain_20000 # largest recorded peak RSS (6.90 GB)
 ```
 
-`run_study2.py wall20k|ladder|low_reuse|unseen|neg` runs a subset. The recorded numbers are in `study2_results.json`; do not replace them with a new run unless you are reproducing, not republishing.
+`run_study2.py wall20k|ladder|low_reuse|unseen|neg` runs a subset; with no argument it runs all of Study 2. The recorded numbers are in `study2_results.json`; do not replace them with a new run unless you are reproducing, not republishing.
+
+## Published modules
+
+All paths are relative to `experiments/`.
+
+| Path | Role |
+|---|---|
+| `proved_blocks/lib/tool.py` | Driver for released rattle (contracts, theorem, bodies, verdict) and the CaseBlocks logic cache builder. Locates the toolchain through `RATTLE_BIN` / `RATTLE_ROOT`. |
+| `proved_blocks/lib/fragments.py`, `rule.py`, `compose.py`, `logic/*.antt` | Proved-blocks fragment library, matcher, composer, and the CaseBlocks `Base` / `Blocks` logic. |
+| `verified_compiler/emit_nullable.py`, `emit_case_batch.py`, `emit_factored.py`, `widen.py`, `mulopt.py`, `fused_s2_batch/proofs.antt` | Nullable-CASE emitter and the generator stack it imports. |
+| `proved_blocks/gpr_spill_fix/gpr.py`, `simp.py`, `Gpr.antt`, `Simp.antt`; `proved_blocks/gpr_validity/Gpr.antt` | Wide-stage `gpr` and `simp` backends and their logic (the code imports the `gpr_spill_fix` versions). |
+| `proved_blocks/codegen_opts/opt.py`, `Opt.antt`; `proved_blocks/register_pressure_review/improved_opt.py`; `proved_blocks/scale/opt_tail.py` | Wide-stage `opt` and `improved_opt` backends, `opt_tail`, and the `Opt` logic. |
+| `proved_blocks/prestage_simplify/simplify_dag.py` | Pre-stage DAG simplifier, used to measure `raw_nodes` / `simp_nodes` / `retention`. |
+| `proved_blocks/case_split/diff_and_bench.py`, `dag_split.py`, `harness_case_split.c`; `proved_blocks/null_collapse_staged/staged_c_expert.py`, `staged.py`; `proved_blocks/staged_composition/rattle_call_fast.S` | Differential harness and its helpers. |
+| `proved_blocks/hier_scale/build_blocks_cache.py` | Builds the CaseBlocks cache (`Base`, `Blocks`, `Gpr`, `Simp`, `Opt`) into `$BLOCKS_CACHE`. |
+
+`scalable_pipeline/partitioner.py` and `scalable_pipeline/hierarchical_compose.py` are the versions that include the later single-stage CSE node-numbering fix. That fix makes `hierarchical_compose._emit_wide_stage_lemmas` unshare each child expression, which shifts child-lemma numbering on shared sub-kernels (for example `irred_chain_2500` is then rejected at `kernel_theorem` with `` `C0.e_457` is not a definition ``). `multi_hier.py` therefore carries its own copy of the child-lemma emitter as it was when Study 2 ran, and uses it for children at or below its `split_threshold`; `scalable_pipeline/` itself is unchanged from the fixed version.
 
 ## What is not included
 
-The proved-blocks library and composer (`lib/tool.py`, `fragments.py`, `rule.py`, `compose.py`), the nullable-CASE emitter (`emit_nullable.py` and its `verified_compiler` stack), wide-stage backends (`gpr`, `simp`, `opt`, `improved_opt`), the pre-stage DAG simplifier (`simplify_dag.py`), and the C differential/timing harness (`diff_and_bench.py` plus its `dag_split` / `staged_c_expert` helpers). Generated kernel sources, proof artifacts, and ELF binaries are not published.
-
-Without those, `run_study2.py` and `multi_hier.py` cannot be re-run. `plot_scaling.py` uses only the JSON in this dump.
-
-`PLAN.md` refers to `simplify_dag.py` for retention measurement; those recorded `raw_nodes` / `simp_nodes` / `retention` values are in `study2_results.json`. Sibling folders named in the frozen plan (`prestage_simplify/`, `gpr_spill/`) are not published here.
+Generated kernel sources, proof artifacts, ELF binaries, and the built CaseBlocks cache are not published; the commands above regenerate them. Other files of the sibling folders named in the frozen plan (`prestage_simplify/`, `gpr_spill/`) are not published, apart from the modules listed above that the Study 2 driver imports. The 100k-node probe was not run in the recorded study (see `RESULTS.md`).
 
 ## Redactions
 

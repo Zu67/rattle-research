@@ -1,0 +1,432 @@
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌*◌, ◌/◌, ◌<◌, ◌≤◌, ◌^◌, ◌%◌, bit_and
+from RattleGenerated.Prelude use List, pos, ℤ, ◌+ℤ◌, ◌-ℤ◌, ⊤
+from native.List use get_elem?, get_or, get_or-set-ne, get_or-set_same, length, length-set, set
+from std.List use [], ◌∷◌
+from std.Option use some, none
+from std.Bool use Bool, cond, false, true, not, ◌||◌, ◌&&◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+from RattleAssembly.Proofs.Running use run, Contents, Job, Block, loaded, stored, with_area
+from RattleAssembly.Machine use Instruction
+from RattleAssembly.Calls use Entry, registers_at, saved
+from RattleAssembly.State use Registers, rsp, joined, lane as machine_lane, set_general, set_mask, set_vector, size32, size16, size64, bytes, bits
+from RattleAssembly.Body use IsValid, signed, array, count_of, number_at
+from RattleAssembly.Wide use Order, after, before, has_bit, is_in_order, with_bits
+from RattleAssembly.Vector use lane_count, on_integers, difference, sum, product, both_bits, precedes, bits512, byte_count
+from RattleAssembly.Vector use mask as lane_mask
+from RattleAssembly.Proofs.Lanes use lane-joined, joined-cong, joined-lanes, joined-lt, lane-lt
+from RattleAssembly.Proofs.Masks use has_bit-with_bits, with_bits-lt
+from RattleAssembly.Operands use is_negative, signed_less, wrap
+from RattleIntegers.Integer use ltb_ℤ, modulo, neg_ℤ, negsuc, positive_part, negative_part, difference as zdiff, ◌*ℤ◌, ◌≤ℤ◌, ◌<ℤ◌
+from native.Bool use ltb, eqb, leb, ltb-eq-true_iff, ltb-eq-false_iff, eqb-eq-true_iff, eqb-eq-false_iff
+from native.Bits use test_bit, test_bit_def, test_bit-bit_and, eq_of_test_bit-eq_of_lt, bit_and_self, bit_and-zero, zero-bit_and
+from RattleAssembly.Proofs.Bits use with_bits-cong
+from RattleIntegers.Proofs.Modulo use modulo-lt, modulo-mul, modulo-add, modulo-sub
+from native.List use ext_get_or
+from CaseBlocks.Base use bits_nb, bool_cases, bits_at, ones_mod, and_lanes, neg_lane, nb_at, tab_nat, length_tab_nat, get_or_tab_nat, stored16_keeps, stored16_hit, word_value, tab_rows, get_or_tab_rows, stored_hit, stored_keeps, set_same, mask_same, same_loaded
+from RattleAssembly.State use rdi, rsi, rdx, rax, rcx, r8, r10, r11
+from RattleAssembly.State use r9, set_flags, unknown_flags
+from RattleAssembly.Scalar use flags_of
+
+abbrev pub I32 : ℤ → Type 0
+I32 x = IsValid (signed size32) x
+
+-- Position of an i32 in signed order, 0 for INT_MIN.
+abbrev pub key : ℤ → ℕ
+key x = 2147483648 + positive_part x - negative_part x
+
+abbrev pub u32of : ℤ → ℕ
+u32of x = modulo x (2 ^ 32)
+
+pub key_facts : (x : ℤ) → I32 x
+    → key x < 4294967296 × u32of x ≡ (key x + 2147483648) % 4294967296
+key_facts (pos n) v = grind_qf only (v)
+key_facts (negsuc n) v = grind_qf only (v)
+
+pub lt_key : (a b : ℤ) → I32 a → I32 b → ltb_ℤ a b ≡ ltb (key a) (key b)
+lt_key (pos m) (pos n) va vb = grind_qf only (va, vb)
+lt_key (pos m) (negsuc n) va vb = grind_qf only (va, vb)
+lt_key (negsuc m) (pos n) va vb = grind_qf only (va, vb)
+lt_key (negsuc m) (negsuc n) va vb = grind_qf only (va, vb)
+
+slt_nat : (a b : ℕ) → a < 4294967296 → b < 4294967296
+    → signed_less size32 ((a + 2147483648) % 4294967296) ((b + 2147483648) % 4294967296) ≡ ltb a b
+slt_nat a b ha hb = grind_qf only (ha, hb)
+
+pub slt : (a b : ℤ) → I32 a → I32 b → signed_less size32 (u32of a) (u32of b) ≡ ltb_ℤ a b
+slt a b va vb = rw ((key_facts a va).1, (key_facts b vb).1, lt_key a b va vb) (slt_nat (key a) (key b) (key_facts a va).0 (key_facts b vb).0)
+
+range_nat : (x l h : ℕ) → x < 4294967296 → l + 1 < h → h < 4294967296
+    → ltb (((x + 2147483648) % 4294967296 + 4294967296 - (l + 1 + 2147483648) % 4294967296) % 4294967296) (h - l - 1)
+      ≡ (ltb l x && ltb x h)
+range_nat x l h hx hl hh = grind_qf only (hx, hl, hh)
+
+-- Mirror of core's wrapped 32, which a logic library cannot import.
+abbrev pub wrap32 : ℤ → ℤ
+wrap32 x = cond (ltb (u32of x) (2 ^ (32 - 1))) (pos (u32of x)) (zdiff (u32of x) (2 ^ 32))
+unwrap : (m : ℕ) → m < 2 ^ 32 → u32of (cond (ltb m (2 ^ (32 - 1))) (pos m) (zdiff m (2 ^ 32))) ≡ m
+unwrap m h = grind_qf only (h)
+pub unwrap32 : (x : ℤ) → u32of (wrap32 x) ≡ u32of x
+unwrap32 x = unwrap (u32of x) (modulo-lt (2 ^ 32) omega x)
+unwrapf : (m : ℕ) → m < 2 ^ 32 → I32 (cond (ltb m (2 ^ (32 - 1))) (pos m) (zdiff m (2 ^ 32)))
+unwrapf m h = grind_qf only (h)
+pub wrap32_fits : (x : ℤ) → I32 (wrap32 x)
+wrap32_fits x = unwrapf (u32of x) (modulo-lt (2 ^ 32) omega x)
+pub fits_sel : (p : Bool) (a b : ℤ) → I32 a → I32 b → I32 (cond p a b)
+fits_sel true a b ha hb = ha
+fits_sel false a b ha hb = hb
+
+pub w_add : (a b : ℤ) → u32of (wrap32 (a +ℤ b)) ≡ (u32of a + u32of b) % 2 ^ 32
+w_add a b = unwrap32 (a +ℤ b) ∙ modulo-add (2 ^ 32) omega a b
+pub w_mul : (a b : ℤ) → u32of (wrap32 (a *ℤ b)) ≡ (u32of a * u32of b) % 2 ^ 32
+w_mul a b = unwrap32 (a *ℤ b) ∙ modulo-mul (2 ^ 32) omega a b
+sub_nat : (a b : ℕ) → b < 2 ^ 32 → (a + (2 ^ 32 - b)) % 2 ^ 32 ≡ (a + 2 ^ 32 - b) % 2 ^ 32
+sub_nat a b h = ap (λ t. t % 2 ^ 32) (omega h)
+pub w_sub : (a b : ℤ) → u32of (wrap32 (a -ℤ b)) ≡ (u32of a + 2 ^ 32 - u32of b) % 2 ^ 32
+w_sub a b = unwrap32 (a -ℤ b) ∙ modulo-sub (2 ^ 32) omega a b ∙ sub_nat (u32of a) (u32of b) (modulo-lt (2 ^ 32) omega b)
+
+-- ================= Machine forms of the fragments =================
+abbrev pub mconst : ℕ → ℕ
+mconst imm = joined size32 16 λ _. imm
+abbrev pub mload : List ℤ → ℕ → ℕ
+mload xs off = loaded size32 off 16 (bits_at xs)
+abbrev pub mvmask : List ℕ → ℕ → ℕ
+mvmask vs off = get_or vs (off / 16) 0
+abbrev pub mcmp : Order → Bool → ℕ → ℕ → ℕ
+mcmp o s l r = with_bits 16 λ j. is_in_order o s size32 (machine_lane size32 j l) (machine_lane size32 j r)
+abbrev pub mand : ℕ → ℕ → ℕ
+mand a b = on_integers both_bits size64 a b
+abbrev pub msel : ℕ → ℕ → ℕ → ℕ
+msel m t f = joined size32 16 λ j. cond (has_bit m j) (machine_lane size32 j t) (machine_lane size32 j f)
+abbrev pub mspread : ℕ → ℕ
+mspread m = joined size32 16 λ j. lane_mask size32 (has_bit m j)
+abbrev pub msigns : ℕ → ℕ
+msigns v = with_bits 16 λ j. is_negative size32 (machine_lane size32 j v)
+abbrev pub msub : ℕ → ℕ → ℕ
+msub l r = joined size32 16 λ j. on_integers difference size32 (machine_lane size32 j l) (machine_lane size32 j r)
+abbrev pub madd : ℕ → ℕ → ℕ
+madd l r = joined size32 16 λ j. on_integers sum size32 (machine_lane size32 j l) (machine_lane size32 j r)
+abbrev pub mmul : ℕ → ℕ → ℕ
+mmul l r = joined size32 16 λ j. on_integers product size32 (machine_lane size32 j l) (machine_lane size32 j r)
+abbrev pub mvand : ℕ → ℕ → ℕ
+mvand l r = joined size32 16 λ j. on_integers both_bits size32 (machine_lane size32 j l) (machine_lane size32 j r)
+
+abbrev pub ones : Bool → ℕ
+ones b = cond b 4294967295 0
+
+pub b_const : (imm k : ℕ) → k < 16 → imm < 2 ^ 32 → machine_lane size32 k (mconst imm) ≡ imm
+b_const imm k hk fits = rw (lane-joined size32 k 16 _ hk) (grind_qf only (fits))
+
+pub b_load : (xs : List ℤ) (off k : ℕ) → k < 16 → machine_lane size32 k (mload xs off) ≡ bits_at xs (off + k)
+unfolding loaded machine_lane bits_at
+b_load xs off k hk = rw (lane-joined size32 k 16 _ hk) (grind_qf only (hk))
+
+pub b_vmask : (vs : List ℕ) (off k : ℕ) → k < 16 → off % 16 ≡ 0 → has_bit (mvmask vs off) k ≡ bits_nb vs (off + k)
+b_vmask vs off k hk al =
+    let q : (off + k) / 16 ≡ off / 16 = omega (hk, al) in
+    let r : (off + k) % 16 ≡ k = omega (hk, al) in
+    rw (q, r, test_bit_def (get_or vs (off / 16) 0) k) refl
+
+b_and : (a b k : ℕ) → has_bit (mand a b) k ≡ (has_bit a k && has_bit b k)
+b_and a b k = rw (sym (test_bit_def (bit_and a b) k), test_bit-bit_and a b k, test_bit_def a k, test_bit_def b k) refl
+
+-- ================= Block: nullable compare =================
+-- vpcmpgtd / vpcmpltd then kandq with the column's validity.
+abbrev pub mnull_gt : ℕ → ℕ → ℕ → ℕ
+mnull_gt v x c = mand v (mcmp after true x c)
+abbrev pub mnull_lt : ℕ → ℕ → ℕ → ℕ
+mnull_lt v x c = mand v (mcmp before true x c)
+
+pub b_null_gt : (v x c k : ℕ) (b : Bool) (a t : ℤ) → k < 16 → I32 a → I32 t
+    → has_bit v k ≡ b → machine_lane size32 k x ≡ u32of a → machine_lane size32 k c ≡ u32of t
+    → has_bit (mnull_gt v x c) k ≡ (b && ltb_ℤ t a)
+b_null_gt v x c k b a t hk va vt hb ha ht =
+    rw (b_and v _ k, hb, has_bit-with_bits 16 _ k hk, ha, ht, slt t a vt va) refl
+
+pub b_null_lt : (v x c k : ℕ) (b : Bool) (a t : ℤ) → k < 16 → I32 a → I32 t
+    → has_bit v k ≡ b → machine_lane size32 k x ≡ u32of a → machine_lane size32 k c ≡ u32of t
+    → has_bit (mnull_lt v x c) k ≡ (b && ltb_ℤ a t)
+b_null_lt v x c k b a t hk va vt hb ha ht =
+    rw (b_and v _ k, hb, has_bit-with_bits 16 _ k hk, ha, ht, slt a t va vt) refl
+
+-- ================= Block: select (value and validity) =================
+sel_lane : (m t f k : ℕ) → k < 16
+    → machine_lane size32 k (msel m t f) ≡ cond (has_bit m k) (machine_lane size32 k t) (machine_lane size32 k f)
+sel_lane m t f k hk = rw (lane-joined size32 k 16 _ hk)
+    (elim (bool_cases (has_bit m k)) [ inl h ↦ rw h (grind_qf only (lane-lt size32 k t)) | inr h ↦ rw h (grind_qf only (lane-lt size32 k f)) ])
+
+pub b_select : (m t f k : ℕ) (p : Bool) (a b : ℤ) → k < 16 → has_bit m k ≡ p
+    → (p ≡ true → machine_lane size32 k t ≡ u32of a) → (p ≡ false → machine_lane size32 k f ≡ u32of b)
+    → machine_lane size32 k (msel m t f) ≡ u32of (cond p a b)
+b_select m t f k true a b hk hp ha hb = rw (sel_lane m t f k hk, hp) (ha refl)
+b_select m t f k false a b hk hp ha hb = rw (sel_lane m t f k hk, hp) (hb refl)
+
+pub b_vselect : (m t f k : ℕ) (p a b : Bool) → k < 16 → has_bit m k ≡ p
+    → (p ≡ true → machine_lane size32 k t ≡ ones a) → (p ≡ false → machine_lane size32 k f ≡ ones b)
+    → machine_lane size32 k (msel m t f) ≡ ones (cond p a b)
+b_vselect m t f k true a b hk hp ha hb = rw (sel_lane m t f k hk, hp) (ha refl)
+b_vselect m t f k false a b hk hp ha hb = rw (sel_lane m t f k hk, hp) (hb refl)
+
+pub b_spread : (m k : ℕ) (b : Bool) → k < 16 → has_bit m k ≡ b → machine_lane size32 k (mspread m) ≡ ones b
+b_spread m k b hk hb = rw (lane-joined size32 k 16 _ hk, hb) (ones_mod b)
+
+pub b_signs : (v k : ℕ) (b : Bool) → k < 16 → machine_lane size32 k v ≡ ones b → has_bit (msigns v) k ≡ b
+b_signs v k b hk hb = rw (has_bit-with_bits 16 _ k hk, hb) (neg_lane b)
+
+pub b_vand : (l r k : ℕ) (a b : Bool) → k < 16 → machine_lane size32 k l ≡ ones a → machine_lane size32 k r ≡ ones b
+    → machine_lane size32 k (mvand l r) ≡ ones (a && b)
+b_vand l r k a b hk ha hb = rw (lane-joined size32 k 16 _ hk, ha, hb) (and_lanes a b)
+
+-- ================= Arithmetic carried along =================
+pub b_add : (l r k : ℕ) (a b res : ℤ) → k < 16 → machine_lane size32 k l ≡ u32of a → machine_lane size32 k r ≡ u32of b
+    → u32of res ≡ (u32of a + u32of b) % 2 ^ 32 → machine_lane size32 k (madd l r) ≡ u32of res
+b_add l r k a b res hk ha hb hr = rw (lane-joined size32 k 16 _ hk, ha, hb, hr) refl
+pub b_sub : (l r k : ℕ) (a b res : ℤ) → k < 16 → machine_lane size32 k l ≡ u32of a → machine_lane size32 k r ≡ u32of b
+    → u32of res ≡ (u32of a + 2 ^ 32 - u32of b) % 2 ^ 32 → machine_lane size32 k (msub l r) ≡ u32of res
+b_sub l r k a b res hk ha hb hr = rw (lane-joined size32 k 16 _ hk, ha, hb, hr) refl
+pub b_mul : (l r k : ℕ) (a b res : ℤ) → k < 16 → machine_lane size32 k l ≡ u32of a → machine_lane size32 k r ≡ u32of b
+    → u32of res ≡ (u32of a * u32of b) % 2 ^ 32 → machine_lane size32 k (mmul l r) ≡ u32of res
+b_mul l r k a b res hk ha hb hr = rw (lane-joined size32 k 16 _ hk, ha, hb, hr) refl
+
+-- ================= Fusion rule: two nested tests -> one range test =================
+-- Source: if (b && x > lo) (if (b2 && y < hi) t f2) f1, or with the tests swapped (outer_gt = false).
+-- Target: if (b && (unsigned)(x - (lo+1)) < hi-lo-1) t f1.
+
+abbrev pub nested : {A : Type 0} → Bool → Bool → Bool → ℤ → ℤ → ℤ → ℤ → A → A → A → A
+nested outer_gt b b2 x y lo hi t f2 f1 =
+    cond outer_gt
+      (cond (b && ltb_ℤ lo x) (cond (b2 && ltb_ℤ y hi) t f2) f1)
+      (cond (b && ltb_ℤ x hi) (cond (b2 && ltb_ℤ lo y) t f2) f1)
+
+-- The machine test, on one lane: vpsubd then a compare of the given signedness.
+abbrev pub range_lane : Bool → ℕ → ℕ → ℕ → Bool
+range_lane is_signed x start width = is_in_order before is_signed size32 ((x + 2 ^ 32 - start) % 2 ^ 32) width
+
+abbrev pub range_test : Bool → Bool → ℤ → ℕ → ℕ → Bool
+range_test is_signed b x start width = b && range_lane is_signed (u32of x) start width
+
+-- Side conditions.
+pub record RangeOk (A : Type 0) (b b2 : Bool) (x y lo hi : ℤ) (f2 f1 : A) (is_signed : Bool) (start width : ℕ) : Type 0 where
+  pub same_column : y ≡ x
+  pub same_validity : b2 ≡ b            -- NULL handling: both tests read the same validity bit
+  pub shared_fallback : f2 ≡ f1
+  pub x_i32 : I32 x
+  pub lo_i32 : I32 lo
+  pub hi_i32 : I32 hi  -- signedness: all three are signed 32-bit values
+  pub nonempty : key lo + 1 < key hi    -- ordering in signed order; excludes empty and inverted ranges
+  pub unsigned_test : is_signed ≡ false -- the biased difference is compared unsigned
+  pub start_is : start ≡ (u32of lo + 1) % 2 ^ 32   -- wraparound of the bias
+  pub width_is : width ≡ key hi - key lo - 1
+
+range_bias : (x l h : ℕ) → x < 4294967296 → l + 1 < h → h < 4294967296
+    → range_lane false ((x + 2147483648) % 4294967296) (((l + 2147483648) % 4294967296 + 1) % 4294967296) (h - l - 1)
+      ≡ (ltb l x && ltb x h)
+range_bias x l h hx hl hh = grind_qf only (hx, hl, hh)
+
+range_bits : (x lo hi : ℤ) → I32 x → I32 lo → I32 hi → key lo + 1 < key hi
+    → range_lane false (u32of x) ((u32of lo + 1) % 2 ^ 32) (key hi - key lo - 1) ≡ (ltb_ℤ lo x && ltb_ℤ x hi)
+range_bits x lo hi vx vl vh ne =
+    rw ((key_facts x vx).1, (key_facts lo vl).1, lt_key lo x vl vx, lt_key x hi vx vh)
+      (range_bias (key x) (key lo) (key hi) (key_facts x vx).0 ne (key_facts hi vh).0)
+
+merge : {A : Type 0} → (o b p q : Bool) (t f : A)
+    → cond o (cond (b && p) (cond (b && q) t f) f) (cond (b && q) (cond (b && p) t f) f) ≡ cond (b && (p && q)) t f
+merge true false p q t f = refl
+merge false false p q t f = refl
+merge true true true true t f = refl
+merge true true true false t f = refl
+merge true true false q t f = refl
+merge false true true true t f = refl
+merge false true true false t f = refl
+merge false true false true t f = refl
+merge false true false false t f = refl
+
+-- The rule, proved once for every expression and for both values and validity.
+pub fuse_range : {A : Type 0} → (o b b2 : Bool) (x y lo hi : ℤ) (t f2 f1 : A) (is_signed : Bool) (start width : ℕ)
+    → RangeOk A b b2 x y lo hi f2 f1 is_signed start width
+    → nested o b b2 x y lo hi t f2 f1 ≡ cond (range_test is_signed b x start width) t f1
+fuse_range o b b2 x y lo hi t f2 f1 s start width ok =
+    rw (ok.same_column, ok.same_validity, ok.shared_fallback, ok.unsigned_test, ok.start_is, ok.width_is,
+        range_bits x lo hi ok.x_i32 ok.lo_i32 ok.hi_i32 ok.nonempty)
+      (merge o b (ltb_ℤ lo x) (ltb_ℤ x hi) t f1)
+
+abbrev pub mrange : ℕ → ℕ → ℕ → ℕ → ℕ
+mrange v x start width = mand v (mcmp before false (msub x start) width)
+
+pub b_range : (v x c w k : ℕ) (b : Bool) (a : ℤ) (start width : ℕ) → k < 16
+    → has_bit v k ≡ b → machine_lane size32 k x ≡ u32of a
+    → machine_lane size32 k c ≡ start → machine_lane size32 k w ≡ width
+    → has_bit (mrange v x c w) k ≡ range_test false b a start width
+b_range v x c w k b a start width hk hb ha hc hw =
+    rw (b_and v _ k, hb, has_bit-with_bits 16 _ k hk, lane-joined size32 k 16 _ hk, ha, hc, hw) refl
+
+-- ================= Block: bitmap store loop =================
+abbrev pub word_of : (ℕ → Bool) → ℕ → ℕ
+word_of g t = with_bits 16 λ k. g (t + k)
+abbrev pub words_of : (ℕ → Bool) → ℕ → ℕ
+words_of g w = word_of g (16 * w)
+
+pub word_lt : (g : ℕ → Bool) (t : ℕ) → word_of g t < 2 ^ 16
+word_lt g t = with_bits-lt 16 _
+
+word_bit : (g : ℕ → Bool) (w j : ℕ) → j < 16 → test_bit (words_of g w) j ≡ g (16 * w + j)
+word_bit g w j hj = rw (test_bit_def (with_bits 16 (λ t. g (16 * w + t))) j) (has_bit-with_bits 16 _ j hj)
+
+pub b_nb_answer : (g : ℕ → Bool) (n k : ℕ) → n % 16 ≡ 0 → k < n → bits_nb (tab_nat (n / 16) (words_of g)) k ≡ g k
+b_nb_answer g n k aligned hk =
+    let idx : 16 * (k / 16) + k % 16 ≡ k = omega in
+    rw (get_or_tab_nat (n / 16) (words_of g) (k / 16) (omega (aligned, hk))) (word_bit g (k / 16) (k % 16) omega ∙ ap g idx)
+
+pub b_same_words : (g : ℕ → Bool) (n m : ℕ) (others : List ℕ)
+    → n % 16 ≡ 0 → length others ≡ m → m * 16 ≡ n
+    → ((w : ℕ) → w < m → get_or others w 0 < 2 ^ 16)
+    → ((k : ℕ) → k < n → bits_nb others k ≡ g k)
+    → others ≡ tab_nat (n / 16) (words_of g)
+b_same_words g n m others aligned len_m len fits each =
+    ext_get_or 0 others (tab_nat (n / 16) (words_of g))
+      (rw (length_tab_nat (n / 16) (words_of g)) (omega (len, len_m, aligned)))
+      (λ w hw.
+        rw (get_or_tab_nat (n / 16) (words_of g) w (omega (hw, len, len_m, aligned)))
+          (eq_of_test_bit-eq_of_lt 16 (get_or others w 0) (words_of g w) (fits w (omega (hw, len_m))) (word_lt g (16 * w))
+            (λ j hj. sym (nb_at others w j hj) ∙ each (16 * w + j) (omega (hw, hj, len, len_m)) ∙ sym (word_bit g w j hj))))
+
+pub b_word : (v i : ℕ) (g : ℕ → Bool) → ((k : ℕ) → k < 16 → has_bit (msigns v) k ≡ g (i + k)) → msigns v ≡ word_of g i
+b_word v i g each = with_bits-cong 16 _ _ (λ k hk. sym (has_bit-with_bits 16 _ k hk) ∙ each k hk)
+
+-- One tile of values.
+pub b_store_tile : (f : ℕ → ℤ) (n i v : ℕ) (e : ℕ → ℕ)
+    → ((j : ℕ) → j < i → e j ≡ bits_at (tab_rows n f) j)
+    → i + 16 ≤ n
+    → ((k : ℕ) → k < 16 → machine_lane size32 k v ≡ u32of (f (i + k)))
+    → (j : ℕ) → j < i + 16 → stored size32 i 16 v e j ≡ bits_at (tab_rows n f) j
+unfolding bits_at
+b_store_tile f n i v e old room each j hj =
+    let previous : j < i ⊎ i ≤ j = omega in
+    elim previous [
+      inl earlier ↦ stored_keeps i j v e earlier ∙ old j earlier
+    | inr fresh ↦
+        let same : i + (j - i) ≡ j = omega fresh in
+        stored_hit i j v e fresh hj ∙ each (j - i) (omega (hj, fresh)) ∙ ap (λ t. u32of (f t)) same
+          ∙ ap (λ r. u32of r) (sym (get_or_tab_rows n f j (omega (hj, room))))
+    ]
+
+-- One 16-bit word: the narrow loop and the tail of the wide loop.
+pub b_store16 : (g : ℕ → Bool) (i x : ℕ) (e : ℕ → ℕ) → i % 16 ≡ 0
+    → ((w : ℕ) → w < i / 16 → e w ≡ words_of g w)
+    → x ≡ word_of g i
+    → (w : ℕ) → w < (i + 16) / 16 → stored size16 (i / 16) 1 (x % 2 ^ 16) e w ≡ words_of g w
+b_store16 g i x e al old same w hw =
+    let previous : w < i / 16 ⊎ w ≡ i / 16 = omega hw in
+    elim previous [
+      inl earlier ↦ stored16_keeps (i / 16) w (x % 2 ^ 16) e earlier ∙ old w earlier
+    | inr fresh ↦ rw fresh (stored16_hit (i / 16) (x % 2 ^ 16) e
+        ∙ word_value x (words_of g (i / 16)) (same ∙ ap (word_of g) (omega al)) (word_lt g (16 * (i / 16))))
+    ]
+
+-- Four words packed by shl and add, written by one 64-bit store.
+abbrev pub pack1 : ℕ → ℕ → ℕ
+pack1 a b = (a + b * 2 ^ 16 % 2 ^ 64) % 2 ^ 64
+abbrev pub pack2 : ℕ → ℕ → ℕ → ℕ
+pack2 a b c = (pack1 a b + c * 2 ^ 32 % 2 ^ 64) % 2 ^ 64
+abbrev pub pack3 : ℕ → ℕ → ℕ → ℕ → ℕ
+pack3 a b c d = (pack2 a b c + d * 2 ^ 48 % 2 ^ 64) % 2 ^ 64
+
+pub packed_lanes : (a b c d : ℕ) → a < 65536 → b < 65536 → c < 65536 → d < 65536
+    → machine_lane size16 0 (pack3 a b c d) ≡ a × machine_lane size16 1 (pack3 a b c d) ≡ b
+      × machine_lane size16 2 (pack3 a b c d) ≡ c × machine_lane size16 3 (pack3 a b c d) ≡ d
+unfolding machine_lane
+packed_lanes a b c d ha hb hc hd = (grind_qf only (ha, hb, hc, hd), grind_qf only (ha, hb, hc, hd), grind_qf only (ha, hb, hc, hd), grind_qf only (ha, hb, hc, hd))
+
+stored64_keeps : (index j value : ℕ) (e : ℕ → ℕ) → j < index → stored size16 index 4 value e j ≡ e j
+unfolding stored
+stored64_keeps index j value e earlier = grind only (earlier)
+stored64_hit : (index j k value : ℕ) (e : ℕ → ℕ) → j ≡ index + k → k < 4 → stored size16 index 4 value e j ≡ machine_lane size16 k value
+unfolding stored
+stored64_hit index j k value e same hk = grind only (same, hk)
+
+pub b_store64 : (g : ℕ → Bool) (i a b c d : ℕ) (e : ℕ → ℕ) → i % 16 ≡ 0
+    → ((w : ℕ) → w < i / 16 → e w ≡ words_of g w)
+    → a ≡ word_of g i → b ≡ word_of g (i + 16) → c ≡ word_of g (i + 32) → d ≡ word_of g (i + 48)
+    → (w : ℕ) → w < (i + 64) / 16 → stored size16 (i / 16) 4 (pack3 a b c d) e w ≡ words_of g w
+b_store64 g i a b c d e al old ha hb hc hd w hw =
+    let q = i / 16 in
+    let p = pack3 a b c d in
+    let (l0, l1, l2, l3) = packed_lanes a b c d (rw ha (word_lt g i)) (rw hb (word_lt g (i + 16))) (rw hc (word_lt g (i + 32))) (rw hd (word_lt g (i + 48))) in
+    let previous : w < q ⊎ q ≤ w = omega in
+    elim previous [
+      inl earlier ↦ stored64_keeps q w p e earlier ∙ old w earlier
+    | inr fresh ↦
+        let which : w ≡ q ⊎ w ≡ q + 1 ⊎ w ≡ q + 2 ⊎ w ≡ q + 3 = omega (hw, fresh) in
+        elim which [
+          inl s ↦ stored64_hit q w 0 p e (omega s) omega ∙ l0 ∙ ha ∙ ap (word_of g) (omega (s, al))
+        | inr (inl s) ↦ stored64_hit q w 1 p e s omega ∙ l1 ∙ hb ∙ ap (word_of g) (omega (s, al))
+        | inr (inr (inl s)) ↦ stored64_hit q w 2 p e s omega ∙ l2 ∙ hc ∙ ap (word_of g) (omega (s, al))
+        | inr (inr (inr s)) ↦ stored64_hit q w 3 p e s omega ∙ l3 ∙ hd ∙ ap (word_of g) (omega (s, al))
+        ]
+    ]
+
+-- Plumbing: name a register's content.
+pub hold_vec : {J : Job} {rest : List Instruction} {s : Registers} {c : Contents} (r v : ℕ)
+    → s.vector r ≡ v → Block J rest (set_vector r v s) c → Block J rest s c
+hold_vec {J} {rest} {s} {c} r v same later =
+    subst (λ q. Block J rest q c) (set_same r s) (subst (λ q. Block J rest (set_vector r q s) c) (sym same) later)
+pub hold_mask : {J : Job} {rest : List Instruction} {s : Registers} {c : Contents} (r v : ℕ)
+    → s.mask r ≡ v → Block J rest (set_mask r v s) c → Block J rest s c
+hold_mask {J} {rest} {s} {c} r v same later =
+    subst (λ q. Block J rest q c) (mask_same r s) (subst (λ q. Block J rest (set_mask r q s) c) (sym same) later)
+
+-- Equations between instruction semantics and named registers.
+pub eq_cmp : (o : Order) (s : Bool) (l r l' r' v : ℕ) → l ≡ l' → r ≡ r' → mcmp o s l' r' ≡ v → mcmp o s l r ≡ v
+eq_cmp o s l r l' r' v hl hr hv = rw (hl, hr) hv
+pub eq_and : (l r l' r' v : ℕ) → l ≡ l' → r ≡ r' → mand l' r' ≡ v → mand l r ≡ v
+eq_and l r l' r' v hl hr hv = rw (hl, hr) hv
+pub eq_sel : (m t f m' t' f' v : ℕ) → m ≡ m' → t ≡ t' → f ≡ f' → msel m' t' f' ≡ v → msel m t f ≡ v
+eq_sel m t f m' t' f' v hm ht hf hv = rw (hm, ht, hf) hv
+pub eq2 : (g : ℕ → ℕ → ℕ) (l r l' r' v : ℕ) → l ≡ l' → r ≡ r' → g l' r' ≡ v → g l r ≡ v
+eq2 g l r l' r' v hl hr hv = rw (hl, hr) hv
+pub eq1 : (g : ℕ → ℕ) (l l' v : ℕ) → l ≡ l' → g l' ≡ v → g l ≡ v
+eq1 g l l' v hl hv = rw hl hv
+
+pub b_wload : (xs : List ℤ) (off k : ℕ) → k < 16 → machine_lane size32 k (mload xs off) ≡ u32of (wrap32 (get_or xs (off + k) (pos 0)))
+unfolding bits_at
+b_wload xs off k hk = b_load xs off k hk ∙ sym (unwrap32 (get_or xs (off + k) (pos 0)))
+pub b_wconst : (imm k : ℕ) (x : ℤ) → k < 16 → imm < 2 ^ 32 → imm ≡ u32of x → machine_lane size32 k (mconst imm) ≡ u32of (wrap32 x)
+b_wconst imm k x hk fits same = b_const imm k hk fits ∙ same ∙ sym (unwrap32 x)
+
+pub b_load_is : (i : ℕ) (c : ℕ → ℕ) (xs : List ℤ) (v : ℕ) → ((j : ℕ) → c j ≡ bits_at xs j) → mload xs i ≡ v → loaded size32 i 16 c ≡ v
+b_load_is i c xs v same hv = same_loaded i c xs same ∙ hv
+
+-- A fused select: the machine chose by the range test, the spec by the nested tests.
+pub via_fuse : (A : Type 0) (enc : A → ℕ) (got : ℕ) (spec fused : A) → got ≡ enc fused → spec ≡ fused → got ≡ enc spec
+via_fuse A enc got spec fused h e = h ∙ ap enc (sym e)
+
+pub record Keep (base : Registers) (u : Registers) : Type 0 where
+  pub k_rdi : u.general rdi ≡ base.general rdi
+  pub k_rsi : u.general rsi ≡ base.general rsi
+  pub k_rdx : u.general rdx ≡ base.general rdx
+  pub k_r8 : u.general r8 ≡ base.general r8
+  pub k_r10 : u.general r10 ≡ base.general r10
+  pub k_r11 : u.general r11 ≡ base.general r11
+  pub k_rax : u.general rax ≡ base.general rax
+  pub k_rsp : u.general rsp ≡ base.general rsp
+  pub k_saved : saved u ≡ saved base
+
+pub other_area : (a j : ℕ) (e : ℕ → ℕ) (c : Contents) → 0 < a → with_area 0 e c a j ≡ c a j
+other_area a j e c h = grind only (h)
+
+abbrev pub tested : Registers → ℕ → Registers
+tested s d = set_flags (record unknown_flags { carry = some (ltb ((s.general rax + 0 + d) % 2 ^ 64) (s.general rsi)); zero = some (eqb ((s.general rax + 0 + d) % 2 ^ 64) (s.general rsi)); less = some (signed_less size64 ((s.general rax + 0 + d) % 2 ^ 64) (s.general rsi)) }) (set_general r9 ((s.general rax + 0 + d) % 2 ^ 64) s)
+
+abbrev pub push : ℕ → ℕ → ℕ → ℕ
+push sh a b = (a + b * 2 ^ sh % 2 ^ 64) % 2 ^ 64
+pub push_eq : (sh a b a' b' : ℕ) → a ≡ a' → b ≡ b' → push sh a b ≡ push sh a' b'
+push_eq sh a b a' b' ha hb = rw (ha, hb) refl
+pub b_store64p : (g : ℕ → Bool) (i x : ℕ) (e : ℕ → ℕ) → i % 16 ≡ 0
+    → ((w : ℕ) → w < i / 16 → e w ≡ words_of g w)
+    → x ≡ pack3 (word_of g i) (word_of g (i + 16)) (word_of g (i + 32)) (word_of g (i + 48))
+    → (w : ℕ) → w < (i + 64) / 16 → stored size16 (i / 16) 4 x e w ≡ words_of g w
+b_store64p g i x e al old hx = rw hx (b_store64 g i _ _ _ _ e al old refl refl refl refl)
+
+
+abbrev pub pushed : ℕ → ℕ → Registers → Registers
+pushed sh m u = set_flags (flags_of size64 (wrap size64 (u.general rcx + wrap size64 (m * 2 ^ sh))) (some (leb (2 ^ 64) (u.general rcx + wrap size64 (m * 2 ^ sh))))) (set_general rcx (wrap size64 (u.general rcx + wrap size64 (m * 2 ^ sh))) (set_flags unknown_flags (set_general r9 (wrap size64 (m * 2 ^ sh)) (set_general r9 m u))))
