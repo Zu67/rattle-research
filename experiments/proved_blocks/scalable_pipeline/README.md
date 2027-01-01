@@ -39,4 +39,4 @@ The proved-blocks library (`lib/tool.py` and CaseBlocks logic), `emit_nullable.p
 
 ## Redactions
 
-Host paths (`/workspace/rattle-eval/...`, `/workspace/proved-blocks-work/...`, `/workspace/f109-env/env.sh`) in `RESULTS.md`, `pipeline.py`, `gen_and_run_scale_suites.py`, `scale_suite_results.json`, and `negative_controls.json` were replaced with `$RATTLE_BIN` / `$BLOCKS_CACHE` / `$SCALABLE_PIPELINE_SCRATCH` or relative `work/` defaults. Pointers to unpublished `LITERATURE.md` / `DESIGN.md` were dropped from the literature paragraph; the citations themselves are unchanged. Measurements, verdicts, intervals, caveats, and limitations text are otherwise unchanged.
+Host-specific absolute paths in `RESULTS.md`, `pipeline.py`, `gen_and_run_scale_suites.py`, `scale_suite_results.json`, and `negative_controls.json` were replaced with `$RATTLE_BIN` / `$BLOCKS_CACHE` / `$SCALABLE_PIPELINE_SCRATCH` or relative `work/` defaults. Pointers to unpublished `LITERATURE.md` / `DESIGN.md` were dropped from the literature paragraph; the citations themselves are unchanged. Measurements, verdicts, intervals, caveats, and limitations text are otherwise unchanged.

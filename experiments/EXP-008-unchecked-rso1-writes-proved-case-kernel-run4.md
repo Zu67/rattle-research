@@ -52,7 +52,7 @@ PYTHON=python3 SPARK_SRC=./spark \
   ./reproduce_exp008.sh full
 ```
 
-Seed `12345`; 5 interleaved trials, 1 warmup + 9 repeats each (45 samples per engine per configuration). Machine: `linux-x86_64-avx512-host`, Linux 6.12.115+ x86-64, Intel Xeon, 8 CPUs, gcc 14.2.0, Python 3.15.2, PyArrow 26.0.1; load average 0.82 at start, 1.82 at end. `/dev/shm` is tmpfs; the disk location is `/workspace` on ext4. The proved kernels are the auditer's builds (sha256 `6a18b597...9b44` for `f29e4c0`, `393de847...0ed2` for `ebe6dfc`); all kernel outputs were byte-identical to fused C in all 8 configurations. The Run #4 harness itself was not committed, so this rerun is an independent measurement, not a replay of Run #4.
+Seed `12345`; 5 interleaved trials, 1 warmup + 9 repeats each (45 samples per engine per configuration). Machine: `linux-x86_64-avx512-host`, Linux 6.12.115+ x86-64, Intel Xeon, 8 CPUs, gcc 14.2.0, Python 3.15.2, PyArrow 26.0.1; load average 0.82 at start, 1.82 at end. `/dev/shm` is tmpfs; the disk location is a host directory on ext4. The proved kernels are the auditer's builds (sha256 `6a18b597...9b44` for `f29e4c0`, `393de847...0ed2` for `ebe6dfc`); all kernel outputs were byte-identical to fused C in all 8 configurations. The Run #4 harness itself was not committed, so this rerun is an independent measurement, not a replay of Run #4.
 
 | Configuration | Copy | Fused C | `ebe6dfc` | Proved `f29e4c0c` | Proved vs C | Proved faster trials | Proved vs `ebe6dfc` |
 |---|---:|---:|---:|---:|---:|---:|---:|

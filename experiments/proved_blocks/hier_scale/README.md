@@ -82,4 +82,4 @@ Generated kernel sources, proof artifacts, ELF binaries, and the built CaseBlock
 
 ## Redactions
 
-Local machine paths (`/workspace/proved-blocks-work/...`, `/workspace/rattle-eval/...`) in `run_study2.py`, `study2_results.json`, and one `$BLOCKS_CACHE` mention in `RESULTS.md` were replaced with environment variables so this tree does not contain host filesystem layout. One relative path in `PLAN.md` that pointed at unpublished `prestage_simplify/simplify_dag.py` was rewritten. Measurements, verdicts, intervals, caveats, and limitations text are otherwise unchanged.
+Host-specific absolute paths in `run_study2.py`, `study2_results.json`, and one `$BLOCKS_CACHE` mention in `RESULTS.md` were replaced with environment variables so this tree does not contain host filesystem layout. One relative path in `PLAN.md` that pointed at unpublished `prestage_simplify/simplify_dag.py` was rewritten. Measurements, verdicts, intervals, caveats, and limitations text are otherwise unchanged.
