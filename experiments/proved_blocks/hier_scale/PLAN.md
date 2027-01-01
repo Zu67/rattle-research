@@ -24,7 +24,7 @@ In `scalable_pipeline` (`e6783d2`), flat wide-ABI composition proved end-to-end 
 2. **Bounded Per-Lemma Proof Emission:**
    - When a child sub-kernel has `> 150` DAG nodes, emit per-node 1-line congruence lemmas (`st{s}_e_{ui}` / `st{s}_ve_{ui}`) instead of inlining thousands of `let` bindings into a single `st{s}_row` / `st{s}_val` lemma, keeping every single AnTT obligation well under 50M steps.
 3. **Non-Collapsible Benchmark Design:**
-   - Every benchmark is checked with a DAG simplifier (`simplify_dag.py`; not published here), recording `raw_nodes`, `simp_nodes`, and `retention = simp_nodes / raw_nodes`.
+   - Every benchmark is checked with a DAG simplifier (`simplify_dag.py`; not published here) [Post-publication note: now published at `experiments/proved_blocks/prestage_simplify/simplify_dag.py`], recording `raw_nodes`, `simp_nodes`, and `retention = simp_nodes / raw_nodes`.
    - Primary scaling family (`irreducible_arith_case_tree`): balanced binary tree whose leaves carry distinct constants (preventing global CSE collapse) and whose internal nodes alternate arithmetic and `CASE` guards (preventing dead-branch elimination and constant folding), so `retention >= 0.90` while internal stage shapes exhibit realistic structural reuse.
    - Direct wall-breaker baseline: `scale_20k_wide_shared_dag` (exact 20,015-node expression from `scalable_pipeline`, compiled without simplification).
    - Post-freeze unseen scaling suite (`seed = 2026123103`): two fresh irreducible shapes at ~15k and ~25k nodes (`unseen_irred_sum_15k`, `unseen_irred_tree_25k`), also verified to have `retention >= 0.90`.

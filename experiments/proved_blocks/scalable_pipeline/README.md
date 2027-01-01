@@ -14,7 +14,7 @@ This folder is the flat-composition pipeline whose 20,015-node end-to-end proof 
 | [`pipeline.py`](pipeline.py) | One-command build driver |
 | [`hierarchical_compose.py`](hierarchical_compose.py) | Flat and two-level hierarchical composition |
 | [`partitioner.py`](partitioner.py) | Cost-model DAG partitioner |
-| [`wide_stage.py`](wide_stage.py) | Parametric K-input stage emitter (needs unpublished backends to run) |
+| [`wide_stage.py`](wide_stage.py) | Parametric K-input stage emitter (wide-stage backends published with the hier_scale study) |
 | [`proof_cache.py`](proof_cache.py) | Content-addressed stage/sub-kernel proof cache |
 | [`gen_and_run_scale_suites.py`](gen_and_run_scale_suites.py) | Scale-suite generator, including `gen_wide_shared_dag` used by Study 2 |
 
@@ -35,8 +35,8 @@ python3 pipeline.py build <expr.json> --out-dir /tmp/my_build --cache-dir "$SCAL
 
 `DESIGN.md`, `LITERATURE.md`, `PLAN.md`, `suite_39_results.json`, `priority_bench_results.json`, `run_suite_39.py`, `run_negative_controls.py`, and `bench_priority.py`. The write-up already records the numbers those files produced. They are omitted because they pull in unpublished case corpora, Core-2 timing harnesses, and the 39-case generator.
 
-Also omitted, as in [`../grouped_stores/`](../grouped_stores/): the proved-blocks library (`lib/tool.py` and CaseBlocks logic), `emit_nullable.py`, and the wide-stage backends (`fragments`, `rule`, `compose`, `gpr`, `simp`, `opt`, `improved_opt`). `wide_stage.py` imports those; without them it cannot emit or prove stages.
+The proved-blocks library (`lib/tool.py` and CaseBlocks logic), `emit_nullable.py`, and the wide-stage backends (`fragments`, `rule`, `compose`, `gpr`, `simp`, `opt`, `improved_opt`) that `wide_stage.py` imports are published alongside [`../hier_scale/`](../hier_scale/README.md); see its "Published modules" section.
 
 ## Redactions
 
-Host paths (`/workspace/rattle-eval/...`, `/workspace/proved-blocks-work/...`, `/workspace/f109-env/env.sh`) in `RESULTS.md`, `pipeline.py`, `gen_and_run_scale_suites.py`, `scale_suite_results.json`, and `negative_controls.json` were replaced with `$RATTLE_BIN` / `$BLOCKS_CACHE` / `$SCALABLE_PIPELINE_SCRATCH` or relative `work/` defaults. Pointers to unpublished `LITERATURE.md` / `DESIGN.md` were dropped from the literature paragraph; the citations themselves are unchanged. Measurements, verdicts, intervals, caveats, and limitations text are otherwise unchanged.
+Host-specific absolute paths in `RESULTS.md`, `pipeline.py`, `gen_and_run_scale_suites.py`, `scale_suite_results.json`, and `negative_controls.json` were replaced with `$RATTLE_BIN` / `$BLOCKS_CACHE` / `$SCALABLE_PIPELINE_SCRATCH` or relative `work/` defaults. Pointers to unpublished `LITERATURE.md` / `DESIGN.md` were dropped from the literature paragraph; the citations themselves are unchanged. Measurements, verdicts, intervals, caveats, and limitations text are otherwise unchanged.

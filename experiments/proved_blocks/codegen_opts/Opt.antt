@@ -1,0 +1,141 @@
+-- Codegen optimization lemmas (P, R, C, M): no axioms, proved in released Rattle.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌*◌, ◌/◌, ◌<◌, ◌≤◌, ◌^◌, ◌%◌
+from RattleGenerated.Prelude use pos, ℤ, ◌+ℤ◌, ◌-ℤ◌
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+from RattleIntegers.Integer use modulo, neg_ℤ, negsuc, ◌*ℤ◌
+from RattleIntegers.Proofs.Modulo use modulo-lt, modulo-add, modulo-sub, modulo-mul
+from RattleAssembly.State use lane as machine_lane, size32
+from CaseBlocks.Blocks use u32of, wrap32, unwrap32, w_add, w_sub, w_mul, b_add, b_sub, madd, msub
+from CaseBlocks.Simp use wrap32_eq, wrap32_idem, and_self, and_l, and_r, r_same
+
+-- ================= (R) Redundant NULL validity helpers =================
+pub and_false_r : (a : Bool) → (a && false) ≡ false
+and_false_r true = refl
+and_false_r false = refl
+
+pub and_intro : (a b : Bool) → a ≡ true → b ≡ true → (a && b) ≡ true
+and_intro true true _ _ = refl
+and_intro true false _ hb = hb
+and_intro false _ ha _ = ha
+
+pub and_imp_l : (a b : Bool) → (b ≡ true → a ≡ true) → (a && b) ≡ b
+and_imp_l a true h = rw (h refl) refl
+and_imp_l a false _ = and_false_r a
+
+pub bool_eq_iff : (a b : Bool) → (a ≡ true → b ≡ true) → (b ≡ true → a ≡ true) → a ≡ b
+bool_eq_iff true true _ _ = refl
+bool_eq_iff true false f _ = sym (f refl)
+bool_eq_iff false true _ g = g refl
+bool_eq_iff false false _ _ = refl
+
+pub and_imp_r : (a b : Bool) → (a ≡ true → b ≡ true) → (a && b) ≡ a
+and_imp_r true b h = h refl
+and_imp_r false b _ = refl
+
+-- ================= (C) Commutative CSE helpers =================
+pub add_comm_u32 : (a b : ℤ) → u32of (wrap32 (a +ℤ b)) ≡ u32of (wrap32 (b +ℤ a))
+add_comm_u32 a b = w_add a b ∙ ap (λ x. x % 2 ^ 32) omega ∙ sym (w_add b a)
+
+pub mul_comm_u32 : (a b : ℤ) → u32of (wrap32 (a *ℤ b)) ≡ u32of (wrap32 (b *ℤ a))
+mul_comm_u32 a b = w_mul a b ∙ ap (λ x. x % 2 ^ 32) grind_qf ∙ sym (w_mul b a)
+
+pub and_comm : (a b : Bool) → (a && b) ≡ (b && a)
+and_comm true true = refl
+and_comm true false = refl
+and_comm false true = refl
+and_comm false false = refl
+
+-- ================= (M) Small-constant multiply strength reduction =================
+-- Each step is linear in m = u32of x (< 2^32), so grind_qf proves it directly.
+n_mul2 : (m : ℕ) → m < 2 ^ 32 → (m * 2) % 2 ^ 32 ≡ (m + m) % 2 ^ 32
+n_mul2 m hm = grind_qf only (hm)
+pub w_mul2 : (x : ℤ) → u32of (wrap32 (x *ℤ pos 2)) ≡ (u32of x + u32of x) % 2 ^ 32
+w_mul2 x = w_mul x (pos 2) ∙ n_mul2 (u32of x) (modulo-lt (2 ^ 32) omega x)
+
+n_mul3 : (m : ℕ) → m < 2 ^ 32 → (m * 3) % 2 ^ 32 ≡ ((m * 2) % 2 ^ 32 + m) % 2 ^ 32
+n_mul3 m hm = grind_qf only (hm)
+pub w_mul3 : (x : ℤ) → u32of (wrap32 (x *ℤ pos 3)) ≡ (u32of (wrap32 (x *ℤ pos 2)) + u32of x) % 2 ^ 32
+w_mul3 x = w_mul x (pos 3) ∙ n_mul3 (u32of x) (modulo-lt (2 ^ 32) omega x) ∙ ap (λ t. (t + u32of x) % 2 ^ 32) (sym (w_mul x (pos 2)))
+
+n_mul4 : (m : ℕ) → m < 2 ^ 32 → (m * 4) % 2 ^ 32 ≡ ((m * 2) % 2 ^ 32 + (m * 2) % 2 ^ 32) % 2 ^ 32
+n_mul4 m hm = grind_qf only (hm)
+pub w_mul4 : (x : ℤ) → u32of (wrap32 (x *ℤ pos 4)) ≡ (u32of (wrap32 (x *ℤ pos 2)) + u32of (wrap32 (x *ℤ pos 2))) % 2 ^ 32
+w_mul4 x = w_mul x (pos 4) ∙ n_mul4 (u32of x) (modulo-lt (2 ^ 32) omega x) ∙ ap (λ t. (t + t) % 2 ^ 32) (sym (w_mul x (pos 2)))
+
+n_mul5 : (m : ℕ) → m < 2 ^ 32 → (m * 5) % 2 ^ 32 ≡ ((m * 4) % 2 ^ 32 + m) % 2 ^ 32
+n_mul5 m hm = grind_qf only (hm)
+pub w_mul5 : (x : ℤ) → u32of (wrap32 (x *ℤ pos 5)) ≡ (u32of (wrap32 (x *ℤ pos 4)) + u32of x) % 2 ^ 32
+w_mul5 x = w_mul x (pos 5) ∙ n_mul5 (u32of x) (modulo-lt (2 ^ 32) omega x) ∙ ap (λ t. (t + u32of x) % 2 ^ 32) (sym (w_mul x (pos 4)))
+
+n_mul6 : (m : ℕ) → m < 2 ^ 32 → (m * 6) % 2 ^ 32 ≡ ((m * 3) % 2 ^ 32 + (m * 3) % 2 ^ 32) % 2 ^ 32
+n_mul6 m hm = grind_qf only (hm)
+pub w_mul6 : (x : ℤ) → u32of (wrap32 (x *ℤ pos 6)) ≡ (u32of (wrap32 (x *ℤ pos 3)) + u32of (wrap32 (x *ℤ pos 3))) % 2 ^ 32
+w_mul6 x = w_mul x (pos 6) ∙ n_mul6 (u32of x) (modulo-lt (2 ^ 32) omega x) ∙ ap (λ t. (t + t) % 2 ^ 32) (sym (w_mul x (pos 3)))
+
+n_mul8 : (m : ℕ) → m < 2 ^ 32 → (m * 8) % 2 ^ 32 ≡ ((m * 4) % 2 ^ 32 + (m * 4) % 2 ^ 32) % 2 ^ 32
+n_mul8 m hm = grind_qf only (hm)
+pub w_mul8 : (x : ℤ) → u32of (wrap32 (x *ℤ pos 8)) ≡ (u32of (wrap32 (x *ℤ pos 4)) + u32of (wrap32 (x *ℤ pos 4))) % 2 ^ 32
+w_mul8 x = w_mul x (pos 8) ∙ n_mul8 (u32of x) (modulo-lt (2 ^ 32) omega x) ∙ ap (λ t. (t + t) % 2 ^ 32) (sym (w_mul x (pos 4)))
+
+n_mul7 : (m : ℕ) → m < 2 ^ 32 → (m * 7) % 2 ^ 32 ≡ ((m * 8) % 2 ^ 32 + 2 ^ 32 - m) % 2 ^ 32
+n_mul7 m hm = grind_qf only (hm)
+pub w_mul7 : (x : ℤ) → u32of (wrap32 (x *ℤ pos 7)) ≡ (u32of (wrap32 (x *ℤ pos 8)) + 2 ^ 32 - u32of x) % 2 ^ 32
+w_mul7 x = w_mul x (pos 7) ∙ n_mul7 (u32of x) (modulo-lt (2 ^ 32) omega x) ∙ ap (λ t. (t + 2 ^ 32 - u32of x) % 2 ^ 32) (sym (w_mul x (pos 8)))
+
+n_mul9 : (m : ℕ) → m < 2 ^ 32 → (m * 9) % 2 ^ 32 ≡ ((m * 8) % 2 ^ 32 + m) % 2 ^ 32
+n_mul9 m hm = grind_qf only (hm)
+pub w_mul9 : (x : ℤ) → u32of (wrap32 (x *ℤ pos 9)) ≡ (u32of (wrap32 (x *ℤ pos 8)) + u32of x) % 2 ^ 32
+w_mul9 x = w_mul x (pos 9) ∙ n_mul9 (u32of x) (modulo-lt (2 ^ 32) omega x) ∙ ap (λ t. (t + u32of x) % 2 ^ 32) (sym (w_mul x (pos 8)))
+
+-- Negation via z0 = x - x (0) and z0 - t:
+n_zero : (m : ℕ) → m < 2 ^ 32 → 0 ≡ (m + 2 ^ 32 - m) % 2 ^ 32
+n_zero m hm = grind_qf only (hm)
+pub w_zero_sub : (x : ℤ) → u32of (pos 0) ≡ (u32of x + 2 ^ 32 - u32of x) % 2 ^ 32
+w_zero_sub x = n_zero (u32of x) (modulo-lt (2 ^ 32) omega x)
+
+n_neg1 : (m : ℕ) → m < 2 ^ 32 → (m * (2 ^ 32 - 1)) % 2 ^ 32 ≡ (0 + 2 ^ 32 - m) % 2 ^ 32
+n_neg1 m hm = grind_qf only (hm)
+pub w_mul_n1 : (x : ℤ) → u32of (wrap32 (x *ℤ negsuc 0)) ≡ (u32of (pos 0) + 2 ^ 32 - u32of x) % 2 ^ 32
+w_mul_n1 x = w_mul x (negsuc 0) ∙ n_neg1 (u32of x) (modulo-lt (2 ^ 32) omega x)
+
+
+n_neg2 : (m : ℕ) → m < 2 ^ 32 → (m * (2 ^ 32 - 2)) % 2 ^ 32 ≡ (0 + 2 ^ 32 - (m * 2) % 2 ^ 32) % 2 ^ 32
+n_neg2 m hm = grind_qf only (hm)
+pub w_mul_n2 : (x : ℤ) → u32of (wrap32 (x *ℤ neg_ℤ (pos 2))) ≡ (u32of (pos 0) + 2 ^ 32 - u32of (wrap32 (x *ℤ pos 2))) % 2 ^ 32
+w_mul_n2 x = w_mul x (neg_ℤ (pos 2)) ∙ n_neg2 (u32of x) (modulo-lt (2 ^ 32) omega x) ∙ ap (λ t. (0 + 2 ^ 32 - t) % 2 ^ 32) (sym (w_mul x (pos 2)))
+
+n_neg3 : (m : ℕ) → m < 2 ^ 32 → (m * (2 ^ 32 - 3)) % 2 ^ 32 ≡ (0 + 2 ^ 32 - (m * 3) % 2 ^ 32) % 2 ^ 32
+n_neg3 m hm = grind_qf only (hm)
+pub w_mul_n3 : (x : ℤ) → u32of (wrap32 (x *ℤ neg_ℤ (pos 3))) ≡ (u32of (pos 0) + 2 ^ 32 - u32of (wrap32 (x *ℤ pos 3))) % 2 ^ 32
+w_mul_n3 x = w_mul x (neg_ℤ (pos 3)) ∙ n_neg3 (u32of x) (modulo-lt (2 ^ 32) omega x) ∙ ap (λ t. (0 + 2 ^ 32 - t) % 2 ^ 32) (sym (w_mul x (pos 3)))
+
+n_neg4 : (m : ℕ) → m < 2 ^ 32 → (m * (2 ^ 32 - 4)) % 2 ^ 32 ≡ (0 + 2 ^ 32 - (m * 4) % 2 ^ 32) % 2 ^ 32
+n_neg4 m hm = grind_qf only (hm)
+pub w_mul_n4 : (x : ℤ) → u32of (wrap32 (x *ℤ neg_ℤ (pos 4))) ≡ (u32of (pos 0) + 2 ^ 32 - u32of (wrap32 (x *ℤ pos 4))) % 2 ^ 32
+w_mul_n4 x = w_mul x (neg_ℤ (pos 4)) ∙ n_neg4 (u32of x) (modulo-lt (2 ^ 32) omega x) ∙ ap (λ t. (0 + 2 ^ 32 - t) % 2 ^ 32) (sym (w_mul x (pos 4)))
+
+n_neg5 : (m : ℕ) → m < 2 ^ 32 → (m * (2 ^ 32 - 5)) % 2 ^ 32 ≡ (0 + 2 ^ 32 - (m * 5) % 2 ^ 32) % 2 ^ 32
+n_neg5 m hm = grind_qf only (hm)
+pub w_mul_n5 : (x : ℤ) → u32of (wrap32 (x *ℤ neg_ℤ (pos 5))) ≡ (u32of (pos 0) + 2 ^ 32 - u32of (wrap32 (x *ℤ pos 5))) % 2 ^ 32
+w_mul_n5 x = w_mul x (neg_ℤ (pos 5)) ∙ n_neg5 (u32of x) (modulo-lt (2 ^ 32) omega x) ∙ ap (λ t. (0 + 2 ^ 32 - t) % 2 ^ 32) (sym (w_mul x (pos 5)))
+
+n_neg6 : (m : ℕ) → m < 2 ^ 32 → (m * (2 ^ 32 - 6)) % 2 ^ 32 ≡ (0 + 2 ^ 32 - (m * 6) % 2 ^ 32) % 2 ^ 32
+n_neg6 m hm = grind_qf only (hm)
+pub w_mul_n6 : (x : ℤ) → u32of (wrap32 (x *ℤ neg_ℤ (pos 6))) ≡ (u32of (pos 0) + 2 ^ 32 - u32of (wrap32 (x *ℤ pos 6))) % 2 ^ 32
+w_mul_n6 x = w_mul x (neg_ℤ (pos 6)) ∙ n_neg6 (u32of x) (modulo-lt (2 ^ 32) omega x) ∙ ap (λ t. (0 + 2 ^ 32 - t) % 2 ^ 32) (sym (w_mul x (pos 6)))
+
+n_neg7 : (m : ℕ) → m < 2 ^ 32 → (m * (2 ^ 32 - 7)) % 2 ^ 32 ≡ (0 + 2 ^ 32 - (m * 7) % 2 ^ 32) % 2 ^ 32
+n_neg7 m hm = grind_qf only (hm)
+pub w_mul_n7 : (x : ℤ) → u32of (wrap32 (x *ℤ neg_ℤ (pos 7))) ≡ (u32of (pos 0) + 2 ^ 32 - u32of (wrap32 (x *ℤ pos 7))) % 2 ^ 32
+w_mul_n7 x = w_mul x (neg_ℤ (pos 7)) ∙ n_neg7 (u32of x) (modulo-lt (2 ^ 32) omega x) ∙ ap (λ t. (0 + 2 ^ 32 - t) % 2 ^ 32) (sym (w_mul x (pos 7)))
+
+n_neg8 : (m : ℕ) → m < 2 ^ 32 → (m * (2 ^ 32 - 8)) % 2 ^ 32 ≡ (0 + 2 ^ 32 - (m * 8) % 2 ^ 32) % 2 ^ 32
+n_neg8 m hm = grind_qf only (hm)
+pub w_mul_n8 : (x : ℤ) → u32of (wrap32 (x *ℤ neg_ℤ (pos 8))) ≡ (u32of (pos 0) + 2 ^ 32 - u32of (wrap32 (x *ℤ pos 8))) % 2 ^ 32
+w_mul_n8 x = w_mul x (neg_ℤ (pos 8)) ∙ n_neg8 (u32of x) (modulo-lt (2 ^ 32) omega x) ∙ ap (λ t. (0 + 2 ^ 32 - t) % 2 ^ 32) (sym (w_mul x (pos 8)))
+
+n_neg9 : (m : ℕ) → m < 2 ^ 32 → (m * (2 ^ 32 - 9)) % 2 ^ 32 ≡ (0 + 2 ^ 32 - (m * 9) % 2 ^ 32) % 2 ^ 32
+n_neg9 m hm = grind_qf only (hm)
+pub w_mul_n9 : (x : ℤ) → u32of (wrap32 (x *ℤ neg_ℤ (pos 9))) ≡ (u32of (pos 0) + 2 ^ 32 - u32of (wrap32 (x *ℤ pos 9))) % 2 ^ 32
+w_mul_n9 x = w_mul x (neg_ℤ (pos 9)) ∙ n_neg9 (u32of x) (modulo-lt (2 ^ 32) omega x) ∙ ap (λ t. (0 + 2 ^ 32 - t) % 2 ^ 32) (sym (w_mul x (pos 9)))

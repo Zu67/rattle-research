@@ -1,0 +1,163 @@
+-- Validity in general registers: machine forms, per-bit blocks, bounds and plumbing.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌*◌, ◌/◌, ◌<◌, ◌≤◌, ◌^◌, ◌%◌, bit_and, bit_or
+from std.List use List, [], ◌∷◌
+from native.List use get_or, length
+from std.Option use some
+from std.Bool use Bool, cond, false, true, not, ◌||◌, ◌&&◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+from RattleAssembly.Proofs.Running use Contents, Job, Block, stored
+from RattleAssembly.Machine use Instruction
+from RattleAssembly.Calls use saved
+from RattleAssembly.State use Register, Registers, rdi, rsi, rdx, rax, rcx, r8, r10, r11, r15, rsp, rbx, rbp, r12, r13, r14, lane as machine_lane, set_general, set_flags, unknown_flags, size64
+from RattleAssembly.Wide use has_bit
+from RattleAssembly.Proofs.Masks use has_bit-with_bits, with_bits-lt
+from RattleAssembly.Operands use wrap
+from RattleAssembly.Scalar use flags_of
+from RattleAssembly.State use set_vector, set_mask
+from native.Bool use ltb, leb, ltb-eq-true_iff
+from native.Bits use test_bit, test_bit_def, test_bit-bit_and, test_bit-bit_or, test_bit-bit_not, test_bit-mod-two-pow, bit_not, bit_not_of_lt, test_bit-two-pow-sub-one, bit_and-le_right, bit_and-le_left, bit_and_comm, bit_or_comm, bit_or-lt-two-pow, bit_and-two-pow-sub-one, eq_of_test_bit-eq_of_lt, two-pow-le-two-pow
+from CaseBlocks.Blocks use mand, word_of, word_lt
+
+-- ================= Machine forms (64-bit) =================
+abbrev pub gand : ℕ → ℕ → ℕ
+gand a b = bit_and a b
+abbrev pub gor : ℕ → ℕ → ℕ
+gor a b = bit_or a b
+abbrev pub gnot : ℕ → ℕ
+gnot a = 2 ^ 64 - 1 - a
+abbrev pub gandn : ℕ → ℕ → ℕ
+gandn m b = bit_and (2 ^ 64 - 1 - m) b
+abbrev pub gmov : ℕ → ℕ
+gmov a = a
+abbrev pub gclear : ℕ → ℕ
+gclear a = bit_and a (65535 % 2 ^ 64)
+
+-- ================= Bits =================
+t_and : (a b k : ℕ) → has_bit (bit_and a b) k ≡ (has_bit a k && has_bit b k)
+t_and a b k = rw (sym (test_bit_def (bit_and a b) k), test_bit-bit_and a b k, test_bit_def a k, test_bit_def b k) refl
+t_or : (a b k : ℕ) → has_bit (bit_or a b) k ≡ (has_bit a k || has_bit b k)
+t_or a b k = rw (sym (test_bit_def (bit_or a b) k), test_bit-bit_or a b k, test_bit_def a k, test_bit_def b k) refl
+
+pub small64 : (m : ℕ) → m < 2 ^ 16 → m < 2 ^ 64
+small64 m h = omega (h, two-pow-le-two-pow 16 64 omega)
+
+-- A compare mask ANDed with anything stays below 2^16.
+pub mask_small : (v r : ℕ) → r < 2 ^ 16 → mand v r < 2 ^ 16
+mask_small v r h = omega (h, bit_and-le_right v r)
+
+t_not : (m k : ℕ) → m < 2 ^ 16 → k < 16 → has_bit (gnot m) k ≡ not (has_bit m k)
+t_not m k hm hk =
+    let inside : ltb k 64 ≡ true = (ltb-eq-true_iff k 64).1 (omega hk) in
+    rw (sym (bit_not_of_lt 64 m (small64 m hm)), sym (test_bit_def (bit_not 64 m) k), test_bit-bit_not 64 m k, inside, test_bit_def m k) refl
+
+-- ================= Blocks =================
+pub g_and : (x y k : ℕ) (a b : Bool) → has_bit x k ≡ a → has_bit y k ≡ b → has_bit (gand x y) k ≡ (a && b)
+g_and x y k a b ha hb = rw (t_and x y k, ha, hb) refl
+
+or_sel : (p b : Bool) → (p || b) ≡ cond p true b
+or_sel true b = refl
+or_sel false b = refl
+pub g_or : (m y k : ℕ) (p b : Bool) → has_bit m k ≡ p → has_bit y k ≡ b → has_bit (gor m y) k ≡ cond p true b
+g_or m y k p b hp hb = rw (t_or m y k, hp, hb) (or_sel p b)
+
+nor_sel : (p a : Bool) → (not p || a) ≡ cond p a true
+nor_sel true a = refl
+nor_sel false a = refl
+pub g_nor : (m x k : ℕ) (p a : Bool) → m < 2 ^ 16 → k < 16 → has_bit m k ≡ p → has_bit x k ≡ a → has_bit (gor (gnot m) x) k ≡ cond p a true
+g_nor m x k p a hm hk hp ha = rw (t_or (gnot m) x k, t_not m k hm hk, hp, ha) (nor_sel p a)
+
+mux_sel : (p a b : Bool) → ((p && a) || (not p && b)) ≡ cond p a b
+mux_sel true true b = refl
+mux_sel true false b = refl
+mux_sel false a b = refl
+pub g_mux : (m x y k : ℕ) (p a b : Bool) → m < 2 ^ 16 → k < 16 → has_bit m k ≡ p → has_bit x k ≡ a → has_bit y k ≡ b
+    → has_bit (gor (gand m x) (gandn m y)) k ≡ cond p a b
+g_mux m x y k p a b hm hk hp ha hb = rw (t_or (gand m x) (gandn m y) k, t_and m x k, t_and (gnot m) y k, t_not m k hm hk, hp, ha, hb) (mux_sel p a b)
+
+clear_is : (x : ℕ) → gclear x ≡ x % 2 ^ 16
+clear_is x = bit_and-two-pow-sub-one 16 x
+pub g_clear : (x k : ℕ) (a : Bool) → k < 16 → has_bit x k ≡ a → has_bit (gclear x) k ≡ a
+g_clear x k a hk ha =
+    let inside : ltb k 16 ≡ true = (ltb-eq-true_iff k 16).1 hk in
+    rw (clear_is x, sym (test_bit_def (x % 2 ^ 16) k), test_bit-mod-two-pow 16 x k, inside, test_bit_def x k) ha
+
+-- ================= Bounds =================
+pub lt_andl : (x y : ℕ) → x < 2 ^ 16 → gand x y < 2 ^ 16
+lt_andl x y h = omega (h, bit_and-le_left x y)
+pub lt_and : (x y : ℕ) → y < 2 ^ 16 → gand x y < 2 ^ 16
+lt_and x y h = omega (h, bit_and-le_right x y)
+pub lt_andn : (m y : ℕ) → y < 2 ^ 16 → gandn m y < 2 ^ 16
+lt_andn m y h = omega (h, bit_and-le_right (gnot m) y)
+pub lt_or : (x y : ℕ) → x < 2 ^ 16 → y < 2 ^ 16 → gor x y < 2 ^ 16
+lt_or x y = bit_or-lt-two-pow 16 x y
+pub lt_clear : (x : ℕ) → gclear x < 2 ^ 16
+lt_clear x = rw (clear_is x) omega
+pub lt_in : (vs : List ℕ) (n off : ℕ) → ((w : ℕ) → w < length vs → get_or vs w 0 < 2 ^ 16) → length vs * 16 ≡ n → off + 16 ≤ n
+    → get_or vs (off / 16) 0 < 2 ^ 16
+lt_in vs n off fits len room = fits (off / 16) (omega (len, room))
+
+pub g_word : (x i : ℕ) (g : ℕ → Bool) → x < 2 ^ 16 → ((k : ℕ) → k < 16 → has_bit x k ≡ g (i + k)) → x ≡ word_of g i
+g_word x i g small each = eq_of_test_bit-eq_of_lt 16 x (word_of g i) small (word_lt g i)
+    (λ k hk. test_bit_def x k ∙ each k hk ∙ sym (has_bit-with_bits 16 _ k hk) ∙ sym (test_bit_def (word_of g i) k))
+
+-- ================= Plumbing =================
+-- Each step names the state before the instruction (s) and the raw result (x).
+pub step_vec : {J : Job} {rest : List Instruction} {c : Contents} (s : Registers) (r x v : ℕ)
+    → x ≡ v → Block J rest (set_vector r v s) c → Block J rest (set_vector r x s) c
+step_vec {J} {rest} {c} s r x v same later = subst (λ q. Block J rest (set_vector r q s) c) (sym same) later
+pub step_mask : {J : Job} {rest : List Instruction} {c : Contents} (s : Registers) (r x v : ℕ)
+    → x ≡ v → Block J rest (set_mask r v s) c → Block J rest (set_mask r x s) c
+step_mask {J} {rest} {c} s r x v same later = subst (λ q. Block J rest (set_mask r q s) c) (sym same) later
+pub step_gen : {J : Job} {rest : List Instruction} {c : Contents} (s : Registers) (r : Register) (x v : ℕ)
+    → x ≡ v → Block J rest (set_general r v s) c → Block J rest (set_general r x s) c
+step_gen {J} {rest} {c} s r x v same later = subst (λ q. Block J rest (set_general r q s) c) (sym same) later
+pub step_genf : {J : Job} {rest : List Instruction} {c : Contents} (s : Registers) (r : Register) (x v : ℕ)
+    → x ≡ v → Block J rest (set_general r v (set_flags (flags_of size64 x (some false)) s)) c
+    → Block J rest (set_flags (flags_of size64 x (some false)) (set_general r x s)) c
+step_genf {J} {rest} {c} s r x v same later = subst (λ q. Block J rest (set_flags (flags_of size64 x (some false)) (set_general r q s)) c) (sym same) later
+
+-- The instruction ran with its operands the other way round.
+pub eq_andr : (l r l' r' v : ℕ) → l ≡ l' → r ≡ r' → gand r' l' ≡ v → bit_and l r ≡ v
+eq_andr l r l' r' v hl hr hv = rw (hl, hr, bit_and_comm l' r') hv
+pub eq_orr : (l r l' r' v : ℕ) → l ≡ l' → r ≡ r' → gor r' l' ≡ v → bit_or l r ≡ v
+eq_orr l r l' r' v hl hr hv = rw (hl, hr, bit_or_comm l' r') hv
+
+pub record GKeep (base : Registers) (u : Registers) : Type 0 where
+  pub k_rdi : u.general rdi ≡ base.general rdi
+  pub k_rsi : u.general rsi ≡ base.general rsi
+  pub k_rdx : u.general rdx ≡ base.general rdx
+  pub k_r8 : u.general r8 ≡ base.general r8
+  pub k_r10 : u.general r10 ≡ base.general r10
+  pub k_r11 : u.general r11 ≡ base.general r11
+  pub k_rax : u.general rax ≡ base.general rax
+  pub k_rsp : u.general rsp ≡ base.general rsp
+  pub k_r15 : u.general r15 ≡ base.general r15
+
+-- shl r sh; add rcx r
+abbrev pub gpushed : Register → ℕ → ℕ → Registers → Registers
+gpushed r sh m u = set_flags (flags_of size64 (wrap size64 (u.general rcx + wrap size64 (m * 2 ^ sh))) (some (leb (2 ^ 64) (u.general rcx + wrap size64 (m * 2 ^ sh))))) (set_general rcx (wrap size64 (u.general rcx + wrap size64 (m * 2 ^ sh))) (set_flags unknown_flags (set_general r (wrap size64 (m * 2 ^ sh)) u)))
+
+-- ================= Frame =================
+pub gslot_hit : (idx v : ℕ) (e : ℕ → ℕ) → v < 2 ^ 64 → stored size64 idx 1 v e idx ≡ v
+unfolding stored machine_lane
+gslot_hit idx v e small = grind_qf only (small)
+pub gslot_keep : (idx j v : ℕ) (e : ℕ → ℕ) → j < idx → stored size64 idx 1 v e j ≡ e j
+unfolding stored
+gslot_keep idx j v e earlier = grind only (earlier)
+
+pub restore : (sp a b c d e f sp' a' b' c' d' e' f' : ℕ)
+    → sp ≡ sp' → a ≡ a' → b ≡ b' → c ≡ c' → d ≡ d' → e ≡ e' → f ≡ f'
+    → [ sp, a, b, c, d, e, f ] ≡ [ sp', a', b', c', d', e', f' ]
+restore sp a b c d e f sp' a' b' c' d' e' f' h0 h1 h2 h3 h4 h5 h6 i = h0 i ∷ h1 i ∷ h2 i ∷ h3 i ∷ h4 i ∷ h5 i ∷ h6 i ∷ []
+
+pub lt_is : (x y : ℕ) → x ≡ y → x < 2 ^ 16 → y < 2 ^ 16
+lt_is x y e h = rw (sym e) h
+
+abbrev pub gflags : ℕ → Registers → Registers
+gflags x s = set_flags (flags_of size64 x (some false)) s
+
+pub g_all : (k : ℕ) → k < 16 → has_bit 65535 k ≡ true
+g_all k hk = sym (test_bit_def 65535 k) ∙ test_bit-two-pow-sub-one 16 k ∙ (ltb-eq-true_iff k 16).1 hk
+pub lt_all : 65535 < 2 ^ 16
+lt_all = omega

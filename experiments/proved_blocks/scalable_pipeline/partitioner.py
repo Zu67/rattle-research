@@ -16,6 +16,7 @@ Jointly optimizes:
   3. Formal verifier step budget (MAX_STAGE_STEPS <= 250 for default 50M Rattle limit).
 """
 import copy
+import json
 import sys
 from pathlib import Path
 
@@ -201,7 +202,7 @@ def partition_expression_dag(
             return {
                 "stages": [{
                     "name": "st0000",
-                    "expr": whole_expr,
+                    "expr": json.loads(json.dumps(whole_expr)),
                     "K": 4,
                     "srcs": (0, 1, 2, 3),
                     "dst": -1,

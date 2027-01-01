@@ -45,6 +45,262 @@ Z_OP = {"add": "+ℤ", "sub": "-ℤ", "mul": "*ℤ"}
 _ORIG_EMIT_WIDE_STAGE_LEMMAS = HC._emit_wide_stage_lemmas
 
 
+# Child-lemma emitter that keeps shared DAG nodes shared, as in the hierarchical scaling
+# study. scalable_pipeline/hierarchical_compose.py later unshares st["expr"] via a JSON
+# round-trip to fix single-stage CSE cases; with that change the child-lemma numbering of
+# shared sub-kernels drifts from the child crate specs (e.g. "C0.e_457 is not a definition").
+# The recursive composer therefore uses this shared-node emitter for children at or below
+# split_threshold. The emitted text is otherwise identical.
+def _emit_wide_stage_lemmas_shared(
+    s_idx: int,
+    st: dict,
+    K_out: int,
+    whole_expr,
+    whole_order,
+    whole_index,
+    whole_sval,
+    emitted_wrap_ids: set,
+    emitted_eq_pairs: set,
+    crate_alias: str,
+):
+    """Emit st{s_idx}_row and st{s_idx}_val for a wide K_in-input child stage/sub-kernel inside a K_out-input parent."""
+    K_in = st["K"]
+    st_expr = st["expr"]
+    srcs = st["srcs"]
+    port_prod_idx = st["port_prod_idx"]
+    w_root = whole_order[st["whole_node_idx"] - 1]
+    w_root_i = whole_index[id(w_root)]
+
+    N.NCOL = N.gen.NCOL = K_in
+    st_sval = N.Validity(st_expr)
+    st_order, st_index, st_to_whole = HC._align_stage_to_whole(st_expr, srcs, w_root, K_in)
+    N.NCOL = N.gen.NCOL = K_out
+
+    scratch_pos = sorted(port_prod_idx.keys())
+    c_args = " ".join(f"c{k}" for k in range(K_out))
+    b_args = " ".join(f"b{k}" for k in range(K_out))
+    w_args = f"{c_args} {b_args}"
+
+    st_c_args = [f"c{srcs[p]}" if p not in port_prod_idx else f"x{p}" for p in range(K_in)]
+    st_b_args = [f"b{srcs[p]}" if p not in port_prod_idx else f"vx{p}" for p in range(K_in)]
+    st_args = " ".join(st_c_args + st_b_args)
+
+    x_binders = (" (" + " ".join(f"x{p}" for p in scratch_pos) + " : ℤ)") if scratch_pos else ""
+    vx_binders = (" (" + " ".join(f"vx{p}" for p in scratch_pos) + " : Bool)") if scratch_pos else ""
+    x_names = (" " + " ".join(f"x{p}" for p in scratch_pos)) if scratch_pos else ""
+    vx_names = (" " + " ".join(f"vx{p}" for p in scratch_pos)) if scratch_pos else ""
+
+    hx_types = ""
+    hx_names = ""
+    hvx_types = ""
+    hvx_names = ""
+    for p in scratch_pos:
+        prod_wi = port_prod_idx[p]
+        hx_types += f" → x{p} ≡ S.e_{prod_wi} {w_args}"
+        hx_names += f" hx{p}"
+        hvx_types += f" → vx{p} ≡ S.ve_{prod_wi} {w_args}"
+        hvx_names += f" hvx{p}"
+
+    helper_lemmas = []
+    unfold_row = set()
+    row_lets = []
+
+    def hx_for_node(u_col):
+        p = u_col[1]
+        w = st_to_whole[id(u_col)]
+        wi = whole_index[id(w)]
+        prod_wi = port_prod_idx[p]
+        if prod_wi == wi:
+            return f"hx{p}"
+        pair = ("e", prod_wi, wi)
+        if pair not in emitted_eq_pairs:
+            emitted_eq_pairs.add(pair)
+            w_prod = whole_order[prod_wi - 1]
+            u_set = HC._collect_subtree_e_unfolds(w_prod, whole_index) | HC._collect_subtree_e_unfolds(w, whole_index)
+            helper_lemmas.append(
+                f"eq_e_{prod_wi}_{wi} : ({c_args} : ℤ) ({b_args} : Bool)\n"
+                f"    → S.e_{prod_wi} {w_args} ≡ S.e_{wi} {w_args}\n"
+                f"unfolding {' '.join(sorted(u_set))}\n"
+                f"eq_e_{prod_wi}_{wi} {w_args} = refl\n"
+            )
+        return f"(hx{p} ∙ eq_e_{prod_wi}_{wi} {w_args})"
+
+    def row_operand_at_i(u_child):
+        ck = u_child[0]
+        if ck == "col":
+            p = u_child[1]
+            return f"c{srcs[p]}" if p not in port_prod_idx else f"({hx_for_node(u_child)} i)"
+        if ck == "const":
+            v = u_child[1]
+            return f"(pos {v})" if v >= 0 else f"(neg_ℤ (pos {-v}))"
+        return f"(h_{st_index[id(u_child)]} i)"
+
+    for u in st_order:
+        ui = st_index[id(u)]
+        w = st_to_whole[id(u)]
+        wi = whole_index[id(w)]
+        k = u[0]
+        if k == "col":
+            p = u[1]
+            if p not in port_prod_idx:
+                unfold_row.add(f"{crate_alias}.e_{ui}")
+                unfold_row.add(f"S.e_{wi}")
+                row_lets.append(f"    let h_{ui} : {crate_alias}.e_{ui} {st_args} ≡ S.e_{wi} {w_args} = refl in")
+            else:
+                unfold_row.add(f"{crate_alias}.e_{ui}")
+                wl = HC._emit_wrap32_lemma(w, whole_index, K_out, emitted_wrap_ids)
+                if wl:
+                    helper_lemmas.append(wl)
+                hx_term = hx_for_node(u)
+                row_lets.append(
+                    f"    let h_{ui} : {crate_alias}.e_{ui} {st_args} ≡ S.e_{wi} {w_args} =\n"
+                    f"        ap (wrapped 32) {hx_term} ∙ wrap32_e_{wi} {w_args} in"
+                )
+        elif k == "const":
+            unfold_row.add(f"{crate_alias}.e_{ui}")
+            unfold_row.add(f"S.e_{wi}")
+            row_lets.append(f"    let h_{ui} : {crate_alias}.e_{ui} {st_args} ≡ S.e_{wi} {w_args} = refl in")
+        elif k in ("add", "sub", "mul"):
+            unfold_row.add(f"{crate_alias}.e_{ui}")
+            unfold_row.add(f"S.e_{wi}")
+            pl = row_operand_at_i(u[1])
+            pr = row_operand_at_i(u[2])
+            op = Z_OP[k]
+            row_lets.append(
+                f"    let h_{ui} : {crate_alias}.e_{ui} {st_args} ≡ S.e_{wi} {w_args} =\n"
+                f"        (λ i. wrapped 32 ({pl} {op} {pr})) in"
+            )
+        elif k == "if":
+            unfold_row.add(f"{crate_alias}.e_{ui}")
+            unfold_row.add(f"S.e_{wi}")
+            pt = f"(h_{st_index[id(u[2])]} i)"
+            pf = f"(h_{st_index[id(u[3])]} i)"
+            p_cond = u[1][1]
+            assert p_cond not in port_prod_idx, "IF condition must be on an original column"
+            pred = N.pred_of((u[1][0], srcs[p_cond], u[1][2]))
+            row_lets.append(
+                f"    let h_{ui} : {crate_alias}.e_{ui} {st_args} ≡ S.e_{wi} {w_args} =\n"
+                f"        (λ i. cond {pred} {pt} {pf}) in"
+            )
+
+    st_root_i = st_index[id(st_expr)]
+    unfold_row.add(f"{crate_alias}.case_row")
+    if w_root is whole_expr:
+        unfold_row.add("S.case_row")
+        row_rhs = f"S.case_row {w_args}"
+    else:
+        row_rhs = f"S.e_{w_root_i} {w_args}"
+
+    row_lemma = (
+        f"st{s_idx}_row : ({c_args} : ℤ){x_binders} ({b_args} : Bool){vx_binders}{hx_types}\n"
+        f"    → {crate_alias}.case_row {st_args} ≡ {row_rhs}\n"
+        f"unfolding {' '.join(sorted(unfold_row))}\n"
+        f"st{s_idx}_row {c_args}{x_names} {b_args}{vx_names}{hx_names} =\n"
+        + "\n".join(row_lets)
+        + f"\n    h_{st_root_i}\n"
+    )
+
+    unfold_val = set()
+    val_lets = []
+
+    def hvx_for_node(u_col):
+        p = u_col[1]
+        w = st_to_whole[id(u_col)]
+        wi = whole_index[id(w)]
+        prod_wi = port_prod_idx[p]
+        if prod_wi == wi:
+            return f"hvx{p}"
+        pair = ("ve", prod_wi, wi)
+        if pair not in emitted_eq_pairs:
+            emitted_eq_pairs.add(pair)
+            w_prod = whole_order[prod_wi - 1]
+            u_set = HC._collect_subtree_ve_unfolds(w_prod, whole_index, whole_sval) | HC._collect_subtree_ve_unfolds(w, whole_index, whole_sval)
+            helper_lemmas.append(
+                f"eq_ve_{prod_wi}_{wi} : ({c_args} : ℤ) ({b_args} : Bool)\n"
+                f"    → S.ve_{prod_wi} {w_args} ≡ S.ve_{wi} {w_args}\n"
+                f"unfolding {' '.join(sorted(u_set))}\n"
+                f"eq_ve_{prod_wi}_{wi} {w_args} = refl\n"
+            )
+        return f"(hvx{p} ∙ eq_ve_{prod_wi}_{wi} {w_args})"
+
+    def val_operand_path(u_child):
+        if st_sval.memo[id(u_child)] is None:
+            return "refl"
+        if u_child[0] == "col":
+            p = u_child[1]
+            return "refl" if p not in port_prod_idx else hvx_for_node(u_child)
+        return f"hv_{st_index[id(u_child)]}"
+    def val_operand_at_i(u_child):
+        if st_sval.memo[id(u_child)] is None:
+            return "true"
+        if u_child[0] == "col":
+            p = u_child[1]
+            return f"b{srcs[p]}" if p not in port_prod_idx else f"({hvx_for_node(u_child)} i)"
+        return f"(hv_{st_index[id(u_child)]} i)"
+
+    for u in st_order:
+        if st_sval.memo[id(u)] is None:
+            continue
+        ui = st_index[id(u)]
+        w = st_to_whole[id(u)]
+        wi = whole_index[id(w)]
+        assert whole_sval.memo[id(w)] is not None
+        k = u[0]
+        unfold_val.add(f"{crate_alias}.ve_{ui}")
+        unfold_val.add(f"S.ve_{wi}")
+        if k == "col":
+            p = u[1]
+            if p not in port_prod_idx:
+                val_lets.append(f"    let hv_{ui} : {crate_alias}.ve_{ui} {st_args} ≡ S.ve_{wi} {w_args} = refl in")
+            else:
+                val_lets.append(f"    let hv_{ui} : {crate_alias}.ve_{ui} {st_args} ≡ S.ve_{wi} {w_args} = {hvx_for_node(u)} in")
+        elif k in ("add", "sub", "mul"):
+            sl = st_sval.memo[id(u[1])] is not None
+            sr = st_sval.memo[id(u[2])] is not None
+            if sl and sr:
+                pl = val_operand_at_i(u[1])
+                pr = val_operand_at_i(u[2])
+                val_lets.append(
+                    f"    let hv_{ui} : {crate_alias}.ve_{ui} {st_args} ≡ S.ve_{wi} {w_args} =\n"
+                    f"        (λ i. {pl} && {pr}) in"
+                )
+            elif sl:
+                pl = val_operand_path(u[1])
+                val_lets.append(f"    let hv_{ui} : {crate_alias}.ve_{ui} {st_args} ≡ S.ve_{wi} {w_args} = {pl} in")
+            else:
+                pr = val_operand_path(u[2])
+                val_lets.append(f"    let hv_{ui} : {crate_alias}.ve_{ui} {st_args} ≡ S.ve_{wi} {w_args} = {pr} in")
+        elif k == "if":
+            pt = val_operand_at_i(u[2])
+            pf = val_operand_at_i(u[3])
+            pred = N.pred_of((u[1][0], srcs[u[1][1]], u[1][2]))
+            val_lets.append(
+                f"    let hv_{ui} : {crate_alias}.ve_{ui} {st_args} ≡ S.ve_{wi} {w_args} =\n"
+                f"        (λ i. cond {pred} {pt} {pf}) in"
+            )
+
+    unfold_val.add(f"{crate_alias}.valid_row")
+    if w_root is whole_expr:
+        unfold_val.add("S.valid_row")
+        val_rhs = f"S.valid_row {w_args}"
+    else:
+        val_rhs = f"S.ve_{w_root_i} {w_args}"
+
+    val_body = "refl" if st_sval.memo[id(st_expr)] is None else f"hv_{st_root_i}"
+    val_lemma = (
+        f"st{s_idx}_val : ({c_args} : ℤ){x_binders} ({b_args} : Bool){vx_binders}{hvx_types}\n"
+        f"    → {crate_alias}.valid_row {st_args} ≡ {val_rhs}\n"
+        f"unfolding {' '.join(sorted(unfold_val))}\n"
+        f"st{s_idx}_val {c_args}{x_names} {b_args}{vx_names}{hvx_names} =\n"
+        + ("\n".join(val_lets) + "\n" if val_lets else "")
+        + f"    {val_body}\n"
+    )
+    return helper_lemmas, row_lemma, val_lemma, scratch_pos
+
+
+
+
+
 def _struct_key(node, memo: dict):
     nid = id(node)
     if nid in memo:
@@ -406,7 +662,7 @@ def _emit_wide_stage_lemmas_bounded(
     st_order, _ = N.gen.dag_nodes(st_expr)
     N.NCOL = N.gen.NCOL = K_out
     if len(st_order) <= split_threshold:
-        return _ORIG_EMIT_WIDE_STAGE_LEMMAS(
+        return _emit_wide_stage_lemmas_shared(
             s_idx, st, K_out, whole_expr, whole_order, whole_index, whole_sval,
             emitted_wrap_ids, emitted_eq_pairs, crate_alias,
         )

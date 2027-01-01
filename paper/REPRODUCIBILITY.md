@@ -19,6 +19,8 @@ export RATTLE_ROOT=/path/to/rattle
 export PATH="$RATTLE_ROOT/bazel-bin/rattle:$PATH"
 ```
 
+> **Note:** For the hierarchical study, use the setup in the [hierarchical section](#hierarchical-proof-composition-scaling-study) below.
+
 > **Note:** Upstream `anthropics/rattle` is an unmaintained research preview. Unit tests, manifest checks, and Python-level compiler tests run without a Rattle installation; `rattle theorem` and `rattle verdict -O3` builds require `RATTLE_ROOT`.
 
 ## Checkout the pinned implementation repositories
@@ -72,3 +74,85 @@ python3 -m unittest test_feasibility.py
 - Only standalone static-PIE executables produced by `rattle verdict -O3` (without `--unproved`) carry machine-checked x86-64 proofs.
 - In-process `.so` shared objects built with `rattle build --unproved` check the source crate with AnTT but do **not** verify the linked shared object.
 - See [`PROOF_BOUNDARIES.md`](PROOF_BOUNDARIES.md) for the complete trusted computing base.
+
+## Hierarchical proof composition scaling study
+
+Study: [`experiments/proved_blocks/hier_scale/`](../experiments/proved_blocks/hier_scale/README.md). The modules imported by its driver are included in this repository, so a clean clone plus released rattle is enough to re-run the proofs and differential tests.
+
+### Hardware and software
+
+- Linux x86-64 with AVX-512. 8 GB or more of free RAM is recommended. Recorded peak RSS is about 6.6 GB for `irred_chain_50000` and 6.9 GB for `low_reuse_chain_20000`, the largest recorded case by memory use. The small representative case `irred_chain_2500` recorded 1.04 GB.
+- Python 3.11+ (standard library only), GCC, `nm` (binutils), Bash.
+- Disk: Keep more than 8 GB of free disk space for the work directory. The driver checks free space in `$HIER_SCALE_SCRATCH` and refuses to run or skips the remaining cases of a ladder when less than 8 GB is free. In an independent run, the CaseBlocks cache took 315 MB and the 50,166-node working directory reached 1.7 GB.
+- Released [Rattle](https://github.com/anthropics/rattle) at commit `3237c1496`, binary SHA-256 `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`. Building it from source needs considerably more resources than running the study with an existing build. According to [upstream's README at this commit](https://github.com/anthropics/rattle/blob/3237c1496/rattle/README.md), bootstrapping takes four to six hours on 12 cores with 32 GiB of memory, and needs rustup, network access, Bash 4.4 or later, GNU coreutils 8.31 or later, and the x86 model in `../x86-model`. Upstream also lists x86-64 Linux with AVX2, gcc, and Bazelisk installed as `bazel`; the library proofs and checked logic are Bazel outputs. Upstream's general requirements are 16 GiB of memory and about 10 GB of disk.
+
+### 1. Build released rattle
+
+```bash
+git clone https://github.com/anthropics/rattle.git
+cd rattle
+git checkout 3237c1496
+# Build the compiler as described in the upstream README ("Building from source").
+# This produces build/rattle.
+sha256sum build/rattle    # expect f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+# Build the library proofs and checked logic that the proof commands load:
+bazel build //bazel:checked_logic //bazel:checked_linux_logic //library/core //library/os //library/access //library/heap //library/global //library/alloc //library/std
+export RATTLE_ROOT="$PWD"
+export RATTLE_BIN="$PWD/build/rattle"
+cd ..
+```
+
+### 2. Clone this repository and build the CaseBlocks cache
+
+```bash
+git clone https://github.com/Zu67/rattle-research.git
+cd rattle-research
+git checkout publish-hier-scale-modules    # the pull request branch; use main once it is merged
+cd experiments/proved_blocks/hier_scale
+export BLOCKS_CACHE="$PWD/blocks_cache"
+export HIER_SCALE_SCRATCH="$PWD/work"
+python3 build_blocks_cache.py             # checks the CaseBlocks logic once (about 10 s here)
+```
+
+### 3. Re-run a representative subset
+
+`run_study2.py` skips cases already recorded in its results file, so write reproduction results to a new file:
+
+```bash
+export HIER_SCALE_RESULTS="$PWD/work/repro_results.json"
+python3 run_study2.py irred_chain_2500        # 2,508 nodes, depth 1
+python3 run_study2.py wall20k                    # the 20,015-node case that failed flat composition
+python3 run_study2.py neg                     # two spec-mismatch negative controls, both must be rejected
+```
+
+Each case runs cold from an empty cache, then warm, then a differential test of the produced `rattle verdict` executable against an independent scalar C evaluator (31,360 rows) plus a stack-guard check that must end in `SIGTRAP`. Recorded values: `irred_chain_2500` 44.0 s cold / 19.3 s warm, 1,040.5 MB peak RSS; `scale_20k_wide_shared_dag` 185.2 s cold / 57.6 s warm, 2,119.5 MB.
+
+After each case finishes, the driver deletes that case's generated sources, proof artifacts, cache and executables, as well as its differential-test libraries. Negative-control artifacts are also deleted. There is no command-line option to keep them. The results file, the separate `BLOCKS_CACHE` CaseBlocks cache, and the compiled differential harness (`$HIER_SCALE_SCRATCH/harness_hier`) remain.
+
+### Parallelism and timing
+
+`run_study2.py` uses fixed parallelism: its cold, warm and negative-control runs pass `max_workers=3` and `threads_per_worker=2`, so up to 3 stage workers prove stages in parallel with 2 threads each. `multi_hier.py` passes `threads=4` for both sub-kernels and the top kernel (the `bodies` step itself uses 1 thread). There is no command-line option or environment variable for these settings. Do not restrict the driver to one CPU. Wall times vary with the number of cores available and with machine load. In an independent fresh-clone run, the whole driver was restricted to one CPU while other jobs were running: `wall20k` took 522.0 s cold, about 2.8× the recorded 185.2 s. In the same run, peak RSS for `irred_chain_2500`, `wall20k` and `irred_chain_50000` was within 0.7% of the recorded values.
+
+### 4. Re-run the largest case
+
+```bash
+python3 run_study2.py low_reuse_chain_20000   # 28,917 nodes, recorded 6.90 GB peak RSS
+```
+
+Recorded: 2,495.5 s cold / 431.4 s warm, 6,895.5 MB peak RSS. The largest case by node count is `irred_chain_50000` (50,166 nodes; recorded 954.1 s cold / 920.6 s warm, 6,567.7 MB):
+
+```bash
+python3 run_study2.py irred_chain_50000
+```
+
+The full recorded study is `python3 run_study2.py` with no arguments. It runs only the cases and negative controls recorded in `study2_results.json`.
+
+Two additional cases that the driver supports were not run in the recorded study: `irred_chain_100000` and `low_reuse_chain_50000`. To run them explicitly, use a separate results file:
+
+```bash
+HIER_SCALE_RESULTS="$PWD/work/unrecorded_results.json" python3 run_study2.py unrecorded   # not run in the recorded study
+```
+
+Either case can also be named individually. The 100,000-node projection is about 13 GB for the top-level `theorem` step, so that case may need more than the recommended 8 GB of RAM.
+
+Compare `cold.ok`, `spec_identical`, `diff.rows`, and `diff.stack_trap_sigtrap` in the reproduction results with `study2_results.json`; wall times and RSS vary between machines.

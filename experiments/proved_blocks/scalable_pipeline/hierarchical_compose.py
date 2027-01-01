@@ -166,7 +166,8 @@ def _emit_wide_stage_lemmas(
 ):
     """Emit st{s_idx}_row and st{s_idx}_val for a wide K_in-input child stage/sub-kernel inside a K_out-input parent."""
     K_in = st["K"]
-    st_expr = st["expr"]
+    # Match wide_stage.compile_wide_stage / recover_improved, which unshares via JSON round-trip
+    st_expr = json.loads(json.dumps(st["expr"]))
     srcs = st["srcs"]
     port_prod_idx = st["port_prod_idx"]
     w_root = whole_order[st["whole_node_idx"] - 1]

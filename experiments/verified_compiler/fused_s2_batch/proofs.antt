@@ -1,0 +1,2800 @@
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌*◌, ◌/◌, ◌<◌, ◌≤◌, ◌^◌, ◌%◌
+from RattleGenerated.Prelude use Bool, ThisTarget, List, pos, ℤ, ◌+ℤ◌, ◌-ℤ◌
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+use Rattle.kernel.crate.assembly as assembly
+from Rattle.kernel.crate.needs use s2_row-returns-goal, s2_batch-loop-i-init-goal, s2_batch-loop-i-preserved-goal, s2_batch-loop-i-smaller-goal, s2_batch-returns-goal, s2_batch-check_bound-allowed-goal, s2_batch-check_bound-2-allowed-goal, s2_batch-check_bound-3-allowed-goal, s2_batch-check_bound-4-allowed-goal, s2_batch-check_bound-5-allowed-goal, s2_batch-add-i-allowed-goal, main-loop-i-init-goal, main-loop-i-preserved-goal, main-loop-i-2-init-goal, main-loop-i-2-preserved-goal, main-s2_batch-requires-goal
+from Rattle.kernel.specs use s2_batch_post, s2_row, lane, blocks
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+from native.List use get_elem?, get_or, get_or-set-ne, get_or-set_same, length, length-set, set
+from std.List use [], ◌∷◌
+from std.Option use some, none
+from std.Bool use Bool, cond, false, true
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+from RattleAssembly.Proofs.Filling use fills, unfilled
+from RattleAssembly.Proofs.Running use begin, within, run, From, Contents, Job
+from RattleAssembly.Proofs.Running use job
+from RattleAssembly.Calls use Entry, IsEntry, registers_at, saved, on_stack, element
+from RattleAssembly.State use Registers, rdi, rsi, rdx, rax, r8, r10, r11, rsp
+from RattleAssembly.Body use IsValid, signed, passed, shared_slice, unique_slice
+from RattleAssembly.State use joined, lane as machine_lane, set_general, set_mask, set_vector, size32
+from RattleAssembly.Wide use after, before, has_bit, is_in_order, with_bits
+from RattleAssembly.State use bits
+from Prim.Native.Nat use compare
+from native.Bool use is_le
+from RattleAssembly.Vector use lane_count, on_integers, difference, sum, precedes, bits512, byte_count
+from RattleAssembly.Proofs.Lanes use lane-joined, joined-cong
+from RattleAssembly.Proofs.Masks use has_bit-with_bits
+from RattleAssembly.Operands use is_negative, low_part, signed_less, wrap
+from RattleAssembly.Proofs.Running use loaded, stored, with_area
+from Rattle.core.specs.Numbers.Int use wrapped
+from RattleIntegers.Integer use ltb_ℤ, modulo, neg_ℤ
+from RattleIntegers.Proofs.Modulo use modulo-lt
+from native.Nat use mod-eq_of_lt
+from native.Bool use ltb, eqb, leb, ltb-eq-true_iff, ltb-eq-false_iff, eqb-eq-true_iff, eqb-eq-false_iff
+from std.Bool use not, ◌||◌, ◌&&◌
+from RattleAssembly.Calls use address_of, Fits
+from RattleAssembly.Body use array, count_of, size_of, number_at
+from RattleAssembly.State use size64, bytes
+
+get_or_of_some {ℓ} : {A : Type ℓ} → (l : List A) → (i : ℕ) → (x d : A)
+    → get_elem? l i ≡ some x → get_or l i d ≡ x
+get_or_of_some [] i x d h = grind only (h)
+get_or_of_some (a ∷ xs) zero x d h = grind only (h)
+get_or_of_some (a ∷ xs) (suc i) x d h = get_or_of_some xs i x d h
+
+by_lane16 : {P : ℕ → Type 0} → P 0 → P 1 → P 2 → P 3 → P 4 → P 5 → P 6 → P 7 → P 8 → P 9 → P 10 → P 11 → P 12 → P 13 → P 14 → P 15 → (k : ℕ) → k < 16 → P k
+by_lane16 p0 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ zero _ = p0
+by_lane16 _ p1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ (suc zero) _ = p1
+by_lane16 _ _ p2 _ _ _ _ _ _ _ _ _ _ _ _ _ (suc (suc zero)) _ = p2
+by_lane16 _ _ _ p3 _ _ _ _ _ _ _ _ _ _ _ _ (suc (suc (suc zero))) _ = p3
+by_lane16 _ _ _ _ p4 _ _ _ _ _ _ _ _ _ _ _ (suc (suc (suc (suc zero)))) _ = p4
+by_lane16 _ _ _ _ _ p5 _ _ _ _ _ _ _ _ _ _ (suc (suc (suc (suc (suc zero))))) _ = p5
+by_lane16 _ _ _ _ _ _ p6 _ _ _ _ _ _ _ _ _ (suc (suc (suc (suc (suc (suc zero)))))) _ = p6
+by_lane16 _ _ _ _ _ _ _ p7 _ _ _ _ _ _ _ _ (suc (suc (suc (suc (suc (suc (suc zero))))))) _ = p7
+by_lane16 _ _ _ _ _ _ _ _ p8 _ _ _ _ _ _ _ (suc (suc (suc (suc (suc (suc (suc (suc zero)))))))) _ = p8
+by_lane16 _ _ _ _ _ _ _ _ _ p9 _ _ _ _ _ _ (suc (suc (suc (suc (suc (suc (suc (suc (suc zero))))))))) _ = p9
+by_lane16 _ _ _ _ _ _ _ _ _ _ p10 _ _ _ _ _ (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc zero)))))))))) _ = p10
+by_lane16 _ _ _ _ _ _ _ _ _ _ _ p11 _ _ _ _ (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc zero))))))))))) _ = p11
+by_lane16 _ _ _ _ _ _ _ _ _ _ _ _ p12 _ _ _ (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc zero)))))))))))) _ = p12
+by_lane16 _ _ _ _ _ _ _ _ _ _ _ _ _ p13 _ _ (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc zero))))))))))))) _ = p13
+by_lane16 _ _ _ _ _ _ _ _ _ _ _ _ _ _ p14 _ (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc zero)))))))))))))) _ = p14
+by_lane16 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ p15 (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc zero))))))))))))))) _ = p15
+by_lane16 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc _)))))))))))))))) h = absurd (omega h)
+
+abbrev set16 : {A : Type 0} → List A → A → A → A → A → A → A → A → A → A → A → A → A → A → A → A → A → List A
+
+set16 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 = (set (set (set (set (set (set (set (set (set (set (set (set (set (set (set (set l 0 v0) 1 v1) 2 v2) 3 v3) 4 v4) 5 v5) 6 v6) 7 v7) 8 v8) 9 v9) 10 v10) 11 v11) 12 v12) 13 v13) 14 v14) 15 v15)
+
+set16_0 : {A : Type 0} → (l : List A) → (v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d : A) → length l ≡ 16
+    → get_or (set16 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15) 0 d ≡ v0
+set16_0 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d hl =
+    grind only (get_or-set-ne, get_or-set_same, length-set, hl)
+
+set16_1 : {A : Type 0} → (l : List A) → (v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d : A) → length l ≡ 16
+    → get_or (set16 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15) 1 d ≡ v1
+set16_1 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d hl =
+    grind only (get_or-set-ne, get_or-set_same, length-set, hl)
+
+set16_2 : {A : Type 0} → (l : List A) → (v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d : A) → length l ≡ 16
+    → get_or (set16 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15) 2 d ≡ v2
+set16_2 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d hl =
+    grind only (get_or-set-ne, get_or-set_same, length-set, hl)
+
+set16_3 : {A : Type 0} → (l : List A) → (v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d : A) → length l ≡ 16
+    → get_or (set16 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15) 3 d ≡ v3
+set16_3 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d hl =
+    grind only (get_or-set-ne, get_or-set_same, length-set, hl)
+
+set16_4 : {A : Type 0} → (l : List A) → (v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d : A) → length l ≡ 16
+    → get_or (set16 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15) 4 d ≡ v4
+set16_4 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d hl =
+    grind only (get_or-set-ne, get_or-set_same, length-set, hl)
+
+set16_5 : {A : Type 0} → (l : List A) → (v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d : A) → length l ≡ 16
+    → get_or (set16 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15) 5 d ≡ v5
+set16_5 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d hl =
+    grind only (get_or-set-ne, get_or-set_same, length-set, hl)
+
+set16_6 : {A : Type 0} → (l : List A) → (v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d : A) → length l ≡ 16
+    → get_or (set16 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15) 6 d ≡ v6
+set16_6 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d hl =
+    grind only (get_or-set-ne, get_or-set_same, length-set, hl)
+
+set16_7 : {A : Type 0} → (l : List A) → (v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d : A) → length l ≡ 16
+    → get_or (set16 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15) 7 d ≡ v7
+set16_7 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d hl =
+    grind only (get_or-set-ne, get_or-set_same, length-set, hl)
+
+set16_8 : {A : Type 0} → (l : List A) → (v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d : A) → length l ≡ 16
+    → get_or (set16 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15) 8 d ≡ v8
+set16_8 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d hl =
+    grind only (get_or-set-ne, get_or-set_same, length-set, hl)
+
+set16_9 : {A : Type 0} → (l : List A) → (v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d : A) → length l ≡ 16
+    → get_or (set16 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15) 9 d ≡ v9
+set16_9 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d hl =
+    grind only (get_or-set-ne, get_or-set_same, length-set, hl)
+
+set16_10 : {A : Type 0} → (l : List A) → (v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d : A) → length l ≡ 16
+    → get_or (set16 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15) 10 d ≡ v10
+set16_10 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d hl =
+    grind only (get_or-set-ne, get_or-set_same, length-set, hl)
+
+set16_11 : {A : Type 0} → (l : List A) → (v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d : A) → length l ≡ 16
+    → get_or (set16 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15) 11 d ≡ v11
+set16_11 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d hl =
+    grind only (get_or-set-ne, get_or-set_same, length-set, hl)
+
+set16_12 : {A : Type 0} → (l : List A) → (v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d : A) → length l ≡ 16
+    → get_or (set16 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15) 12 d ≡ v12
+set16_12 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d hl =
+    grind only (get_or-set-ne, get_or-set_same, length-set, hl)
+
+set16_13 : {A : Type 0} → (l : List A) → (v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d : A) → length l ≡ 16
+    → get_or (set16 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15) 13 d ≡ v13
+set16_13 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d hl =
+    grind only (get_or-set-ne, get_or-set_same, length-set, hl)
+
+set16_14 : {A : Type 0} → (l : List A) → (v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d : A) → length l ≡ 16
+    → get_or (set16 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15) 14 d ≡ v14
+set16_14 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d hl =
+    grind only (get_or-set-ne, get_or-set_same, length-set, hl)
+
+set16_15 : {A : Type 0} → (l : List A) → (v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d : A) → length l ≡ 16
+    → get_or (set16 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15) 15 d ≡ v15
+set16_15 l v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 d hl =
+    grind only (get_or-set-ne, get_or-set_same, length-set, hl)
+
+
+wrapped_fits : (x : ℤ) → IsValid (signed size32) (wrapped 32 x)
+wrapped_fits x = grind
+
+bool_cases : (b : Bool) → (b ≡ true) ⊎ (b ≡ false)
+bool_cases true = inl refl
+bool_cases false = inr refl
+
+fits_6 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c1 +ℤ (pos 6)))
+fits_6 c0 c1 c2 c3 = wrapped_fits (c1 +ℤ (pos 6))
+
+fits_7 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c2 +ℤ (pos 7)))
+fits_7 c0 c1 c2 c3 = wrapped_fits (c2 +ℤ (pos 7))
+
+fits_5 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ (neg_ℤ (pos 4)) c0) (wrapped 32 (c1 +ℤ (pos 6))) (wrapped 32 (c2 +ℤ (pos 7))))
+fits_5 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ (neg_ℤ (pos 4)) c0)) [
+      inl hit ↦ rw hit (fits_6 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_7 c0 c1 c2 c3)
+    ]
+
+fits_9 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c0 +ℤ (pos 9)))
+fits_9 c0 c1 c2 c3 = wrapped_fits (c0 +ℤ (pos 9))
+
+fits_10 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c1 +ℤ (pos 10)))
+fits_10 c0 c1 c2 c3 = wrapped_fits (c1 +ℤ (pos 10))
+
+fits_8 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ (neg_ℤ (pos 1)) c3) (wrapped 32 (c0 +ℤ (pos 9))) (wrapped 32 (c1 +ℤ (pos 10))))
+fits_8 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ (neg_ℤ (pos 1)) c3)) [
+      inl hit ↦ rw hit (fits_9 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_10 c0 c1 c2 c3)
+    ]
+
+fits_4 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ c3 (neg_ℤ (pos 5))) (cond (ltb_ℤ (neg_ℤ (pos 4)) c0) (wrapped 32 (c1 +ℤ (pos 6))) (wrapped 32 (c2 +ℤ (pos 7)))) (cond (ltb_ℤ (neg_ℤ (pos 1)) c3) (wrapped 32 (c0 +ℤ (pos 9))) (wrapped 32 (c1 +ℤ (pos 10)))))
+fits_4 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ c3 (neg_ℤ (pos 5)))) [
+      inl hit ↦ rw hit (fits_5 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_8 c0 c1 c2 c3)
+    ]
+
+fits_13 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c0 +ℤ (pos 2)))
+fits_13 c0 c1 c2 c3 = wrapped_fits (c0 +ℤ (pos 2))
+
+fits_14 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c1 +ℤ (pos 3)))
+fits_14 c0 c1 c2 c3 = wrapped_fits (c1 +ℤ (pos 3))
+
+fits_12 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ (pos 3) c3) (wrapped 32 (c0 +ℤ (pos 2))) (wrapped 32 (c1 +ℤ (pos 3))))
+fits_12 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ (pos 3) c3)) [
+      inl hit ↦ rw hit (fits_13 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_14 c0 c1 c2 c3)
+    ]
+
+fits_16 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c3 +ℤ (pos 5)))
+fits_16 c0 c1 c2 c3 = wrapped_fits (c3 +ℤ (pos 5))
+
+fits_17 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 ((wrapped 32 (c0 +ℤ (pos 6))) -ℤ (pos 7)))
+fits_17 c0 c1 c2 c3 = wrapped_fits ((wrapped 32 (c0 +ℤ (pos 6))) -ℤ (pos 7))
+
+fits_15 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ (pos 6) c2) (wrapped 32 (c3 +ℤ (pos 5))) (wrapped 32 ((wrapped 32 (c0 +ℤ (pos 6))) -ℤ (pos 7))))
+fits_15 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ (pos 6) c2)) [
+      inl hit ↦ rw hit (fits_16 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_17 c0 c1 c2 c3)
+    ]
+
+fits_11 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ c2 (pos 2)) (cond (ltb_ℤ (pos 3) c3) (wrapped 32 (c0 +ℤ (pos 2))) (wrapped 32 (c1 +ℤ (pos 3)))) (cond (ltb_ℤ (pos 6) c2) (wrapped 32 (c3 +ℤ (pos 5))) (wrapped 32 ((wrapped 32 (c0 +ℤ (pos 6))) -ℤ (pos 7)))))
+fits_11 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ c2 (pos 2))) [
+      inl hit ↦ rw hit (fits_12 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_15 c0 c1 c2 c3)
+    ]
+
+fits_3 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ (neg_ℤ (pos 6)) c2) (cond (ltb_ℤ c3 (neg_ℤ (pos 5))) (cond (ltb_ℤ (neg_ℤ (pos 4)) c0) (wrapped 32 (c1 +ℤ (pos 6))) (wrapped 32 (c2 +ℤ (pos 7)))) (cond (ltb_ℤ (neg_ℤ (pos 1)) c3) (wrapped 32 (c0 +ℤ (pos 9))) (wrapped 32 (c1 +ℤ (pos 10))))) (cond (ltb_ℤ c2 (pos 2)) (cond (ltb_ℤ (pos 3) c3) (wrapped 32 (c0 +ℤ (pos 2))) (wrapped 32 (c1 +ℤ (pos 3)))) (cond (ltb_ℤ (pos 6) c2) (wrapped 32 (c3 +ℤ (pos 5))) (wrapped 32 ((wrapped 32 (c0 +ℤ (pos 6))) -ℤ (pos 7))))))
+fits_3 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ (neg_ℤ (pos 6)) c2)) [
+      inl hit ↦ rw hit (fits_4 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_11 c0 c1 c2 c3)
+    ]
+
+fits_21 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c0 +ℤ (pos 10)))
+fits_21 c0 c1 c2 c3 = wrapped_fits (c0 +ℤ (pos 10))
+
+fits_22 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c1 +ℤ (pos 11)))
+fits_22 c0 c1 c2 c3 = wrapped_fits (c1 +ℤ (pos 11))
+
+fits_20 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ (neg_ℤ (pos 6)) c3) (wrapped 32 (c0 +ℤ (pos 10))) (wrapped 32 (c1 +ℤ (pos 11))))
+fits_20 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ (neg_ℤ (pos 6)) c3)) [
+      inl hit ↦ rw hit (fits_21 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_22 c0 c1 c2 c3)
+    ]
+
+fits_24 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c3 +ℤ (pos 2)))
+fits_24 c0 c1 c2 c3 = wrapped_fits (c3 +ℤ (pos 2))
+
+fits_25 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 ((wrapped 32 (c0 +ℤ (pos 3))) -ℤ (pos 4)))
+fits_25 c0 c1 c2 c3 = wrapped_fits ((wrapped 32 (c0 +ℤ (pos 3))) -ℤ (pos 4))
+
+fits_23 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ (neg_ℤ (pos 3)) c2) (wrapped 32 (c3 +ℤ (pos 2))) (wrapped 32 ((wrapped 32 (c0 +ℤ (pos 3))) -ℤ (pos 4))))
+fits_23 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ (neg_ℤ (pos 3)) c2)) [
+      inl hit ↦ rw hit (fits_24 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_25 c0 c1 c2 c3)
+    ]
+
+fits_19 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ c2 (neg_ℤ (pos 7))) (cond (ltb_ℤ (neg_ℤ (pos 6)) c3) (wrapped 32 (c0 +ℤ (pos 10))) (wrapped 32 (c1 +ℤ (pos 11)))) (cond (ltb_ℤ (neg_ℤ (pos 3)) c2) (wrapped 32 (c3 +ℤ (pos 2))) (wrapped 32 ((wrapped 32 (c0 +ℤ (pos 3))) -ℤ (pos 4)))))
+fits_19 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ c2 (neg_ℤ (pos 7)))) [
+      inl hit ↦ rw hit (fits_20 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_23 c0 c1 c2 c3)
+    ]
+
+fits_28 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c3 +ℤ (pos 6)))
+fits_28 c0 c1 c2 c3 = wrapped_fits (c3 +ℤ (pos 6))
+
+fits_29 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c0 +ℤ (pos 7)))
+fits_29 c0 c1 c2 c3 = wrapped_fits (c0 +ℤ (pos 7))
+
+fits_27 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ (pos 1) c2) (wrapped 32 (c3 +ℤ (pos 6))) (wrapped 32 (c0 +ℤ (pos 7))))
+fits_27 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ (pos 1) c2)) [
+      inl hit ↦ rw hit (fits_28 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_29 c0 c1 c2 c3)
+    ]
+
+fits_31 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c2 +ℤ (pos 9)))
+fits_31 c0 c1 c2 c3 = wrapped_fits (c2 +ℤ (pos 9))
+
+fits_32 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 ((wrapped 32 (c3 +ℤ (pos 10))) -ℤ (pos 11)))
+fits_32 c0 c1 c2 c3 = wrapped_fits ((wrapped 32 (c3 +ℤ (pos 10))) -ℤ (pos 11))
+
+fits_30 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ (pos 4) c1) (wrapped 32 (c2 +ℤ (pos 9))) (wrapped 32 ((wrapped 32 (c3 +ℤ (pos 10))) -ℤ (pos 11))))
+fits_30 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ (pos 4) c1)) [
+      inl hit ↦ rw hit (fits_31 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_32 c0 c1 c2 c3)
+    ]
+
+fits_26 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ c1 (pos 0)) (cond (ltb_ℤ (pos 1) c2) (wrapped 32 (c3 +ℤ (pos 6))) (wrapped 32 (c0 +ℤ (pos 7)))) (cond (ltb_ℤ (pos 4) c1) (wrapped 32 (c2 +ℤ (pos 9))) (wrapped 32 ((wrapped 32 (c3 +ℤ (pos 10))) -ℤ (pos 11)))))
+fits_26 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ c1 (pos 0))) [
+      inl hit ↦ rw hit (fits_27 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_30 c0 c1 c2 c3)
+    ]
+
+fits_18 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ (neg_ℤ (pos 8)) c1) (cond (ltb_ℤ c2 (neg_ℤ (pos 7))) (cond (ltb_ℤ (neg_ℤ (pos 6)) c3) (wrapped 32 (c0 +ℤ (pos 10))) (wrapped 32 (c1 +ℤ (pos 11)))) (cond (ltb_ℤ (neg_ℤ (pos 3)) c2) (wrapped 32 (c3 +ℤ (pos 2))) (wrapped 32 ((wrapped 32 (c0 +ℤ (pos 3))) -ℤ (pos 4))))) (cond (ltb_ℤ c1 (pos 0)) (cond (ltb_ℤ (pos 1) c2) (wrapped 32 (c3 +ℤ (pos 6))) (wrapped 32 (c0 +ℤ (pos 7)))) (cond (ltb_ℤ (pos 4) c1) (wrapped 32 (c2 +ℤ (pos 9))) (wrapped 32 ((wrapped 32 (c3 +ℤ (pos 10))) -ℤ (pos 11))))))
+fits_18 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ (neg_ℤ (pos 8)) c1)) [
+      inl hit ↦ rw hit (fits_19 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_26 c0 c1 c2 c3)
+    ]
+
+fits_2 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ c1 (neg_ℤ (pos 7))) (cond (ltb_ℤ (neg_ℤ (pos 6)) c2) (cond (ltb_ℤ c3 (neg_ℤ (pos 5))) (cond (ltb_ℤ (neg_ℤ (pos 4)) c0) (wrapped 32 (c1 +ℤ (pos 6))) (wrapped 32 (c2 +ℤ (pos 7)))) (cond (ltb_ℤ (neg_ℤ (pos 1)) c3) (wrapped 32 (c0 +ℤ (pos 9))) (wrapped 32 (c1 +ℤ (pos 10))))) (cond (ltb_ℤ c2 (pos 2)) (cond (ltb_ℤ (pos 3) c3) (wrapped 32 (c0 +ℤ (pos 2))) (wrapped 32 (c1 +ℤ (pos 3)))) (cond (ltb_ℤ (pos 6) c2) (wrapped 32 (c3 +ℤ (pos 5))) (wrapped 32 ((wrapped 32 (c0 +ℤ (pos 6))) -ℤ (pos 7)))))) (cond (ltb_ℤ (neg_ℤ (pos 8)) c1) (cond (ltb_ℤ c2 (neg_ℤ (pos 7))) (cond (ltb_ℤ (neg_ℤ (pos 6)) c3) (wrapped 32 (c0 +ℤ (pos 10))) (wrapped 32 (c1 +ℤ (pos 11)))) (cond (ltb_ℤ (neg_ℤ (pos 3)) c2) (wrapped 32 (c3 +ℤ (pos 2))) (wrapped 32 ((wrapped 32 (c0 +ℤ (pos 3))) -ℤ (pos 4))))) (cond (ltb_ℤ c1 (pos 0)) (cond (ltb_ℤ (pos 1) c2) (wrapped 32 (c3 +ℤ (pos 6))) (wrapped 32 (c0 +ℤ (pos 7)))) (cond (ltb_ℤ (pos 4) c1) (wrapped 32 (c2 +ℤ (pos 9))) (wrapped 32 ((wrapped 32 (c3 +ℤ (pos 10))) -ℤ (pos 11)))))))
+fits_2 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ c1 (neg_ℤ (pos 7)))) [
+      inl hit ↦ rw hit (fits_3 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_18 c0 c1 c2 c3)
+    ]
+
+fits_37 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c0 +ℤ (pos 4)))
+fits_37 c0 c1 c2 c3 = wrapped_fits (c0 +ℤ (pos 4))
+
+fits_38 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c1 +ℤ (pos 5)))
+fits_38 c0 c1 c2 c3 = wrapped_fits (c1 +ℤ (pos 5))
+
+fits_36 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ (neg_ℤ (pos 7)) c3) (wrapped 32 (c0 +ℤ (pos 4))) (wrapped 32 (c1 +ℤ (pos 5))))
+fits_36 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ (neg_ℤ (pos 7)) c3)) [
+      inl hit ↦ rw hit (fits_37 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_38 c0 c1 c2 c3)
+    ]
+
+fits_40 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c3 +ℤ (pos 7)))
+fits_40 c0 c1 c2 c3 = wrapped_fits (c3 +ℤ (pos 7))
+
+fits_41 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c0 +ℤ (pos 8)))
+fits_41 c0 c1 c2 c3 = wrapped_fits (c0 +ℤ (pos 8))
+
+fits_39 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ (neg_ℤ (pos 4)) c2) (wrapped 32 (c3 +ℤ (pos 7))) (wrapped 32 (c0 +ℤ (pos 8))))
+fits_39 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ (neg_ℤ (pos 4)) c2)) [
+      inl hit ↦ rw hit (fits_40 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_41 c0 c1 c2 c3)
+    ]
+
+fits_35 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ c2 (neg_ℤ (pos 8))) (cond (ltb_ℤ (neg_ℤ (pos 7)) c3) (wrapped 32 (c0 +ℤ (pos 4))) (wrapped 32 (c1 +ℤ (pos 5)))) (cond (ltb_ℤ (neg_ℤ (pos 4)) c2) (wrapped 32 (c3 +ℤ (pos 7))) (wrapped 32 (c0 +ℤ (pos 8)))))
+fits_35 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ c2 (neg_ℤ (pos 8)))) [
+      inl hit ↦ rw hit (fits_36 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_39 c0 c1 c2 c3)
+    ]
+
+fits_44 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c3 +ℤ (pos 11)))
+fits_44 c0 c1 c2 c3 = wrapped_fits (c3 +ℤ (pos 11))
+
+fits_45 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c0 +ℤ (pos 1)))
+fits_45 c0 c1 c2 c3 = wrapped_fits (c0 +ℤ (pos 1))
+
+fits_43 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ (pos 0) c2) (wrapped 32 (c3 +ℤ (pos 11))) (wrapped 32 (c0 +ℤ (pos 1))))
+fits_43 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ (pos 0) c2)) [
+      inl hit ↦ rw hit (fits_44 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_45 c0 c1 c2 c3)
+    ]
+
+fits_47 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c2 +ℤ (pos 3)))
+fits_47 c0 c1 c2 c3 = wrapped_fits (c2 +ℤ (pos 3))
+
+fits_48 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 ((wrapped 32 (c3 +ℤ (pos 4))) -ℤ (pos 5)))
+fits_48 c0 c1 c2 c3 = wrapped_fits ((wrapped 32 (c3 +ℤ (pos 4))) -ℤ (pos 5))
+
+fits_46 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ (pos 3) c1) (wrapped 32 (c2 +ℤ (pos 3))) (wrapped 32 ((wrapped 32 (c3 +ℤ (pos 4))) -ℤ (pos 5))))
+fits_46 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ (pos 3) c1)) [
+      inl hit ↦ rw hit (fits_47 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_48 c0 c1 c2 c3)
+    ]
+
+fits_42 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ c1 (neg_ℤ (pos 1))) (cond (ltb_ℤ (pos 0) c2) (wrapped 32 (c3 +ℤ (pos 11))) (wrapped 32 (c0 +ℤ (pos 1)))) (cond (ltb_ℤ (pos 3) c1) (wrapped 32 (c2 +ℤ (pos 3))) (wrapped 32 ((wrapped 32 (c3 +ℤ (pos 4))) -ℤ (pos 5)))))
+fits_42 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ c1 (neg_ℤ (pos 1)))) [
+      inl hit ↦ rw hit (fits_43 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_46 c0 c1 c2 c3)
+    ]
+
+fits_34 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ (pos 8) c1) (cond (ltb_ℤ c2 (neg_ℤ (pos 8))) (cond (ltb_ℤ (neg_ℤ (pos 7)) c3) (wrapped 32 (c0 +ℤ (pos 4))) (wrapped 32 (c1 +ℤ (pos 5)))) (cond (ltb_ℤ (neg_ℤ (pos 4)) c2) (wrapped 32 (c3 +ℤ (pos 7))) (wrapped 32 (c0 +ℤ (pos 8))))) (cond (ltb_ℤ c1 (neg_ℤ (pos 1))) (cond (ltb_ℤ (pos 0) c2) (wrapped 32 (c3 +ℤ (pos 11))) (wrapped 32 (c0 +ℤ (pos 1)))) (cond (ltb_ℤ (pos 3) c1) (wrapped 32 (c2 +ℤ (pos 3))) (wrapped 32 ((wrapped 32 (c3 +ℤ (pos 4))) -ℤ (pos 5))))))
+fits_34 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ (pos 8) c1)) [
+      inl hit ↦ rw hit (fits_35 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_42 c0 c1 c2 c3)
+    ]
+
+fits_52 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c3 +ℤ (pos 8)))
+fits_52 c0 c1 c2 c3 = wrapped_fits (c3 +ℤ (pos 8))
+
+fits_53 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c0 +ℤ (pos 9)))
+fits_53 c0 c1 c2 c3 = wrapped_fits (c0 +ℤ (pos 9))
+
+fits_51 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ (pos 8) c2) (wrapped 32 (c3 +ℤ (pos 8))) (wrapped 32 (c0 +ℤ (pos 9))))
+fits_51 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ (pos 8) c2)) [
+      inl hit ↦ rw hit (fits_52 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_53 c0 c1 c2 c3)
+    ]
+
+fits_55 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c2 +ℤ (pos 11)))
+fits_55 c0 c1 c2 c3 = wrapped_fits (c2 +ℤ (pos 11))
+
+fits_56 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 ((wrapped 32 (c3 +ℤ (pos 1))) -ℤ (pos 2)))
+fits_56 c0 c1 c2 c3 = wrapped_fits ((wrapped 32 (c3 +ℤ (pos 1))) -ℤ (pos 2))
+
+fits_54 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ (neg_ℤ (pos 6)) c1) (wrapped 32 (c2 +ℤ (pos 11))) (wrapped 32 ((wrapped 32 (c3 +ℤ (pos 1))) -ℤ (pos 2))))
+fits_54 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ (neg_ℤ (pos 6)) c1)) [
+      inl hit ↦ rw hit (fits_55 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_56 c0 c1 c2 c3)
+    ]
+
+fits_50 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ c1 (pos 7)) (cond (ltb_ℤ (pos 8) c2) (wrapped 32 (c3 +ℤ (pos 8))) (wrapped 32 (c0 +ℤ (pos 9)))) (cond (ltb_ℤ (neg_ℤ (pos 6)) c1) (wrapped 32 (c2 +ℤ (pos 11))) (wrapped 32 ((wrapped 32 (c3 +ℤ (pos 1))) -ℤ (pos 2)))))
+fits_50 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ c1 (pos 7))) [
+      inl hit ↦ rw hit (fits_51 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_54 c0 c1 c2 c3)
+    ]
+
+fits_59 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c2 +ℤ (pos 4)))
+fits_59 c0 c1 c2 c3 = wrapped_fits (c2 +ℤ (pos 4))
+
+fits_60 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c3 +ℤ (pos 5)))
+fits_60 c0 c1 c2 c3 = wrapped_fits (c3 +ℤ (pos 5))
+
+fits_58 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ (neg_ℤ (pos 2)) c1) (wrapped 32 (c2 +ℤ (pos 4))) (wrapped 32 (c3 +ℤ (pos 5))))
+fits_58 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ (neg_ℤ (pos 2)) c1)) [
+      inl hit ↦ rw hit (fits_59 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_60 c0 c1 c2 c3)
+    ]
+
+fits_62 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 (c1 +ℤ (pos 7)))
+fits_62 c0 c1 c2 c3 = wrapped_fits (c1 +ℤ (pos 7))
+
+fits_63 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (wrapped 32 ((wrapped 32 (c2 +ℤ (pos 8))) -ℤ (pos 9)))
+fits_63 c0 c1 c2 c3 = wrapped_fits ((wrapped 32 (c2 +ℤ (pos 8))) -ℤ (pos 9))
+
+fits_61 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ (pos 1) c0) (wrapped 32 (c1 +ℤ (pos 7))) (wrapped 32 ((wrapped 32 (c2 +ℤ (pos 8))) -ℤ (pos 9))))
+fits_61 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ (pos 1) c0)) [
+      inl hit ↦ rw hit (fits_62 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_63 c0 c1 c2 c3)
+    ]
+
+fits_57 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ c0 (neg_ℤ (pos 3))) (cond (ltb_ℤ (neg_ℤ (pos 2)) c1) (wrapped 32 (c2 +ℤ (pos 4))) (wrapped 32 (c3 +ℤ (pos 5)))) (cond (ltb_ℤ (pos 1) c0) (wrapped 32 (c1 +ℤ (pos 7))) (wrapped 32 ((wrapped 32 (c2 +ℤ (pos 8))) -ℤ (pos 9)))))
+fits_57 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ c0 (neg_ℤ (pos 3)))) [
+      inl hit ↦ rw hit (fits_58 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_61 c0 c1 c2 c3)
+    ]
+
+fits_49 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ (pos 6) c0) (cond (ltb_ℤ c1 (pos 7)) (cond (ltb_ℤ (pos 8) c2) (wrapped 32 (c3 +ℤ (pos 8))) (wrapped 32 (c0 +ℤ (pos 9)))) (cond (ltb_ℤ (neg_ℤ (pos 6)) c1) (wrapped 32 (c2 +ℤ (pos 11))) (wrapped 32 ((wrapped 32 (c3 +ℤ (pos 1))) -ℤ (pos 2))))) (cond (ltb_ℤ c0 (neg_ℤ (pos 3))) (cond (ltb_ℤ (neg_ℤ (pos 2)) c1) (wrapped 32 (c2 +ℤ (pos 4))) (wrapped 32 (c3 +ℤ (pos 5)))) (cond (ltb_ℤ (pos 1) c0) (wrapped 32 (c1 +ℤ (pos 7))) (wrapped 32 ((wrapped 32 (c2 +ℤ (pos 8))) -ℤ (pos 9))))))
+fits_49 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ (pos 6) c0)) [
+      inl hit ↦ rw hit (fits_50 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_57 c0 c1 c2 c3)
+    ]
+
+fits_33 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ c0 (pos 7)) (cond (ltb_ℤ (pos 8) c1) (cond (ltb_ℤ c2 (neg_ℤ (pos 8))) (cond (ltb_ℤ (neg_ℤ (pos 7)) c3) (wrapped 32 (c0 +ℤ (pos 4))) (wrapped 32 (c1 +ℤ (pos 5)))) (cond (ltb_ℤ (neg_ℤ (pos 4)) c2) (wrapped 32 (c3 +ℤ (pos 7))) (wrapped 32 (c0 +ℤ (pos 8))))) (cond (ltb_ℤ c1 (neg_ℤ (pos 1))) (cond (ltb_ℤ (pos 0) c2) (wrapped 32 (c3 +ℤ (pos 11))) (wrapped 32 (c0 +ℤ (pos 1)))) (cond (ltb_ℤ (pos 3) c1) (wrapped 32 (c2 +ℤ (pos 3))) (wrapped 32 ((wrapped 32 (c3 +ℤ (pos 4))) -ℤ (pos 5)))))) (cond (ltb_ℤ (pos 6) c0) (cond (ltb_ℤ c1 (pos 7)) (cond (ltb_ℤ (pos 8) c2) (wrapped 32 (c3 +ℤ (pos 8))) (wrapped 32 (c0 +ℤ (pos 9)))) (cond (ltb_ℤ (neg_ℤ (pos 6)) c1) (wrapped 32 (c2 +ℤ (pos 11))) (wrapped 32 ((wrapped 32 (c3 +ℤ (pos 1))) -ℤ (pos 2))))) (cond (ltb_ℤ c0 (neg_ℤ (pos 3))) (cond (ltb_ℤ (neg_ℤ (pos 2)) c1) (wrapped 32 (c2 +ℤ (pos 4))) (wrapped 32 (c3 +ℤ (pos 5)))) (cond (ltb_ℤ (pos 1) c0) (wrapped 32 (c1 +ℤ (pos 7))) (wrapped 32 ((wrapped 32 (c2 +ℤ (pos 8))) -ℤ (pos 9)))))))
+fits_33 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ c0 (pos 7))) [
+      inl hit ↦ rw hit (fits_34 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_49 c0 c1 c2 c3)
+    ]
+
+fits_1 : (c0 c1 c2 c3 : ℤ) → IsValid (signed size32) (cond (ltb_ℤ (neg_ℤ (pos 8)) c0) (cond (ltb_ℤ c1 (neg_ℤ (pos 7))) (cond (ltb_ℤ (neg_ℤ (pos 6)) c2) (cond (ltb_ℤ c3 (neg_ℤ (pos 5))) (cond (ltb_ℤ (neg_ℤ (pos 4)) c0) (wrapped 32 (c1 +ℤ (pos 6))) (wrapped 32 (c2 +ℤ (pos 7)))) (cond (ltb_ℤ (neg_ℤ (pos 1)) c3) (wrapped 32 (c0 +ℤ (pos 9))) (wrapped 32 (c1 +ℤ (pos 10))))) (cond (ltb_ℤ c2 (pos 2)) (cond (ltb_ℤ (pos 3) c3) (wrapped 32 (c0 +ℤ (pos 2))) (wrapped 32 (c1 +ℤ (pos 3)))) (cond (ltb_ℤ (pos 6) c2) (wrapped 32 (c3 +ℤ (pos 5))) (wrapped 32 ((wrapped 32 (c0 +ℤ (pos 6))) -ℤ (pos 7)))))) (cond (ltb_ℤ (neg_ℤ (pos 8)) c1) (cond (ltb_ℤ c2 (neg_ℤ (pos 7))) (cond (ltb_ℤ (neg_ℤ (pos 6)) c3) (wrapped 32 (c0 +ℤ (pos 10))) (wrapped 32 (c1 +ℤ (pos 11)))) (cond (ltb_ℤ (neg_ℤ (pos 3)) c2) (wrapped 32 (c3 +ℤ (pos 2))) (wrapped 32 ((wrapped 32 (c0 +ℤ (pos 3))) -ℤ (pos 4))))) (cond (ltb_ℤ c1 (pos 0)) (cond (ltb_ℤ (pos 1) c2) (wrapped 32 (c3 +ℤ (pos 6))) (wrapped 32 (c0 +ℤ (pos 7)))) (cond (ltb_ℤ (pos 4) c1) (wrapped 32 (c2 +ℤ (pos 9))) (wrapped 32 ((wrapped 32 (c3 +ℤ (pos 10))) -ℤ (pos 11))))))) (cond (ltb_ℤ c0 (pos 7)) (cond (ltb_ℤ (pos 8) c1) (cond (ltb_ℤ c2 (neg_ℤ (pos 8))) (cond (ltb_ℤ (neg_ℤ (pos 7)) c3) (wrapped 32 (c0 +ℤ (pos 4))) (wrapped 32 (c1 +ℤ (pos 5)))) (cond (ltb_ℤ (neg_ℤ (pos 4)) c2) (wrapped 32 (c3 +ℤ (pos 7))) (wrapped 32 (c0 +ℤ (pos 8))))) (cond (ltb_ℤ c1 (neg_ℤ (pos 1))) (cond (ltb_ℤ (pos 0) c2) (wrapped 32 (c3 +ℤ (pos 11))) (wrapped 32 (c0 +ℤ (pos 1)))) (cond (ltb_ℤ (pos 3) c1) (wrapped 32 (c2 +ℤ (pos 3))) (wrapped 32 ((wrapped 32 (c3 +ℤ (pos 4))) -ℤ (pos 5)))))) (cond (ltb_ℤ (pos 6) c0) (cond (ltb_ℤ c1 (pos 7)) (cond (ltb_ℤ (pos 8) c2) (wrapped 32 (c3 +ℤ (pos 8))) (wrapped 32 (c0 +ℤ (pos 9)))) (cond (ltb_ℤ (neg_ℤ (pos 6)) c1) (wrapped 32 (c2 +ℤ (pos 11))) (wrapped 32 ((wrapped 32 (c3 +ℤ (pos 1))) -ℤ (pos 2))))) (cond (ltb_ℤ c0 (neg_ℤ (pos 3))) (cond (ltb_ℤ (neg_ℤ (pos 2)) c1) (wrapped 32 (c2 +ℤ (pos 4))) (wrapped 32 (c3 +ℤ (pos 5)))) (cond (ltb_ℤ (pos 1) c0) (wrapped 32 (c1 +ℤ (pos 7))) (wrapped 32 ((wrapped 32 (c2 +ℤ (pos 8))) -ℤ (pos 9))))))))
+fits_1 c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ (neg_ℤ (pos 8)) c0)) [
+      inl hit ↦ rw hit (fits_2 c0 c1 c2 c3)
+    | inr miss ↦ rw miss (fits_33 c0 c1 c2 c3)
+    ]
+
+pub s2_row-returns {𝓁} : s2_row-returns-goal {𝓁}
+unfolding s2_row
+s2_row-returns = λ way. grind default_tactic
+
+
+pub s2_batch-loop-i-init {𝓁} : s2_batch-loop-i-init-goal {𝓁}
+s2_batch-loop-i-init known = grind default_tactic
+
+pub s2_batch-loop-i-preserved {𝓁} : s2_batch-loop-i-preserved-goal {𝓁}
+unfolding lane
+s2_batch-loop-i-preserved known =
+  let (bound, rows) = known.loop-i.invariant in
+  let same_n : known.len-n.result ≡ length known.args.out.old = known.len-n.ensures.value in
+  let next_le : known.loop-i.i + 1 ≤ length known.args.out.old =
+    omega (bound, known.loop-i-test.is, same_n) in
+  ( next_le
+  , λ k hk.
+      let earlier : k < known.loop-i.i ⊎ k ≡ known.loop-i.i = grind only (hk) in
+      elim earlier [
+        inl earlier_row ↦
+          let old_row = rows k earlier_row in
+          grind only (old_row, earlier_row, get_or-set-ne)
+      | inr same ↦
+          let c0_eq = get_or_of_some known.args.c0.now known.loop-i.i known.element-c0.value (pos 0) known.element-c0.is in
+          let c1_eq = get_or_of_some known.args.c1.now known.loop-i.i known.element-c1.value (pos 0) known.element-c1.is in
+          let c2_eq = get_or_of_some known.args.c2.now known.loop-i.i known.element-c2.value (pos 0) known.element-c2.is in
+          let c3_eq = get_or_of_some known.args.c3.now known.loop-i.i known.element-c3.value (pos 0) known.element-c3.is in
+          rw same (grind (
+              c0_eq, c1_eq, c2_eq, c3_eq,
+              known.s2_row-out.ensures.value,
+              get_or-set_same
+            ))
+      ]
+  )
+
+pub s2_batch-loop-i-smaller {𝓁} : s2_batch-loop-i-smaller-goal {𝓁}
+s2_batch-loop-i-smaller known = grind (length-set, known.loop-i.out-keeps_length, known.loop-i-test.is, known.loop-i.invariant.0, known.len-n.ensures.value)
+
+pub s2_batch-returns {𝓁} : s2_batch-returns-goal {𝓁}
+unfolding s2_batch_post lane
+s2_batch-returns known = λ k hk.
+  let (bound, rows) = known.loop-i.invariant in
+  let same_n : known.len-n.result ≡ length known.args.out.old = known.len-n.ensures.value in
+  let done : length known.args.out.old ≤ known.loop-i.i = rw (sym same_n) known.loop-i-test.is in
+  let same : known.loop-i.i ≡ length known.args.out.old = grind only (bound, done) in
+  let in_old : k < length known.args.out.old = rw (sym known.ranges.out-last_length) hk in
+  rw known.end-out (rows k (rw same in_old))
+
+pub s2_batch-check_bound-allowed {𝓁} : s2_batch-check_bound-allowed-goal {𝓁}
+s2_batch-check_bound-allowed known = grind (known.requires, known.loop-i-test.is, known.loop-i.invariant.0)
+pub s2_batch-check_bound-2-allowed {𝓁} : s2_batch-check_bound-2-allowed-goal {𝓁}
+s2_batch-check_bound-2-allowed known = grind (known.requires, known.loop-i-test.is, known.loop-i.invariant.0)
+pub s2_batch-check_bound-3-allowed {𝓁} : s2_batch-check_bound-3-allowed-goal {𝓁}
+s2_batch-check_bound-3-allowed known = grind (known.requires, known.loop-i-test.is, known.loop-i.invariant.0)
+pub s2_batch-check_bound-4-allowed {𝓁} : s2_batch-check_bound-4-allowed-goal {𝓁}
+s2_batch-check_bound-4-allowed known = grind (known.requires, known.loop-i-test.is, known.loop-i.invariant.0)
+pub s2_batch-check_bound-5-allowed {𝓁} : s2_batch-check_bound-5-allowed-goal {𝓁}
+s2_batch-check_bound-5-allowed known = grind (known.loop-i-test.is, known.loop-i.out-keeps_length, known.loop-i.invariant.0)
+pub s2_batch-add-i-allowed {𝓁} : s2_batch-add-i-allowed-goal {𝓁}
+s2_batch-add-i-allowed known = grind (known.loop-i-test.is, known.ranges.out-length)
+
+pub main-loop-i-init {𝓁} : main-loop-i-init-goal {𝓁}
+main-loop-i-init known = grind default_tactic
+pub main-loop-i-preserved {𝓁} : main-loop-i-preserved-goal {𝓁}
+main-loop-i-preserved known = grind default_tactic
+pub main-loop-i-2-init {𝓁} : main-loop-i-2-init-goal {𝓁}
+main-loop-i-2-init known = grind default_tactic
+pub main-loop-i-2-preserved {𝓁} : main-loop-i-2-preserved-goal {𝓁}
+main-loop-i-2-preserved known = grind default_tactic
+pub main-s2_batch-requires {𝓁} : main-s2_batch-requires-goal {𝓁}
+main-s2_batch-requires known = grind default_tactic
+
+unfoldable bits_at : List ℤ → ℕ → ℕ
+bits_at xs i = modulo (get_or xs i (pos 0)) (2 ^ 32)
+
+unfoldable m_1 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_1 c0 c1 c2 c3 off = (joined size32 16 λ _. 4294967288)
+
+unfoldable m_2 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_2 c0 c1 c2 c3 off = (joined size32 16 λ _. 9)
+
+unfoldable m_3 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_3 c0 c1 c2 c3 off = (joined size32 16 λ _. 8)
+
+unfoldable m_4 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_4 c0 c1 c2 c3 off = (joined size32 16 λ _. 4294967295)
+
+unfoldable m_5 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_5 c0 c1 c2 c3 off = (joined size32 16 λ _. 3)
+
+unfoldable m_6 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_6 c0 c1 c2 c3 off = (joined size32 16 λ _. 0)
+
+unfoldable m_7 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_7 c0 c1 c2 c3 off = (joined size32 16 λ _. 11)
+
+unfoldable m_8 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_8 c0 c1 c2 c3 off = (joined size32 16 λ _. 4294967292)
+
+unfoldable m_9 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_9 c0 c1 c2 c3 off = (joined size32 16 λ _. 7)
+
+unfoldable m_10 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_10 c0 c1 c2 c3 off = (joined size32 16 λ _. 4294967289)
+
+unfoldable m_11 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_11 c0 c1 c2 c3 off = (joined size32 16 λ _. 5)
+
+unfoldable m_12 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_12 c0 c1 c2 c3 off = (joined size32 16 λ _. 4)
+
+unfoldable m_13 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_13 c0 c1 c2 c3 off = (joined size32 16 λ _. 4294967293)
+
+unfoldable m_14 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_14 c0 c1 c2 c3 off = (joined size32 16 λ _. 2)
+
+unfoldable m_15 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_15 c0 c1 c2 c3 off = (joined size32 16 λ _. 4294967290)
+
+unfoldable m_16 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_16 c0 c1 c2 c3 off = (joined size32 16 λ _. 10)
+
+unfoldable m_17 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_17 c0 c1 c2 c3 off = (joined size32 16 λ _. 4294967291)
+
+unfoldable m_18 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_18 c0 c1 c2 c3 off = (joined size32 16 λ _. 6)
+
+unfoldable m_19 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_19 c0 c1 c2 c3 off = (loaded size32 off 16 (bits_at c0))
+
+unfoldable m_20 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_20 c0 c1 c2 c3 off = (loaded size32 off 16 (bits_at c1))
+
+unfoldable m_21 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_21 c0 c1 c2 c3 off = (loaded size32 off 16 (bits_at c2))
+
+unfoldable m_22 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_22 c0 c1 c2 c3 off = (loaded size32 off 16 (bits_at c3))
+
+unfoldable m_23 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_23 c0 c1 c2 c3 off = (with_bits 16 λ j. is_in_order after true size32 (machine_lane size32 j (m_19 c0 c1 c2 c3 off)) (machine_lane size32 j (m_1 c0 c1 c2 c3 off)))
+
+unfoldable m_24 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_24 c0 c1 c2 c3 off = (joined size32 16 λ j. on_integers sum size32 (machine_lane size32 j (m_19 c0 c1 c2 c3 off)) (machine_lane size32 j (m_2 c0 c1 c2 c3 off)))
+
+unfoldable m_25 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_25 c0 c1 c2 c3 off = (with_bits 16 λ j. is_in_order after true size32 (machine_lane size32 j (m_20 c0 c1 c2 c3 off)) (machine_lane size32 j (m_3 c0 c1 c2 c3 off)))
+
+unfoldable m_26 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_26 c0 c1 c2 c3 off = (with_bits 16 λ j. is_in_order after true size32 (machine_lane size32 j (m_4 c0 c1 c2 c3 off)) (machine_lane size32 j (m_20 c0 c1 c2 c3 off)))
+
+unfoldable m_27 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_27 c0 c1 c2 c3 off = (with_bits 16 λ j. is_in_order after true size32 (machine_lane size32 j (m_20 c0 c1 c2 c3 off)) (machine_lane size32 j (m_5 c0 c1 c2 c3 off)))
+
+unfoldable m_28 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_28 c0 c1 c2 c3 off = (joined size32 16 λ j. on_integers sum size32 (machine_lane size32 j (m_22 c0 c1 c2 c3 off)) (machine_lane size32 j (m_4 c0 c1 c2 c3 off)))
+
+unfoldable m_29 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_29 c0 c1 c2 c3 off = (joined size32 16 λ j. on_integers sum size32 (machine_lane size32 j (m_21 c0 c1 c2 c3 off)) (machine_lane size32 j (m_5 c0 c1 c2 c3 off)))
+
+unfoldable m_30 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_30 c0 c1 c2 c3 off = (joined size32 16 λ j. cond (has_bit (m_27 c0 c1 c2 c3 off) j) (machine_lane size32 j (m_29 c0 c1 c2 c3 off)) (machine_lane size32 j (m_28 c0 c1 c2 c3 off)))
+
+unfoldable m_31 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_31 c0 c1 c2 c3 off = (with_bits 16 λ j. is_in_order after true size32 (machine_lane size32 j (m_21 c0 c1 c2 c3 off)) (machine_lane size32 j (m_6 c0 c1 c2 c3 off)))
+
+unfoldable m_32 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_32 c0 c1 c2 c3 off = (joined size32 16 λ j. on_integers difference size32 (machine_lane size32 j (m_19 c0 c1 c2 c3 off)) (machine_lane size32 j (m_4 c0 c1 c2 c3 off)))
+
+unfoldable m_33 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_33 c0 c1 c2 c3 off = (joined size32 16 λ j. on_integers sum size32 (machine_lane size32 j (m_22 c0 c1 c2 c3 off)) (machine_lane size32 j (m_7 c0 c1 c2 c3 off)))
+
+unfoldable m_34 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_34 c0 c1 c2 c3 off = (joined size32 16 λ j. cond (has_bit (m_31 c0 c1 c2 c3 off) j) (machine_lane size32 j (m_33 c0 c1 c2 c3 off)) (machine_lane size32 j (m_32 c0 c1 c2 c3 off)))
+
+unfoldable m_35 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_35 c0 c1 c2 c3 off = (joined size32 16 λ j. cond (has_bit (m_26 c0 c1 c2 c3 off) j) (machine_lane size32 j (m_34 c0 c1 c2 c3 off)) (machine_lane size32 j (m_30 c0 c1 c2 c3 off)))
+
+unfoldable m_36 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_36 c0 c1 c2 c3 off = (with_bits 16 λ j. is_in_order after true size32 (machine_lane size32 j (m_1 c0 c1 c2 c3 off)) (machine_lane size32 j (m_21 c0 c1 c2 c3 off)))
+
+unfoldable m_37 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_37 c0 c1 c2 c3 off = (with_bits 16 λ j. is_in_order after true size32 (machine_lane size32 j (m_21 c0 c1 c2 c3 off)) (machine_lane size32 j (m_8 c0 c1 c2 c3 off)))
+
+unfoldable m_38 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_38 c0 c1 c2 c3 off = (joined size32 16 λ j. on_integers sum size32 (machine_lane size32 j (m_19 c0 c1 c2 c3 off)) (machine_lane size32 j (m_3 c0 c1 c2 c3 off)))
+
+unfoldable m_39 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_39 c0 c1 c2 c3 off = (joined size32 16 λ j. on_integers sum size32 (machine_lane size32 j (m_22 c0 c1 c2 c3 off)) (machine_lane size32 j (m_9 c0 c1 c2 c3 off)))
+
+unfoldable m_40 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_40 c0 c1 c2 c3 off = (joined size32 16 λ j. cond (has_bit (m_37 c0 c1 c2 c3 off) j) (machine_lane size32 j (m_39 c0 c1 c2 c3 off)) (machine_lane size32 j (m_38 c0 c1 c2 c3 off)))
+
+unfoldable m_41 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_41 c0 c1 c2 c3 off = (with_bits 16 λ j. is_in_order after true size32 (machine_lane size32 j (m_22 c0 c1 c2 c3 off)) (machine_lane size32 j (m_10 c0 c1 c2 c3 off)))
+
+unfoldable m_42 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_42 c0 c1 c2 c3 off = (joined size32 16 λ j. on_integers sum size32 (machine_lane size32 j (m_20 c0 c1 c2 c3 off)) (machine_lane size32 j (m_11 c0 c1 c2 c3 off)))
+
+unfoldable m_43 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_43 c0 c1 c2 c3 off = (joined size32 16 λ j. on_integers sum size32 (machine_lane size32 j (m_19 c0 c1 c2 c3 off)) (machine_lane size32 j (m_12 c0 c1 c2 c3 off)))
+
+unfoldable m_44 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_44 c0 c1 c2 c3 off = (joined size32 16 λ j. cond (has_bit (m_41 c0 c1 c2 c3 off) j) (machine_lane size32 j (m_43 c0 c1 c2 c3 off)) (machine_lane size32 j (m_42 c0 c1 c2 c3 off)))
+
+unfoldable m_45 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_45 c0 c1 c2 c3 off = (joined size32 16 λ j. cond (has_bit (m_36 c0 c1 c2 c3 off) j) (machine_lane size32 j (m_44 c0 c1 c2 c3 off)) (machine_lane size32 j (m_40 c0 c1 c2 c3 off)))
+
+unfoldable m_46 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_46 c0 c1 c2 c3 off = (joined size32 16 λ j. cond (has_bit (m_25 c0 c1 c2 c3 off) j) (machine_lane size32 j (m_45 c0 c1 c2 c3 off)) (machine_lane size32 j (m_35 c0 c1 c2 c3 off)))
+
+unfoldable m_47 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_47 c0 c1 c2 c3 off = (with_bits 16 λ j. is_in_order after true size32 (machine_lane size32 j (m_10 c0 c1 c2 c3 off)) (machine_lane size32 j (m_20 c0 c1 c2 c3 off)))
+
+unfoldable m_48 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_48 c0 c1 c2 c3 off = (with_bits 16 λ j. is_in_order after true size32 (machine_lane size32 j (m_10 c0 c1 c2 c3 off)) (machine_lane size32 j (m_21 c0 c1 c2 c3 off)))
+
+unfoldable m_49 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_49 c0 c1 c2 c3 off = (with_bits 16 λ j. is_in_order after true size32 (machine_lane size32 j (m_21 c0 c1 c2 c3 off)) (machine_lane size32 j (m_13 c0 c1 c2 c3 off)))
+
+unfoldable m_50 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_50 c0 c1 c2 c3 off = (joined size32 16 λ j. on_integers sum size32 (machine_lane size32 j (m_19 c0 c1 c2 c3 off)) (machine_lane size32 j (m_4 c0 c1 c2 c3 off)))
+
+unfoldable m_51 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_51 c0 c1 c2 c3 off = (joined size32 16 λ j. on_integers sum size32 (machine_lane size32 j (m_22 c0 c1 c2 c3 off)) (machine_lane size32 j (m_14 c0 c1 c2 c3 off)))
+
+unfoldable m_52 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_52 c0 c1 c2 c3 off = (joined size32 16 λ j. cond (has_bit (m_49 c0 c1 c2 c3 off) j) (machine_lane size32 j (m_51 c0 c1 c2 c3 off)) (machine_lane size32 j (m_50 c0 c1 c2 c3 off)))
+
+unfoldable m_53 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_53 c0 c1 c2 c3 off = (with_bits 16 λ j. is_in_order after true size32 (machine_lane size32 j (m_22 c0 c1 c2 c3 off)) (machine_lane size32 j (m_15 c0 c1 c2 c3 off)))
+
+unfoldable m_54 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_54 c0 c1 c2 c3 off = (joined size32 16 λ j. on_integers sum size32 (machine_lane size32 j (m_20 c0 c1 c2 c3 off)) (machine_lane size32 j (m_7 c0 c1 c2 c3 off)))
+
+unfoldable m_55 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_55 c0 c1 c2 c3 off = (joined size32 16 λ j. on_integers sum size32 (machine_lane size32 j (m_19 c0 c1 c2 c3 off)) (machine_lane size32 j (m_16 c0 c1 c2 c3 off)))
+
+unfoldable m_56 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_56 c0 c1 c2 c3 off = (joined size32 16 λ j. cond (has_bit (m_53 c0 c1 c2 c3 off) j) (machine_lane size32 j (m_55 c0 c1 c2 c3 off)) (machine_lane size32 j (m_54 c0 c1 c2 c3 off)))
+
+unfoldable m_57 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_57 c0 c1 c2 c3 off = (joined size32 16 λ j. cond (has_bit (m_48 c0 c1 c2 c3 off) j) (machine_lane size32 j (m_56 c0 c1 c2 c3 off)) (machine_lane size32 j (m_52 c0 c1 c2 c3 off)))
+
+unfoldable m_58 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_58 c0 c1 c2 c3 off = (with_bits 16 λ j. is_in_order after true size32 (machine_lane size32 j (m_21 c0 c1 c2 c3 off)) (machine_lane size32 j (m_15 c0 c1 c2 c3 off)))
+
+unfoldable m_59 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_59 c0 c1 c2 c3 off = (with_bits 16 λ j. is_in_order after true size32 (machine_lane size32 j (m_22 c0 c1 c2 c3 off)) (machine_lane size32 j (m_5 c0 c1 c2 c3 off)))
+
+unfoldable m_60 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_60 c0 c1 c2 c3 off = (joined size32 16 λ j. on_integers sum size32 (machine_lane size32 j (m_20 c0 c1 c2 c3 off)) (machine_lane size32 j (m_5 c0 c1 c2 c3 off)))
+
+unfoldable m_61 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_61 c0 c1 c2 c3 off = (joined size32 16 λ j. on_integers sum size32 (machine_lane size32 j (m_19 c0 c1 c2 c3 off)) (machine_lane size32 j (m_14 c0 c1 c2 c3 off)))
+
+unfoldable m_62 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_62 c0 c1 c2 c3 off = (joined size32 16 λ j. cond (has_bit (m_59 c0 c1 c2 c3 off) j) (machine_lane size32 j (m_61 c0 c1 c2 c3 off)) (machine_lane size32 j (m_60 c0 c1 c2 c3 off)))
+
+unfoldable m_63 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_63 c0 c1 c2 c3 off = (with_bits 16 λ j. is_in_order before true size32 (machine_lane size32 j (m_22 c0 c1 c2 c3 off)) (machine_lane size32 j (m_17 c0 c1 c2 c3 off)))
+
+unfoldable m_64 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_64 c0 c1 c2 c3 off = (with_bits 16 λ j. is_negative size32 (machine_lane size32 j (m_22 c0 c1 c2 c3 off)))
+
+unfoldable m_65 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_65 c0 c1 c2 c3 off = (joined size32 16 λ j. on_integers sum size32 (machine_lane size32 j (m_20 c0 c1 c2 c3 off)) (machine_lane size32 j (m_16 c0 c1 c2 c3 off)))
+
+unfoldable m_66 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_66 c0 c1 c2 c3 off = (joined size32 16 λ j. cond (has_bit (m_64 c0 c1 c2 c3 off) j) (machine_lane size32 j (m_65 c0 c1 c2 c3 off)) (machine_lane size32 j (m_24 c0 c1 c2 c3 off)))
+
+unfoldable m_67 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_67 c0 c1 c2 c3 off = (with_bits 16 λ j. is_in_order after true size32 (machine_lane size32 j (m_19 c0 c1 c2 c3 off)) (machine_lane size32 j (m_8 c0 c1 c2 c3 off)))
+
+unfoldable m_68 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_68 c0 c1 c2 c3 off = (joined size32 16 λ j. on_integers sum size32 (machine_lane size32 j (m_21 c0 c1 c2 c3 off)) (machine_lane size32 j (m_9 c0 c1 c2 c3 off)))
+
+unfoldable m_69 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_69 c0 c1 c2 c3 off = (joined size32 16 λ j. on_integers sum size32 (machine_lane size32 j (m_20 c0 c1 c2 c3 off)) (machine_lane size32 j (m_18 c0 c1 c2 c3 off)))
+
+unfoldable m_70 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_70 c0 c1 c2 c3 off = (joined size32 16 λ j. cond (has_bit (m_67 c0 c1 c2 c3 off) j) (machine_lane size32 j (m_69 c0 c1 c2 c3 off)) (machine_lane size32 j (m_68 c0 c1 c2 c3 off)))
+
+unfoldable m_71 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_71 c0 c1 c2 c3 off = (joined size32 16 λ j. cond (has_bit (m_63 c0 c1 c2 c3 off) j) (machine_lane size32 j (m_70 c0 c1 c2 c3 off)) (machine_lane size32 j (m_66 c0 c1 c2 c3 off)))
+
+unfoldable m_72 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_72 c0 c1 c2 c3 off = (joined size32 16 λ j. cond (has_bit (m_58 c0 c1 c2 c3 off) j) (machine_lane size32 j (m_71 c0 c1 c2 c3 off)) (machine_lane size32 j (m_62 c0 c1 c2 c3 off)))
+
+unfoldable m_73 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_73 c0 c1 c2 c3 off = (joined size32 16 λ j. cond (has_bit (m_47 c0 c1 c2 c3 off) j) (machine_lane size32 j (m_72 c0 c1 c2 c3 off)) (machine_lane size32 j (m_57 c0 c1 c2 c3 off)))
+
+unfoldable m_74 : List ℤ → List ℤ → List ℤ → List ℤ → ℕ → ℕ
+m_74 c0 c1 c2 c3 off = (joined size32 16 λ j. cond (has_bit (m_23 c0 c1 c2 c3 off) j) (machine_lane size32 j (m_73 c0 c1 c2 c3 off)) (machine_lane size32 j (m_46 c0 c1 c2 c3 off)))
+
+zero_add_n : (k : ℕ) → 0 + k ≡ k
+zero_add_n k = omega
+
+abbrev sched : ℤ → ℤ → ℤ → ℤ → ℤ
+sched c0 c1 c2 c3 = (cond (ltb_ℤ (neg_ℤ (pos 8)) c0) (cond (ltb_ℤ c1 (neg_ℤ (pos 7))) (cond (ltb_ℤ (neg_ℤ (pos 6)) c2) (cond (ltb_ℤ c3 (neg_ℤ (pos 5))) (cond (ltb_ℤ (neg_ℤ (pos 4)) c0) (wrapped 32 (c1 +ℤ (pos 6))) (wrapped 32 (c2 +ℤ (pos 7)))) (cond (ltb_ℤ c3 (pos 0)) (wrapped 32 (c1 +ℤ (pos 10))) (wrapped 32 (c0 +ℤ (pos 9))))) (cond (ltb_ℤ (pos 3) c3) (wrapped 32 (c0 +ℤ (pos 2))) (wrapped 32 (c1 +ℤ (pos 3))))) (cond (ltb_ℤ c2 (neg_ℤ (pos 7))) (cond (ltb_ℤ (neg_ℤ (pos 6)) c3) (wrapped 32 (c0 +ℤ (pos 10))) (wrapped 32 (c1 +ℤ (pos 11)))) (cond (ltb_ℤ (neg_ℤ (pos 3)) c2) (wrapped 32 (c3 +ℤ (pos 2))) (wrapped 32 (c0 +ℤ (neg_ℤ (pos 1))))))) (cond (ltb_ℤ (pos 8) c1) (cond (ltb_ℤ c2 (neg_ℤ (pos 8))) (cond (ltb_ℤ (neg_ℤ (pos 7)) c3) (wrapped 32 (c0 +ℤ (pos 4))) (wrapped 32 (c1 +ℤ (pos 5)))) (cond (ltb_ℤ (neg_ℤ (pos 4)) c2) (wrapped 32 (c3 +ℤ (pos 7))) (wrapped 32 (c0 +ℤ (pos 8))))) (cond (ltb_ℤ c1 (neg_ℤ (pos 1))) (cond (ltb_ℤ (pos 0) c2) (wrapped 32 (c3 +ℤ (pos 11))) (wrapped 32 (c0 -ℤ (neg_ℤ (pos 1))))) (cond (ltb_ℤ (pos 3) c1) (wrapped 32 (c2 +ℤ (pos 3))) (wrapped 32 (c3 +ℤ (neg_ℤ (pos 1))))))))
+
+lane_m_1 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → machine_lane size32 k (m_1 c0 c1 c2 c3 off) ≡ 4294967288
+unfolding m_1 bits_at lane
+lane_m_1 c0 c1 c2 c3 off k hk = rw (lane-joined size32 k 16 _ hk) grind_qf
+
+lane_m_2 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → machine_lane size32 k (m_2 c0 c1 c2 c3 off) ≡ 9
+unfolding m_2 bits_at lane
+lane_m_2 c0 c1 c2 c3 off k hk = rw (lane-joined size32 k 16 _ hk) grind_qf
+
+lane_m_3 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → machine_lane size32 k (m_3 c0 c1 c2 c3 off) ≡ 8
+unfolding m_3 bits_at lane
+lane_m_3 c0 c1 c2 c3 off k hk = rw (lane-joined size32 k 16 _ hk) grind_qf
+
+lane_m_4 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → machine_lane size32 k (m_4 c0 c1 c2 c3 off) ≡ 4294967295
+unfolding m_4 bits_at lane
+lane_m_4 c0 c1 c2 c3 off k hk = rw (lane-joined size32 k 16 _ hk) grind_qf
+
+lane_m_5 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → machine_lane size32 k (m_5 c0 c1 c2 c3 off) ≡ 3
+unfolding m_5 bits_at lane
+lane_m_5 c0 c1 c2 c3 off k hk = rw (lane-joined size32 k 16 _ hk) grind_qf
+
+lane_m_6 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → machine_lane size32 k (m_6 c0 c1 c2 c3 off) ≡ 0
+unfolding m_6 bits_at lane
+lane_m_6 c0 c1 c2 c3 off k hk = rw (lane-joined size32 k 16 _ hk) grind_qf
+
+lane_m_7 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → machine_lane size32 k (m_7 c0 c1 c2 c3 off) ≡ 11
+unfolding m_7 bits_at lane
+lane_m_7 c0 c1 c2 c3 off k hk = rw (lane-joined size32 k 16 _ hk) grind_qf
+
+lane_m_8 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → machine_lane size32 k (m_8 c0 c1 c2 c3 off) ≡ 4294967292
+unfolding m_8 bits_at lane
+lane_m_8 c0 c1 c2 c3 off k hk = rw (lane-joined size32 k 16 _ hk) grind_qf
+
+lane_m_9 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → machine_lane size32 k (m_9 c0 c1 c2 c3 off) ≡ 7
+unfolding m_9 bits_at lane
+lane_m_9 c0 c1 c2 c3 off k hk = rw (lane-joined size32 k 16 _ hk) grind_qf
+
+lane_m_10 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → machine_lane size32 k (m_10 c0 c1 c2 c3 off) ≡ 4294967289
+unfolding m_10 bits_at lane
+lane_m_10 c0 c1 c2 c3 off k hk = rw (lane-joined size32 k 16 _ hk) grind_qf
+
+lane_m_11 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → machine_lane size32 k (m_11 c0 c1 c2 c3 off) ≡ 5
+unfolding m_11 bits_at lane
+lane_m_11 c0 c1 c2 c3 off k hk = rw (lane-joined size32 k 16 _ hk) grind_qf
+
+lane_m_12 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → machine_lane size32 k (m_12 c0 c1 c2 c3 off) ≡ 4
+unfolding m_12 bits_at lane
+lane_m_12 c0 c1 c2 c3 off k hk = rw (lane-joined size32 k 16 _ hk) grind_qf
+
+lane_m_13 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → machine_lane size32 k (m_13 c0 c1 c2 c3 off) ≡ 4294967293
+unfolding m_13 bits_at lane
+lane_m_13 c0 c1 c2 c3 off k hk = rw (lane-joined size32 k 16 _ hk) grind_qf
+
+lane_m_14 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → machine_lane size32 k (m_14 c0 c1 c2 c3 off) ≡ 2
+unfolding m_14 bits_at lane
+lane_m_14 c0 c1 c2 c3 off k hk = rw (lane-joined size32 k 16 _ hk) grind_qf
+
+lane_m_15 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → machine_lane size32 k (m_15 c0 c1 c2 c3 off) ≡ 4294967290
+unfolding m_15 bits_at lane
+lane_m_15 c0 c1 c2 c3 off k hk = rw (lane-joined size32 k 16 _ hk) grind_qf
+
+lane_m_16 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → machine_lane size32 k (m_16 c0 c1 c2 c3 off) ≡ 10
+unfolding m_16 bits_at lane
+lane_m_16 c0 c1 c2 c3 off k hk = rw (lane-joined size32 k 16 _ hk) grind_qf
+
+lane_m_17 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → machine_lane size32 k (m_17 c0 c1 c2 c3 off) ≡ 4294967291
+unfolding m_17 bits_at lane
+lane_m_17 c0 c1 c2 c3 off k hk = rw (lane-joined size32 k 16 _ hk) grind_qf
+
+lane_m_18 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → machine_lane size32 k (m_18 c0 c1 c2 c3 off) ≡ 6
+unfolding m_18 bits_at lane
+lane_m_18 c0 c1 c2 c3 off k hk = rw (lane-joined size32 k 16 _ hk) grind_qf
+
+lane_m_19 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → machine_lane size32 k (m_19 c0 c1 c2 c3 off) ≡ bits_at c0 (off + k)
+unfolding m_19 loaded machine_lane bits_at
+lane_m_19 c0 c1 c2 c3 off k hk = rw (lane-joined size32 k 16 _ hk) (grind_qf only (hk))
+
+lane_m_20 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → machine_lane size32 k (m_20 c0 c1 c2 c3 off) ≡ bits_at c1 (off + k)
+unfolding m_20 loaded machine_lane bits_at
+lane_m_20 c0 c1 c2 c3 off k hk = rw (lane-joined size32 k 16 _ hk) (grind_qf only (hk))
+
+lane_m_21 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → machine_lane size32 k (m_21 c0 c1 c2 c3 off) ≡ bits_at c2 (off + k)
+unfolding m_21 loaded machine_lane bits_at
+lane_m_21 c0 c1 c2 c3 off k hk = rw (lane-joined size32 k 16 _ hk) (grind_qf only (hk))
+
+lane_m_22 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → machine_lane size32 k (m_22 c0 c1 c2 c3 off) ≡ bits_at c3 (off + k)
+unfolding m_22 loaded machine_lane bits_at
+lane_m_22 c0 c1 c2 c3 off k hk = rw (lane-joined size32 k 16 _ hk) (grind_qf only (hk))
+
+bit_m_23 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → has_bit (m_23 c0 c1 c2 c3 off) k ≡ (ltb_ℤ (neg_ℤ (pos 8)) (lane c0 (off + k)))
+unfolding m_23 is_in_order precedes signed_less lane bits_at
+bit_m_23 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (has_bit-with_bits 16 _ k hk, lane_m_19 c0 c1 c2 c3 off k hk, lane_m_1 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_24 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_24 c0 c1 c2 c3 off) ≡ modulo (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 9))) (2 ^ 32)
+unfolding m_24 bits_at lane
+lane_m_24 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, lane_m_19 c0 c1 c2 c3 off k hk, lane_m_2 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+bit_m_25 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → has_bit (m_25 c0 c1 c2 c3 off) k ≡ (ltb_ℤ (pos 8) (lane c1 (off + k)))
+unfolding m_25 is_in_order precedes signed_less lane bits_at
+bit_m_25 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (has_bit-with_bits 16 _ k hk, lane_m_20 c0 c1 c2 c3 off k hk, lane_m_3 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+bit_m_26 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → has_bit (m_26 c0 c1 c2 c3 off) k ≡ (ltb_ℤ (lane c1 (off + k)) (neg_ℤ (pos 1)))
+unfolding m_26 is_in_order precedes signed_less lane bits_at
+bit_m_26 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (has_bit-with_bits 16 _ k hk, lane_m_4 c0 c1 c2 c3 off k hk, lane_m_20 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+bit_m_27 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → has_bit (m_27 c0 c1 c2 c3 off) k ≡ (ltb_ℤ (pos 3) (lane c1 (off + k)))
+unfolding m_27 is_in_order precedes signed_less lane bits_at
+bit_m_27 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (has_bit-with_bits 16 _ k hk, lane_m_20 c0 c1 c2 c3 off k hk, lane_m_5 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_28 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_28 c0 c1 c2 c3 off) ≡ modulo (wrapped 32 ((lane c3 (off + k)) +ℤ (neg_ℤ (pos 1)))) (2 ^ 32)
+unfolding m_28 bits_at lane
+lane_m_28 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, lane_m_22 c0 c1 c2 c3 off k hk, lane_m_4 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_29 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_29 c0 c1 c2 c3 off) ≡ modulo (wrapped 32 ((lane c2 (off + k)) +ℤ (pos 3))) (2 ^ 32)
+unfolding m_29 bits_at lane
+lane_m_29 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, lane_m_21 c0 c1 c2 c3 off k hk, lane_m_5 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_30 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_30 c0 c1 c2 c3 off) ≡ modulo (cond (ltb_ℤ (pos 3) (lane c1 (off + k))) (wrapped 32 ((lane c2 (off + k)) +ℤ (pos 3))) (wrapped 32 ((lane c3 (off + k)) +ℤ (neg_ℤ (pos 1))))) (2 ^ 32)
+unfolding m_30 bits_at lane
+lane_m_30 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, bit_m_27 c0 c1 c2 c3 off k hk v0 v1 v2 v3)
+      (elim (bool_cases (ltb_ℤ (pos 3) (lane c1 (off + k)))) [
+        inl hit ↦ rw (hit, lane_m_29 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      | inr miss ↦ rw (miss, lane_m_28 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      ])
+
+bit_m_31 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → has_bit (m_31 c0 c1 c2 c3 off) k ≡ (ltb_ℤ (pos 0) (lane c2 (off + k)))
+unfolding m_31 is_in_order precedes signed_less lane bits_at
+bit_m_31 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (has_bit-with_bits 16 _ k hk, lane_m_21 c0 c1 c2 c3 off k hk, lane_m_6 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_32 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_32 c0 c1 c2 c3 off) ≡ modulo (wrapped 32 ((lane c0 (off + k)) -ℤ (neg_ℤ (pos 1)))) (2 ^ 32)
+unfolding m_32 bits_at lane
+lane_m_32 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, lane_m_19 c0 c1 c2 c3 off k hk, lane_m_4 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_33 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_33 c0 c1 c2 c3 off) ≡ modulo (wrapped 32 ((lane c3 (off + k)) +ℤ (pos 11))) (2 ^ 32)
+unfolding m_33 bits_at lane
+lane_m_33 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, lane_m_22 c0 c1 c2 c3 off k hk, lane_m_7 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_34 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_34 c0 c1 c2 c3 off) ≡ modulo (cond (ltb_ℤ (pos 0) (lane c2 (off + k))) (wrapped 32 ((lane c3 (off + k)) +ℤ (pos 11))) (wrapped 32 ((lane c0 (off + k)) -ℤ (neg_ℤ (pos 1))))) (2 ^ 32)
+unfolding m_34 bits_at lane
+lane_m_34 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, bit_m_31 c0 c1 c2 c3 off k hk v0 v1 v2 v3)
+      (elim (bool_cases (ltb_ℤ (pos 0) (lane c2 (off + k)))) [
+        inl hit ↦ rw (hit, lane_m_33 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      | inr miss ↦ rw (miss, lane_m_32 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      ])
+
+lane_m_35 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_35 c0 c1 c2 c3 off) ≡ modulo (cond (ltb_ℤ (lane c1 (off + k)) (neg_ℤ (pos 1))) (cond (ltb_ℤ (pos 0) (lane c2 (off + k))) (wrapped 32 ((lane c3 (off + k)) +ℤ (pos 11))) (wrapped 32 ((lane c0 (off + k)) -ℤ (neg_ℤ (pos 1))))) (cond (ltb_ℤ (pos 3) (lane c1 (off + k))) (wrapped 32 ((lane c2 (off + k)) +ℤ (pos 3))) (wrapped 32 ((lane c3 (off + k)) +ℤ (neg_ℤ (pos 1)))))) (2 ^ 32)
+unfolding m_35 bits_at lane
+lane_m_35 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, bit_m_26 c0 c1 c2 c3 off k hk v0 v1 v2 v3)
+      (elim (bool_cases (ltb_ℤ (lane c1 (off + k)) (neg_ℤ (pos 1)))) [
+        inl hit ↦ rw (hit, lane_m_34 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      | inr miss ↦ rw (miss, lane_m_30 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      ])
+
+bit_m_36 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → has_bit (m_36 c0 c1 c2 c3 off) k ≡ (ltb_ℤ (lane c2 (off + k)) (neg_ℤ (pos 8)))
+unfolding m_36 is_in_order precedes signed_less lane bits_at
+bit_m_36 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (has_bit-with_bits 16 _ k hk, lane_m_1 c0 c1 c2 c3 off k hk, lane_m_21 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+bit_m_37 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → has_bit (m_37 c0 c1 c2 c3 off) k ≡ (ltb_ℤ (neg_ℤ (pos 4)) (lane c2 (off + k)))
+unfolding m_37 is_in_order precedes signed_less lane bits_at
+bit_m_37 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (has_bit-with_bits 16 _ k hk, lane_m_21 c0 c1 c2 c3 off k hk, lane_m_8 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_38 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_38 c0 c1 c2 c3 off) ≡ modulo (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 8))) (2 ^ 32)
+unfolding m_38 bits_at lane
+lane_m_38 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, lane_m_19 c0 c1 c2 c3 off k hk, lane_m_3 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_39 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_39 c0 c1 c2 c3 off) ≡ modulo (wrapped 32 ((lane c3 (off + k)) +ℤ (pos 7))) (2 ^ 32)
+unfolding m_39 bits_at lane
+lane_m_39 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, lane_m_22 c0 c1 c2 c3 off k hk, lane_m_9 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_40 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_40 c0 c1 c2 c3 off) ≡ modulo (cond (ltb_ℤ (neg_ℤ (pos 4)) (lane c2 (off + k))) (wrapped 32 ((lane c3 (off + k)) +ℤ (pos 7))) (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 8)))) (2 ^ 32)
+unfolding m_40 bits_at lane
+lane_m_40 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, bit_m_37 c0 c1 c2 c3 off k hk v0 v1 v2 v3)
+      (elim (bool_cases (ltb_ℤ (neg_ℤ (pos 4)) (lane c2 (off + k)))) [
+        inl hit ↦ rw (hit, lane_m_39 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      | inr miss ↦ rw (miss, lane_m_38 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      ])
+
+bit_m_41 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → has_bit (m_41 c0 c1 c2 c3 off) k ≡ (ltb_ℤ (neg_ℤ (pos 7)) (lane c3 (off + k)))
+unfolding m_41 is_in_order precedes signed_less lane bits_at
+bit_m_41 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (has_bit-with_bits 16 _ k hk, lane_m_22 c0 c1 c2 c3 off k hk, lane_m_10 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_42 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_42 c0 c1 c2 c3 off) ≡ modulo (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 5))) (2 ^ 32)
+unfolding m_42 bits_at lane
+lane_m_42 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, lane_m_20 c0 c1 c2 c3 off k hk, lane_m_11 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_43 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_43 c0 c1 c2 c3 off) ≡ modulo (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 4))) (2 ^ 32)
+unfolding m_43 bits_at lane
+lane_m_43 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, lane_m_19 c0 c1 c2 c3 off k hk, lane_m_12 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_44 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_44 c0 c1 c2 c3 off) ≡ modulo (cond (ltb_ℤ (neg_ℤ (pos 7)) (lane c3 (off + k))) (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 4))) (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 5)))) (2 ^ 32)
+unfolding m_44 bits_at lane
+lane_m_44 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, bit_m_41 c0 c1 c2 c3 off k hk v0 v1 v2 v3)
+      (elim (bool_cases (ltb_ℤ (neg_ℤ (pos 7)) (lane c3 (off + k)))) [
+        inl hit ↦ rw (hit, lane_m_43 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      | inr miss ↦ rw (miss, lane_m_42 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      ])
+
+lane_m_45 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_45 c0 c1 c2 c3 off) ≡ modulo (cond (ltb_ℤ (lane c2 (off + k)) (neg_ℤ (pos 8))) (cond (ltb_ℤ (neg_ℤ (pos 7)) (lane c3 (off + k))) (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 4))) (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 5)))) (cond (ltb_ℤ (neg_ℤ (pos 4)) (lane c2 (off + k))) (wrapped 32 ((lane c3 (off + k)) +ℤ (pos 7))) (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 8))))) (2 ^ 32)
+unfolding m_45 bits_at lane
+lane_m_45 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, bit_m_36 c0 c1 c2 c3 off k hk v0 v1 v2 v3)
+      (elim (bool_cases (ltb_ℤ (lane c2 (off + k)) (neg_ℤ (pos 8)))) [
+        inl hit ↦ rw (hit, lane_m_44 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      | inr miss ↦ rw (miss, lane_m_40 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      ])
+
+lane_m_46 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_46 c0 c1 c2 c3 off) ≡ modulo (cond (ltb_ℤ (pos 8) (lane c1 (off + k))) (cond (ltb_ℤ (lane c2 (off + k)) (neg_ℤ (pos 8))) (cond (ltb_ℤ (neg_ℤ (pos 7)) (lane c3 (off + k))) (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 4))) (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 5)))) (cond (ltb_ℤ (neg_ℤ (pos 4)) (lane c2 (off + k))) (wrapped 32 ((lane c3 (off + k)) +ℤ (pos 7))) (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 8))))) (cond (ltb_ℤ (lane c1 (off + k)) (neg_ℤ (pos 1))) (cond (ltb_ℤ (pos 0) (lane c2 (off + k))) (wrapped 32 ((lane c3 (off + k)) +ℤ (pos 11))) (wrapped 32 ((lane c0 (off + k)) -ℤ (neg_ℤ (pos 1))))) (cond (ltb_ℤ (pos 3) (lane c1 (off + k))) (wrapped 32 ((lane c2 (off + k)) +ℤ (pos 3))) (wrapped 32 ((lane c3 (off + k)) +ℤ (neg_ℤ (pos 1))))))) (2 ^ 32)
+unfolding m_46 bits_at lane
+lane_m_46 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, bit_m_25 c0 c1 c2 c3 off k hk v0 v1 v2 v3)
+      (elim (bool_cases (ltb_ℤ (pos 8) (lane c1 (off + k)))) [
+        inl hit ↦ rw (hit, lane_m_45 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      | inr miss ↦ rw (miss, lane_m_35 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      ])
+
+bit_m_47 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → has_bit (m_47 c0 c1 c2 c3 off) k ≡ (ltb_ℤ (lane c1 (off + k)) (neg_ℤ (pos 7)))
+unfolding m_47 is_in_order precedes signed_less lane bits_at
+bit_m_47 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (has_bit-with_bits 16 _ k hk, lane_m_10 c0 c1 c2 c3 off k hk, lane_m_20 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+bit_m_48 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → has_bit (m_48 c0 c1 c2 c3 off) k ≡ (ltb_ℤ (lane c2 (off + k)) (neg_ℤ (pos 7)))
+unfolding m_48 is_in_order precedes signed_less lane bits_at
+bit_m_48 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (has_bit-with_bits 16 _ k hk, lane_m_10 c0 c1 c2 c3 off k hk, lane_m_21 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+bit_m_49 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → has_bit (m_49 c0 c1 c2 c3 off) k ≡ (ltb_ℤ (neg_ℤ (pos 3)) (lane c2 (off + k)))
+unfolding m_49 is_in_order precedes signed_less lane bits_at
+bit_m_49 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (has_bit-with_bits 16 _ k hk, lane_m_21 c0 c1 c2 c3 off k hk, lane_m_13 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_50 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_50 c0 c1 c2 c3 off) ≡ modulo (wrapped 32 ((lane c0 (off + k)) +ℤ (neg_ℤ (pos 1)))) (2 ^ 32)
+unfolding m_50 bits_at lane
+lane_m_50 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, lane_m_19 c0 c1 c2 c3 off k hk, lane_m_4 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_51 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_51 c0 c1 c2 c3 off) ≡ modulo (wrapped 32 ((lane c3 (off + k)) +ℤ (pos 2))) (2 ^ 32)
+unfolding m_51 bits_at lane
+lane_m_51 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, lane_m_22 c0 c1 c2 c3 off k hk, lane_m_14 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_52 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_52 c0 c1 c2 c3 off) ≡ modulo (cond (ltb_ℤ (neg_ℤ (pos 3)) (lane c2 (off + k))) (wrapped 32 ((lane c3 (off + k)) +ℤ (pos 2))) (wrapped 32 ((lane c0 (off + k)) +ℤ (neg_ℤ (pos 1))))) (2 ^ 32)
+unfolding m_52 bits_at lane
+lane_m_52 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, bit_m_49 c0 c1 c2 c3 off k hk v0 v1 v2 v3)
+      (elim (bool_cases (ltb_ℤ (neg_ℤ (pos 3)) (lane c2 (off + k)))) [
+        inl hit ↦ rw (hit, lane_m_51 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      | inr miss ↦ rw (miss, lane_m_50 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      ])
+
+bit_m_53 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → has_bit (m_53 c0 c1 c2 c3 off) k ≡ (ltb_ℤ (neg_ℤ (pos 6)) (lane c3 (off + k)))
+unfolding m_53 is_in_order precedes signed_less lane bits_at
+bit_m_53 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (has_bit-with_bits 16 _ k hk, lane_m_22 c0 c1 c2 c3 off k hk, lane_m_15 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_54 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_54 c0 c1 c2 c3 off) ≡ modulo (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 11))) (2 ^ 32)
+unfolding m_54 bits_at lane
+lane_m_54 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, lane_m_20 c0 c1 c2 c3 off k hk, lane_m_7 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_55 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_55 c0 c1 c2 c3 off) ≡ modulo (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 10))) (2 ^ 32)
+unfolding m_55 bits_at lane
+lane_m_55 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, lane_m_19 c0 c1 c2 c3 off k hk, lane_m_16 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_56 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_56 c0 c1 c2 c3 off) ≡ modulo (cond (ltb_ℤ (neg_ℤ (pos 6)) (lane c3 (off + k))) (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 10))) (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 11)))) (2 ^ 32)
+unfolding m_56 bits_at lane
+lane_m_56 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, bit_m_53 c0 c1 c2 c3 off k hk v0 v1 v2 v3)
+      (elim (bool_cases (ltb_ℤ (neg_ℤ (pos 6)) (lane c3 (off + k)))) [
+        inl hit ↦ rw (hit, lane_m_55 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      | inr miss ↦ rw (miss, lane_m_54 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      ])
+
+lane_m_57 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_57 c0 c1 c2 c3 off) ≡ modulo (cond (ltb_ℤ (lane c2 (off + k)) (neg_ℤ (pos 7))) (cond (ltb_ℤ (neg_ℤ (pos 6)) (lane c3 (off + k))) (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 10))) (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 11)))) (cond (ltb_ℤ (neg_ℤ (pos 3)) (lane c2 (off + k))) (wrapped 32 ((lane c3 (off + k)) +ℤ (pos 2))) (wrapped 32 ((lane c0 (off + k)) +ℤ (neg_ℤ (pos 1)))))) (2 ^ 32)
+unfolding m_57 bits_at lane
+lane_m_57 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, bit_m_48 c0 c1 c2 c3 off k hk v0 v1 v2 v3)
+      (elim (bool_cases (ltb_ℤ (lane c2 (off + k)) (neg_ℤ (pos 7)))) [
+        inl hit ↦ rw (hit, lane_m_56 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      | inr miss ↦ rw (miss, lane_m_52 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      ])
+
+bit_m_58 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → has_bit (m_58 c0 c1 c2 c3 off) k ≡ (ltb_ℤ (neg_ℤ (pos 6)) (lane c2 (off + k)))
+unfolding m_58 is_in_order precedes signed_less lane bits_at
+bit_m_58 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (has_bit-with_bits 16 _ k hk, lane_m_21 c0 c1 c2 c3 off k hk, lane_m_15 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+bit_m_59 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → has_bit (m_59 c0 c1 c2 c3 off) k ≡ (ltb_ℤ (pos 3) (lane c3 (off + k)))
+unfolding m_59 is_in_order precedes signed_less lane bits_at
+bit_m_59 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (has_bit-with_bits 16 _ k hk, lane_m_22 c0 c1 c2 c3 off k hk, lane_m_5 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_60 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_60 c0 c1 c2 c3 off) ≡ modulo (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 3))) (2 ^ 32)
+unfolding m_60 bits_at lane
+lane_m_60 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, lane_m_20 c0 c1 c2 c3 off k hk, lane_m_5 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_61 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_61 c0 c1 c2 c3 off) ≡ modulo (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 2))) (2 ^ 32)
+unfolding m_61 bits_at lane
+lane_m_61 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, lane_m_19 c0 c1 c2 c3 off k hk, lane_m_14 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_62 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_62 c0 c1 c2 c3 off) ≡ modulo (cond (ltb_ℤ (pos 3) (lane c3 (off + k))) (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 2))) (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 3)))) (2 ^ 32)
+unfolding m_62 bits_at lane
+lane_m_62 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, bit_m_59 c0 c1 c2 c3 off k hk v0 v1 v2 v3)
+      (elim (bool_cases (ltb_ℤ (pos 3) (lane c3 (off + k)))) [
+        inl hit ↦ rw (hit, lane_m_61 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      | inr miss ↦ rw (miss, lane_m_60 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      ])
+
+bit_m_63 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → has_bit (m_63 c0 c1 c2 c3 off) k ≡ (ltb_ℤ (lane c3 (off + k)) (neg_ℤ (pos 5)))
+unfolding m_63 is_in_order precedes signed_less lane bits_at
+bit_m_63 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (has_bit-with_bits 16 _ k hk, lane_m_22 c0 c1 c2 c3 off k hk, lane_m_17 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+bit_m_64 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → has_bit (m_64 c0 c1 c2 c3 off) k ≡ (ltb_ℤ (lane c3 (off + k)) (pos 0))
+unfolding m_64 is_negative lane bits_at
+bit_m_64 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (has_bit-with_bits 16 _ k hk, lane_m_22 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_65 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_65 c0 c1 c2 c3 off) ≡ modulo (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 10))) (2 ^ 32)
+unfolding m_65 bits_at lane
+lane_m_65 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, lane_m_20 c0 c1 c2 c3 off k hk, lane_m_16 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_66 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_66 c0 c1 c2 c3 off) ≡ modulo (cond (ltb_ℤ (lane c3 (off + k)) (pos 0)) (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 10))) (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 9)))) (2 ^ 32)
+unfolding m_66 bits_at lane
+lane_m_66 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, bit_m_64 c0 c1 c2 c3 off k hk v0 v1 v2 v3)
+      (elim (bool_cases (ltb_ℤ (lane c3 (off + k)) (pos 0))) [
+        inl hit ↦ rw (hit, lane_m_65 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      | inr miss ↦ rw (miss, lane_m_24 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      ])
+
+bit_m_67 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → has_bit (m_67 c0 c1 c2 c3 off) k ≡ (ltb_ℤ (neg_ℤ (pos 4)) (lane c0 (off + k)))
+unfolding m_67 is_in_order precedes signed_less lane bits_at
+bit_m_67 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (has_bit-with_bits 16 _ k hk, lane_m_19 c0 c1 c2 c3 off k hk, lane_m_8 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_68 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_68 c0 c1 c2 c3 off) ≡ modulo (wrapped 32 ((lane c2 (off + k)) +ℤ (pos 7))) (2 ^ 32)
+unfolding m_68 bits_at lane
+lane_m_68 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, lane_m_21 c0 c1 c2 c3 off k hk, lane_m_9 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_69 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_69 c0 c1 c2 c3 off) ≡ modulo (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 6))) (2 ^ 32)
+unfolding m_69 bits_at lane
+lane_m_69 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, lane_m_20 c0 c1 c2 c3 off k hk, lane_m_18 c0 c1 c2 c3 off k hk)
+      (grind_qf only (hk, v0, v1, v2, v3))
+
+lane_m_70 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_70 c0 c1 c2 c3 off) ≡ modulo (cond (ltb_ℤ (neg_ℤ (pos 4)) (lane c0 (off + k))) (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 6))) (wrapped 32 ((lane c2 (off + k)) +ℤ (pos 7)))) (2 ^ 32)
+unfolding m_70 bits_at lane
+lane_m_70 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, bit_m_67 c0 c1 c2 c3 off k hk v0 v1 v2 v3)
+      (elim (bool_cases (ltb_ℤ (neg_ℤ (pos 4)) (lane c0 (off + k)))) [
+        inl hit ↦ rw (hit, lane_m_69 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      | inr miss ↦ rw (miss, lane_m_68 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      ])
+
+lane_m_71 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_71 c0 c1 c2 c3 off) ≡ modulo (cond (ltb_ℤ (lane c3 (off + k)) (neg_ℤ (pos 5))) (cond (ltb_ℤ (neg_ℤ (pos 4)) (lane c0 (off + k))) (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 6))) (wrapped 32 ((lane c2 (off + k)) +ℤ (pos 7)))) (cond (ltb_ℤ (lane c3 (off + k)) (pos 0)) (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 10))) (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 9))))) (2 ^ 32)
+unfolding m_71 bits_at lane
+lane_m_71 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, bit_m_63 c0 c1 c2 c3 off k hk v0 v1 v2 v3)
+      (elim (bool_cases (ltb_ℤ (lane c3 (off + k)) (neg_ℤ (pos 5)))) [
+        inl hit ↦ rw (hit, lane_m_70 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      | inr miss ↦ rw (miss, lane_m_66 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      ])
+
+lane_m_72 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_72 c0 c1 c2 c3 off) ≡ modulo (cond (ltb_ℤ (neg_ℤ (pos 6)) (lane c2 (off + k))) (cond (ltb_ℤ (lane c3 (off + k)) (neg_ℤ (pos 5))) (cond (ltb_ℤ (neg_ℤ (pos 4)) (lane c0 (off + k))) (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 6))) (wrapped 32 ((lane c2 (off + k)) +ℤ (pos 7)))) (cond (ltb_ℤ (lane c3 (off + k)) (pos 0)) (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 10))) (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 9))))) (cond (ltb_ℤ (pos 3) (lane c3 (off + k))) (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 2))) (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 3))))) (2 ^ 32)
+unfolding m_72 bits_at lane
+lane_m_72 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, bit_m_58 c0 c1 c2 c3 off k hk v0 v1 v2 v3)
+      (elim (bool_cases (ltb_ℤ (neg_ℤ (pos 6)) (lane c2 (off + k)))) [
+        inl hit ↦ rw (hit, lane_m_71 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      | inr miss ↦ rw (miss, lane_m_62 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      ])
+
+lane_m_73 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_73 c0 c1 c2 c3 off) ≡ modulo (cond (ltb_ℤ (lane c1 (off + k)) (neg_ℤ (pos 7))) (cond (ltb_ℤ (neg_ℤ (pos 6)) (lane c2 (off + k))) (cond (ltb_ℤ (lane c3 (off + k)) (neg_ℤ (pos 5))) (cond (ltb_ℤ (neg_ℤ (pos 4)) (lane c0 (off + k))) (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 6))) (wrapped 32 ((lane c2 (off + k)) +ℤ (pos 7)))) (cond (ltb_ℤ (lane c3 (off + k)) (pos 0)) (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 10))) (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 9))))) (cond (ltb_ℤ (pos 3) (lane c3 (off + k))) (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 2))) (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 3))))) (cond (ltb_ℤ (lane c2 (off + k)) (neg_ℤ (pos 7))) (cond (ltb_ℤ (neg_ℤ (pos 6)) (lane c3 (off + k))) (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 10))) (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 11)))) (cond (ltb_ℤ (neg_ℤ (pos 3)) (lane c2 (off + k))) (wrapped 32 ((lane c3 (off + k)) +ℤ (pos 2))) (wrapped 32 ((lane c0 (off + k)) +ℤ (neg_ℤ (pos 1))))))) (2 ^ 32)
+unfolding m_73 bits_at lane
+lane_m_73 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, bit_m_47 c0 c1 c2 c3 off k hk v0 v1 v2 v3)
+      (elim (bool_cases (ltb_ℤ (lane c1 (off + k)) (neg_ℤ (pos 7)))) [
+        inl hit ↦ rw (hit, lane_m_72 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      | inr miss ↦ rw (miss, lane_m_57 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      ])
+
+lane_m_74 : (c0 c1 c2 c3 : List ℤ) (off k : ℕ) → k < 16
+    → IsValid (signed size32) (get_or c0 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (off + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (off + k) (pos 0))
+    → machine_lane size32 k (m_74 c0 c1 c2 c3 off) ≡ modulo (cond (ltb_ℤ (neg_ℤ (pos 8)) (lane c0 (off + k))) (cond (ltb_ℤ (lane c1 (off + k)) (neg_ℤ (pos 7))) (cond (ltb_ℤ (neg_ℤ (pos 6)) (lane c2 (off + k))) (cond (ltb_ℤ (lane c3 (off + k)) (neg_ℤ (pos 5))) (cond (ltb_ℤ (neg_ℤ (pos 4)) (lane c0 (off + k))) (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 6))) (wrapped 32 ((lane c2 (off + k)) +ℤ (pos 7)))) (cond (ltb_ℤ (lane c3 (off + k)) (pos 0)) (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 10))) (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 9))))) (cond (ltb_ℤ (pos 3) (lane c3 (off + k))) (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 2))) (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 3))))) (cond (ltb_ℤ (lane c2 (off + k)) (neg_ℤ (pos 7))) (cond (ltb_ℤ (neg_ℤ (pos 6)) (lane c3 (off + k))) (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 10))) (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 11)))) (cond (ltb_ℤ (neg_ℤ (pos 3)) (lane c2 (off + k))) (wrapped 32 ((lane c3 (off + k)) +ℤ (pos 2))) (wrapped 32 ((lane c0 (off + k)) +ℤ (neg_ℤ (pos 1))))))) (cond (ltb_ℤ (pos 8) (lane c1 (off + k))) (cond (ltb_ℤ (lane c2 (off + k)) (neg_ℤ (pos 8))) (cond (ltb_ℤ (neg_ℤ (pos 7)) (lane c3 (off + k))) (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 4))) (wrapped 32 ((lane c1 (off + k)) +ℤ (pos 5)))) (cond (ltb_ℤ (neg_ℤ (pos 4)) (lane c2 (off + k))) (wrapped 32 ((lane c3 (off + k)) +ℤ (pos 7))) (wrapped 32 ((lane c0 (off + k)) +ℤ (pos 8))))) (cond (ltb_ℤ (lane c1 (off + k)) (neg_ℤ (pos 1))) (cond (ltb_ℤ (pos 0) (lane c2 (off + k))) (wrapped 32 ((lane c3 (off + k)) +ℤ (pos 11))) (wrapped 32 ((lane c0 (off + k)) -ℤ (neg_ℤ (pos 1))))) (cond (ltb_ℤ (pos 3) (lane c1 (off + k))) (wrapped 32 ((lane c2 (off + k)) +ℤ (pos 3))) (wrapped 32 ((lane c3 (off + k)) +ℤ (neg_ℤ (pos 1)))))))) (2 ^ 32)
+unfolding m_74 bits_at lane
+lane_m_74 c0 c1 c2 c3 off k hk v0 v1 v2 v3 =
+    rw (lane-joined size32 k 16 _ hk, bit_m_23 c0 c1 c2 c3 off k hk v0 v1 v2 v3)
+      (elim (bool_cases (ltb_ℤ (neg_ℤ (pos 8)) (lane c0 (off + k)))) [
+        inl hit ↦ rw (hit, lane_m_73 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      | inr miss ↦ rw (miss, lane_m_46 c0 c1 c2 c3 off k hk v0 v1 v2 v3) grind_qf
+      ])
+
+same_leaf_1 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 6)) c2) ≡ true
+    → (ltb_ℤ c3 (neg_ℤ (pos 5))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 4)) c0) ≡ true
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c1 +ℤ (pos 6)))
+same_leaf_1 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_2 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 6)) c2) ≡ true
+    → (ltb_ℤ c3 (neg_ℤ (pos 5))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 4)) c0) ≡ false
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c2 +ℤ (pos 7)))
+same_leaf_2 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_3 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 6)) c2) ≡ true
+    → (ltb_ℤ c3 (neg_ℤ (pos 5))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 1)) c3) ≡ true
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c0 +ℤ (pos 9)))
+same_leaf_3 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_4 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 6)) c2) ≡ true
+    → (ltb_ℤ c3 (neg_ℤ (pos 5))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 1)) c3) ≡ false
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c1 +ℤ (pos 10)))
+same_leaf_4 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_5 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 6)) c2) ≡ false
+    → (ltb_ℤ c2 (pos 2)) ≡ true
+    → (ltb_ℤ (pos 3) c3) ≡ true
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c0 +ℤ (pos 2)))
+same_leaf_5 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_6 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 6)) c2) ≡ false
+    → (ltb_ℤ c2 (pos 2)) ≡ true
+    → (ltb_ℤ (pos 3) c3) ≡ false
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c1 +ℤ (pos 3)))
+same_leaf_6 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_7 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 6)) c2) ≡ false
+    → (ltb_ℤ c2 (pos 2)) ≡ false
+    → (ltb_ℤ (pos 6) c2) ≡ true
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c3 +ℤ (pos 5)))
+same_leaf_7 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_8 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 6)) c2) ≡ false
+    → (ltb_ℤ c2 (pos 2)) ≡ false
+    → (ltb_ℤ (pos 6) c2) ≡ false
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 ((wrapped 32 (c0 +ℤ (pos 6))) -ℤ (pos 7)))
+same_leaf_8 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_9 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 8)) c1) ≡ true
+    → (ltb_ℤ c2 (neg_ℤ (pos 7))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 6)) c3) ≡ true
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c0 +ℤ (pos 10)))
+same_leaf_9 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_10 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 8)) c1) ≡ true
+    → (ltb_ℤ c2 (neg_ℤ (pos 7))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 6)) c3) ≡ false
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c1 +ℤ (pos 11)))
+same_leaf_10 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_11 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 8)) c1) ≡ true
+    → (ltb_ℤ c2 (neg_ℤ (pos 7))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 3)) c2) ≡ true
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c3 +ℤ (pos 2)))
+same_leaf_11 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_12 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 8)) c1) ≡ true
+    → (ltb_ℤ c2 (neg_ℤ (pos 7))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 3)) c2) ≡ false
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 ((wrapped 32 (c0 +ℤ (pos 3))) -ℤ (pos 4)))
+same_leaf_12 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_13 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 8)) c1) ≡ false
+    → (ltb_ℤ c1 (pos 0)) ≡ true
+    → (ltb_ℤ (pos 1) c2) ≡ true
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c3 +ℤ (pos 6)))
+same_leaf_13 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_14 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 8)) c1) ≡ false
+    → (ltb_ℤ c1 (pos 0)) ≡ true
+    → (ltb_ℤ (pos 1) c2) ≡ false
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c0 +ℤ (pos 7)))
+same_leaf_14 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_15 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 8)) c1) ≡ false
+    → (ltb_ℤ c1 (pos 0)) ≡ false
+    → (ltb_ℤ (pos 4) c1) ≡ true
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c2 +ℤ (pos 9)))
+same_leaf_15 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_16 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 8)) c1) ≡ false
+    → (ltb_ℤ c1 (pos 0)) ≡ false
+    → (ltb_ℤ (pos 4) c1) ≡ false
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 ((wrapped 32 (c3 +ℤ (pos 10))) -ℤ (pos 11)))
+same_leaf_16 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_17 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ true
+    → (ltb_ℤ (pos 8) c1) ≡ true
+    → (ltb_ℤ c2 (neg_ℤ (pos 8))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 7)) c3) ≡ true
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c0 +ℤ (pos 4)))
+same_leaf_17 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_18 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ true
+    → (ltb_ℤ (pos 8) c1) ≡ true
+    → (ltb_ℤ c2 (neg_ℤ (pos 8))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 7)) c3) ≡ false
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c1 +ℤ (pos 5)))
+same_leaf_18 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_19 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ true
+    → (ltb_ℤ (pos 8) c1) ≡ true
+    → (ltb_ℤ c2 (neg_ℤ (pos 8))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 4)) c2) ≡ true
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c3 +ℤ (pos 7)))
+same_leaf_19 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_20 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ true
+    → (ltb_ℤ (pos 8) c1) ≡ true
+    → (ltb_ℤ c2 (neg_ℤ (pos 8))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 4)) c2) ≡ false
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c0 +ℤ (pos 8)))
+same_leaf_20 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_21 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ true
+    → (ltb_ℤ (pos 8) c1) ≡ false
+    → (ltb_ℤ c1 (neg_ℤ (pos 1))) ≡ true
+    → (ltb_ℤ (pos 0) c2) ≡ true
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c3 +ℤ (pos 11)))
+same_leaf_21 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_22 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ true
+    → (ltb_ℤ (pos 8) c1) ≡ false
+    → (ltb_ℤ c1 (neg_ℤ (pos 1))) ≡ true
+    → (ltb_ℤ (pos 0) c2) ≡ false
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c0 +ℤ (pos 1)))
+same_leaf_22 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_23 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ true
+    → (ltb_ℤ (pos 8) c1) ≡ false
+    → (ltb_ℤ c1 (neg_ℤ (pos 1))) ≡ false
+    → (ltb_ℤ (pos 3) c1) ≡ true
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c2 +ℤ (pos 3)))
+same_leaf_23 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_24 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ true
+    → (ltb_ℤ (pos 8) c1) ≡ false
+    → (ltb_ℤ c1 (neg_ℤ (pos 1))) ≡ false
+    → (ltb_ℤ (pos 3) c1) ≡ false
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 ((wrapped 32 (c3 +ℤ (pos 4))) -ℤ (pos 5)))
+same_leaf_24 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_25 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ false
+    → (ltb_ℤ (pos 6) c0) ≡ true
+    → (ltb_ℤ c1 (pos 7)) ≡ true
+    → (ltb_ℤ (pos 8) c2) ≡ true
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c3 +ℤ (pos 8)))
+same_leaf_25 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_26 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ false
+    → (ltb_ℤ (pos 6) c0) ≡ true
+    → (ltb_ℤ c1 (pos 7)) ≡ true
+    → (ltb_ℤ (pos 8) c2) ≡ false
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c0 +ℤ (pos 9)))
+same_leaf_26 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_27 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ false
+    → (ltb_ℤ (pos 6) c0) ≡ true
+    → (ltb_ℤ c1 (pos 7)) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 6)) c1) ≡ true
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c2 +ℤ (pos 11)))
+same_leaf_27 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_28 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ false
+    → (ltb_ℤ (pos 6) c0) ≡ true
+    → (ltb_ℤ c1 (pos 7)) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 6)) c1) ≡ false
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 ((wrapped 32 (c3 +ℤ (pos 1))) -ℤ (pos 2)))
+same_leaf_28 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_29 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ false
+    → (ltb_ℤ (pos 6) c0) ≡ false
+    → (ltb_ℤ c0 (neg_ℤ (pos 3))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 2)) c1) ≡ true
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c2 +ℤ (pos 4)))
+same_leaf_29 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_30 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ false
+    → (ltb_ℤ (pos 6) c0) ≡ false
+    → (ltb_ℤ c0 (neg_ℤ (pos 3))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 2)) c1) ≡ false
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c3 +ℤ (pos 5)))
+same_leaf_30 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_31 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ false
+    → (ltb_ℤ (pos 6) c0) ≡ false
+    → (ltb_ℤ c0 (neg_ℤ (pos 3))) ≡ false
+    → (ltb_ℤ (pos 1) c0) ≡ true
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 (c1 +ℤ (pos 7)))
+same_leaf_31 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+same_leaf_32 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ false
+    → (ltb_ℤ (pos 6) c0) ≡ false
+    → (ltb_ℤ c0 (neg_ℤ (pos 3))) ≡ false
+    → (ltb_ℤ (pos 1) c0) ≡ false
+    → sched c0 c1 c2 c3 ≡ (wrapped 32 ((wrapped 32 (c2 +ℤ (pos 8))) -ℤ (pos 9)))
+same_leaf_32 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold sched in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_1 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 6)) c2) ≡ true
+    → (ltb_ℤ c3 (neg_ℤ (pos 5))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 4)) c0) ≡ true
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c1 +ℤ (pos 6)))
+row_leaf_1 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_2 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 6)) c2) ≡ true
+    → (ltb_ℤ c3 (neg_ℤ (pos 5))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 4)) c0) ≡ false
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c2 +ℤ (pos 7)))
+row_leaf_2 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_3 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 6)) c2) ≡ true
+    → (ltb_ℤ c3 (neg_ℤ (pos 5))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 1)) c3) ≡ true
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c0 +ℤ (pos 9)))
+row_leaf_3 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_4 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 6)) c2) ≡ true
+    → (ltb_ℤ c3 (neg_ℤ (pos 5))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 1)) c3) ≡ false
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c1 +ℤ (pos 10)))
+row_leaf_4 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_5 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 6)) c2) ≡ false
+    → (ltb_ℤ c2 (pos 2)) ≡ true
+    → (ltb_ℤ (pos 3) c3) ≡ true
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c0 +ℤ (pos 2)))
+row_leaf_5 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_6 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 6)) c2) ≡ false
+    → (ltb_ℤ c2 (pos 2)) ≡ true
+    → (ltb_ℤ (pos 3) c3) ≡ false
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c1 +ℤ (pos 3)))
+row_leaf_6 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_7 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 6)) c2) ≡ false
+    → (ltb_ℤ c2 (pos 2)) ≡ false
+    → (ltb_ℤ (pos 6) c2) ≡ true
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c3 +ℤ (pos 5)))
+row_leaf_7 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_8 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 6)) c2) ≡ false
+    → (ltb_ℤ c2 (pos 2)) ≡ false
+    → (ltb_ℤ (pos 6) c2) ≡ false
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 ((wrapped 32 (c0 +ℤ (pos 6))) -ℤ (pos 7)))
+row_leaf_8 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_9 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 8)) c1) ≡ true
+    → (ltb_ℤ c2 (neg_ℤ (pos 7))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 6)) c3) ≡ true
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c0 +ℤ (pos 10)))
+row_leaf_9 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_10 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 8)) c1) ≡ true
+    → (ltb_ℤ c2 (neg_ℤ (pos 7))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 6)) c3) ≡ false
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c1 +ℤ (pos 11)))
+row_leaf_10 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_11 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 8)) c1) ≡ true
+    → (ltb_ℤ c2 (neg_ℤ (pos 7))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 3)) c2) ≡ true
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c3 +ℤ (pos 2)))
+row_leaf_11 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_12 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 8)) c1) ≡ true
+    → (ltb_ℤ c2 (neg_ℤ (pos 7))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 3)) c2) ≡ false
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 ((wrapped 32 (c0 +ℤ (pos 3))) -ℤ (pos 4)))
+row_leaf_12 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_13 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 8)) c1) ≡ false
+    → (ltb_ℤ c1 (pos 0)) ≡ true
+    → (ltb_ℤ (pos 1) c2) ≡ true
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c3 +ℤ (pos 6)))
+row_leaf_13 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_14 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 8)) c1) ≡ false
+    → (ltb_ℤ c1 (pos 0)) ≡ true
+    → (ltb_ℤ (pos 1) c2) ≡ false
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c0 +ℤ (pos 7)))
+row_leaf_14 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_15 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 8)) c1) ≡ false
+    → (ltb_ℤ c1 (pos 0)) ≡ false
+    → (ltb_ℤ (pos 4) c1) ≡ true
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c2 +ℤ (pos 9)))
+row_leaf_15 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_16 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ true
+    → (ltb_ℤ c1 (neg_ℤ (pos 7))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 8)) c1) ≡ false
+    → (ltb_ℤ c1 (pos 0)) ≡ false
+    → (ltb_ℤ (pos 4) c1) ≡ false
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 ((wrapped 32 (c3 +ℤ (pos 10))) -ℤ (pos 11)))
+row_leaf_16 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_17 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ true
+    → (ltb_ℤ (pos 8) c1) ≡ true
+    → (ltb_ℤ c2 (neg_ℤ (pos 8))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 7)) c3) ≡ true
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c0 +ℤ (pos 4)))
+row_leaf_17 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_18 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ true
+    → (ltb_ℤ (pos 8) c1) ≡ true
+    → (ltb_ℤ c2 (neg_ℤ (pos 8))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 7)) c3) ≡ false
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c1 +ℤ (pos 5)))
+row_leaf_18 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_19 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ true
+    → (ltb_ℤ (pos 8) c1) ≡ true
+    → (ltb_ℤ c2 (neg_ℤ (pos 8))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 4)) c2) ≡ true
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c3 +ℤ (pos 7)))
+row_leaf_19 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_20 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ true
+    → (ltb_ℤ (pos 8) c1) ≡ true
+    → (ltb_ℤ c2 (neg_ℤ (pos 8))) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 4)) c2) ≡ false
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c0 +ℤ (pos 8)))
+row_leaf_20 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_21 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ true
+    → (ltb_ℤ (pos 8) c1) ≡ false
+    → (ltb_ℤ c1 (neg_ℤ (pos 1))) ≡ true
+    → (ltb_ℤ (pos 0) c2) ≡ true
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c3 +ℤ (pos 11)))
+row_leaf_21 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_22 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ true
+    → (ltb_ℤ (pos 8) c1) ≡ false
+    → (ltb_ℤ c1 (neg_ℤ (pos 1))) ≡ true
+    → (ltb_ℤ (pos 0) c2) ≡ false
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c0 +ℤ (pos 1)))
+row_leaf_22 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_23 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ true
+    → (ltb_ℤ (pos 8) c1) ≡ false
+    → (ltb_ℤ c1 (neg_ℤ (pos 1))) ≡ false
+    → (ltb_ℤ (pos 3) c1) ≡ true
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c2 +ℤ (pos 3)))
+row_leaf_23 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_24 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ true
+    → (ltb_ℤ (pos 8) c1) ≡ false
+    → (ltb_ℤ c1 (neg_ℤ (pos 1))) ≡ false
+    → (ltb_ℤ (pos 3) c1) ≡ false
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 ((wrapped 32 (c3 +ℤ (pos 4))) -ℤ (pos 5)))
+row_leaf_24 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_25 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ false
+    → (ltb_ℤ (pos 6) c0) ≡ true
+    → (ltb_ℤ c1 (pos 7)) ≡ true
+    → (ltb_ℤ (pos 8) c2) ≡ true
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c3 +ℤ (pos 8)))
+row_leaf_25 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_26 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ false
+    → (ltb_ℤ (pos 6) c0) ≡ true
+    → (ltb_ℤ c1 (pos 7)) ≡ true
+    → (ltb_ℤ (pos 8) c2) ≡ false
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c0 +ℤ (pos 9)))
+row_leaf_26 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_27 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ false
+    → (ltb_ℤ (pos 6) c0) ≡ true
+    → (ltb_ℤ c1 (pos 7)) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 6)) c1) ≡ true
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c2 +ℤ (pos 11)))
+row_leaf_27 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_28 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ false
+    → (ltb_ℤ (pos 6) c0) ≡ true
+    → (ltb_ℤ c1 (pos 7)) ≡ false
+    → (ltb_ℤ (neg_ℤ (pos 6)) c1) ≡ false
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 ((wrapped 32 (c3 +ℤ (pos 1))) -ℤ (pos 2)))
+row_leaf_28 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_29 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ false
+    → (ltb_ℤ (pos 6) c0) ≡ false
+    → (ltb_ℤ c0 (neg_ℤ (pos 3))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 2)) c1) ≡ true
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c2 +ℤ (pos 4)))
+row_leaf_29 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_30 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ false
+    → (ltb_ℤ (pos 6) c0) ≡ false
+    → (ltb_ℤ c0 (neg_ℤ (pos 3))) ≡ true
+    → (ltb_ℤ (neg_ℤ (pos 2)) c1) ≡ false
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c3 +ℤ (pos 5)))
+row_leaf_30 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_31 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ false
+    → (ltb_ℤ (pos 6) c0) ≡ false
+    → (ltb_ℤ c0 (neg_ℤ (pos 3))) ≡ false
+    → (ltb_ℤ (pos 1) c0) ≡ true
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 (c1 +ℤ (pos 7)))
+row_leaf_31 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+row_leaf_32 : (c0 c1 c2 c3 : ℤ)
+    → (ltb_ℤ (neg_ℤ (pos 8)) c0) ≡ false
+    → (ltb_ℤ c0 (pos 7)) ≡ false
+    → (ltb_ℤ (pos 6) c0) ≡ false
+    → (ltb_ℤ c0 (neg_ℤ (pos 3))) ≡ false
+    → (ltb_ℤ (pos 1) c0) ≡ false
+    → s2_row c0 c1 c2 c3 ≡ (wrapped 32 ((wrapped 32 (c2 +ℤ (pos 8))) -ℤ (pos 9)))
+row_leaf_32 c0 c1 c2 c3 h1 h2 h3 h4 h5 = unfold s2_row in grind only (h1, h2, h3, h4, h5)
+
+same_row : (c0 c1 c2 c3 : ℤ) → sched c0 c1 c2 c3 ≡ s2_row c0 c1 c2 c3
+unfolding s2_row
+same_row c0 c1 c2 c3 =
+    elim (bool_cases (ltb_ℤ (neg_ℤ (pos 8)) c0)) [
+      inl h1 ↦ (elim (bool_cases (ltb_ℤ c1 (neg_ℤ (pos 7)))) [
+          inl h2 ↦ (elim (bool_cases (ltb_ℤ (neg_ℤ (pos 6)) c2)) [
+              inl h3 ↦ (elim (bool_cases (ltb_ℤ c3 (neg_ℤ (pos 5)))) [
+                  inl h4 ↦ (elim (bool_cases (ltb_ℤ (neg_ℤ (pos 4)) c0)) [
+                      inl h5 ↦ (same_leaf_1 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_1 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    | inr h5 ↦ (same_leaf_2 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_2 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    ])
+                | inr h4 ↦ (elim (bool_cases (ltb_ℤ (neg_ℤ (pos 1)) c3)) [
+                      inl h5 ↦ (same_leaf_3 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_3 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    | inr h5 ↦ (same_leaf_4 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_4 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    ])
+                ])
+            | inr h3 ↦ (elim (bool_cases (ltb_ℤ c2 (pos 2))) [
+                  inl h4 ↦ (elim (bool_cases (ltb_ℤ (pos 3) c3)) [
+                      inl h5 ↦ (same_leaf_5 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_5 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    | inr h5 ↦ (same_leaf_6 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_6 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    ])
+                | inr h4 ↦ (elim (bool_cases (ltb_ℤ (pos 6) c2)) [
+                      inl h5 ↦ (same_leaf_7 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_7 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    | inr h5 ↦ (same_leaf_8 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_8 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    ])
+                ])
+            ])
+        | inr h2 ↦ (elim (bool_cases (ltb_ℤ (neg_ℤ (pos 8)) c1)) [
+              inl h3 ↦ (elim (bool_cases (ltb_ℤ c2 (neg_ℤ (pos 7)))) [
+                  inl h4 ↦ (elim (bool_cases (ltb_ℤ (neg_ℤ (pos 6)) c3)) [
+                      inl h5 ↦ (same_leaf_9 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_9 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    | inr h5 ↦ (same_leaf_10 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_10 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    ])
+                | inr h4 ↦ (elim (bool_cases (ltb_ℤ (neg_ℤ (pos 3)) c2)) [
+                      inl h5 ↦ (same_leaf_11 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_11 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    | inr h5 ↦ (same_leaf_12 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_12 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    ])
+                ])
+            | inr h3 ↦ (elim (bool_cases (ltb_ℤ c1 (pos 0))) [
+                  inl h4 ↦ (elim (bool_cases (ltb_ℤ (pos 1) c2)) [
+                      inl h5 ↦ (same_leaf_13 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_13 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    | inr h5 ↦ (same_leaf_14 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_14 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    ])
+                | inr h4 ↦ (elim (bool_cases (ltb_ℤ (pos 4) c1)) [
+                      inl h5 ↦ (same_leaf_15 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_15 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    | inr h5 ↦ (same_leaf_16 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_16 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    ])
+                ])
+            ])
+        ])
+    | inr h1 ↦ (elim (bool_cases (ltb_ℤ c0 (pos 7))) [
+          inl h2 ↦ (elim (bool_cases (ltb_ℤ (pos 8) c1)) [
+              inl h3 ↦ (elim (bool_cases (ltb_ℤ c2 (neg_ℤ (pos 8)))) [
+                  inl h4 ↦ (elim (bool_cases (ltb_ℤ (neg_ℤ (pos 7)) c3)) [
+                      inl h5 ↦ (same_leaf_17 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_17 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    | inr h5 ↦ (same_leaf_18 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_18 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    ])
+                | inr h4 ↦ (elim (bool_cases (ltb_ℤ (neg_ℤ (pos 4)) c2)) [
+                      inl h5 ↦ (same_leaf_19 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_19 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    | inr h5 ↦ (same_leaf_20 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_20 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    ])
+                ])
+            | inr h3 ↦ (elim (bool_cases (ltb_ℤ c1 (neg_ℤ (pos 1)))) [
+                  inl h4 ↦ (elim (bool_cases (ltb_ℤ (pos 0) c2)) [
+                      inl h5 ↦ (same_leaf_21 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_21 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    | inr h5 ↦ (same_leaf_22 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_22 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    ])
+                | inr h4 ↦ (elim (bool_cases (ltb_ℤ (pos 3) c1)) [
+                      inl h5 ↦ (same_leaf_23 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_23 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    | inr h5 ↦ (same_leaf_24 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_24 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    ])
+                ])
+            ])
+        | inr h2 ↦ (elim (bool_cases (ltb_ℤ (pos 6) c0)) [
+              inl h3 ↦ (elim (bool_cases (ltb_ℤ c1 (pos 7))) [
+                  inl h4 ↦ (elim (bool_cases (ltb_ℤ (pos 8) c2)) [
+                      inl h5 ↦ (same_leaf_25 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_25 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    | inr h5 ↦ (same_leaf_26 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_26 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    ])
+                | inr h4 ↦ (elim (bool_cases (ltb_ℤ (neg_ℤ (pos 6)) c1)) [
+                      inl h5 ↦ (same_leaf_27 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_27 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    | inr h5 ↦ (same_leaf_28 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_28 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    ])
+                ])
+            | inr h3 ↦ (elim (bool_cases (ltb_ℤ c0 (neg_ℤ (pos 3)))) [
+                  inl h4 ↦ (elim (bool_cases (ltb_ℤ (neg_ℤ (pos 2)) c1)) [
+                      inl h5 ↦ (same_leaf_29 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_29 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    | inr h5 ↦ (same_leaf_30 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_30 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    ])
+                | inr h4 ↦ (elim (bool_cases (ltb_ℤ (pos 1) c0)) [
+                      inl h5 ↦ (same_leaf_31 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_31 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    | inr h5 ↦ (same_leaf_32 c0 c1 c2 c3 h1 h2 h3 h4 h5 ∙ sym (row_leaf_32 c0 c1 c2 c3 h1 h2 h3 h4 h5))
+                    ])
+                ])
+            ])
+        ])
+    ]
+
+
+
+tab_rows : ℕ → (ℕ → ℤ) → List ℤ
+tab_rows zero _ = []
+tab_rows (suc count) f = f 0 ∷ tab_rows count λ i. f (suc i)
+
+length_tab_rows : (count : ℕ) (f : ℕ → ℤ) → length (tab_rows count f) ≡ count
+unfolding tab_rows
+length_tab_rows zero f = refl
+length_tab_rows (suc count) f = grind only (length_tab_rows count λ i. f (suc i))
+
+get_or_tab_rows : (count : ℕ) (f : ℕ → ℤ) (i : ℕ) → i < count → get_or (tab_rows count f) i (pos 0) ≡ f i
+unfolding tab_rows
+get_or_tab_rows zero f i is_in = absurd (omega is_in)
+get_or_tab_rows (suc count) f zero _ = refl
+get_or_tab_rows (suc count) f (suc i) is_in = get_or_tab_rows count (λ j. f (suc j)) i omega
+
+same_rows : (count : ℕ) (xs ys : List ℤ)
+    → length xs ≡ count → length ys ≡ count
+    → ((i : ℕ) → i < count → get_or xs i (pos 0) ≡ get_or ys i (pos 0))
+    → xs ≡ ys
+same_rows zero [] [] _ _ _ = refl
+same_rows zero (_ ∷ _) _ hl _ _ = absurd (omega hl)
+same_rows zero [] (_ ∷ _) _ hl _ = absurd (omega hl)
+same_rows (suc count) [] _ hl _ _ = absurd (omega hl)
+same_rows (suc count) (_ ∷ _) [] _ hl _ = absurd (omega hl)
+same_rows (suc count) (x ∷ xs) (y ∷ ys) hx hy each =
+    let head = each 0 omega in
+    let tail = same_rows count xs ys omega omega λ i is_in. each (suc i) omega in
+    rw (head, tail) refl
+
+record BatchProgress (entry : Entry) (i : ℕ) (s : Registers) (c : Contents)
+    (c0 c1 c2 c3 : List ℤ) (n : ℕ) : Type 0 where
+  kept : saved s ≡ saved (registers_at entry)
+  registers :
+      (s.general rdi ≡ entry.general rdi)
+      × (s.general rdx ≡ entry.general rdx)
+      × (s.general r8 ≡ entry.general r8)
+      × (s.general rsi ≡ n)
+      × (s.general rax ≡ i)
+      × (i ≤ n)
+      × (i % 16 ≡ 0)
+  has_c2 : s.general r10 ≡ c 6 0
+  has_c3 : s.general r11 ≡ c 6 2
+  stack_c2 : c 6 0 ≡ element (on_stack entry 0) entry.memory 0
+  stack_c3 : c 6 2 ≡ element (on_stack entry 0) entry.memory 2
+  constants :
+      (s.vector 0 ≡ m_1 c0 c1 c2 c3 0)
+      × (s.vector 1 ≡ m_2 c0 c1 c2 c3 0)
+      × (s.vector 2 ≡ m_3 c0 c1 c2 c3 0)
+      × (s.vector 3 ≡ m_4 c0 c1 c2 c3 0)
+      × (s.vector 4 ≡ m_5 c0 c1 c2 c3 0)
+      × (s.vector 5 ≡ m_6 c0 c1 c2 c3 0)
+      × (s.vector 6 ≡ m_7 c0 c1 c2 c3 0)
+      × (s.vector 7 ≡ m_8 c0 c1 c2 c3 0)
+      × (s.vector 8 ≡ m_9 c0 c1 c2 c3 0)
+      × (s.vector 9 ≡ m_10 c0 c1 c2 c3 0)
+      × (s.vector 10 ≡ m_11 c0 c1 c2 c3 0)
+      × (s.vector 11 ≡ m_12 c0 c1 c2 c3 0)
+      × (s.vector 12 ≡ m_13 c0 c1 c2 c3 0)
+      × (s.vector 13 ≡ m_14 c0 c1 c2 c3 0)
+      × (s.vector 14 ≡ m_15 c0 c1 c2 c3 0)
+      × (s.vector 15 ≡ m_16 c0 c1 c2 c3 0)
+      × (s.vector 16 ≡ m_17 c0 c1 c2 c3 0)
+      × (s.vector 17 ≡ m_18 c0 c1 c2 c3 0)
+  has_c0 : (j : ℕ) → c 1 j ≡ bits_at c0 j
+  has_c1 : (j : ℕ) → c 2 j ≡ bits_at c1 j
+  has_c2s : (j : ℕ) → c 3 j ≡ bits_at c2 j
+  has_c3s : (j : ℕ) → c 4 j ≡ bits_at c3 j
+  filled : (j : ℕ) → j < i → c 0 j ≡ bits_at (tab_rows n λ t. s2_row (lane c0 t) (lane c1 t) (lane c2 t) (lane c3 t)) j
+
+
+
+above_of_flag : (a b : ℕ) → not (ltb a b || eqb a b) ≡ true → b < a
+above_of_flag a b flag =
+    elim (bool_cases (ltb a b)) [
+      | inl below ↦ absurd (grind only (flag, below))
+      | inr not_below ↦
+          let ge : b ≤ a = omega ((ltb-eq-false_iff a b).0 not_below) in
+          elim (bool_cases (eqb a b)) [
+            | inl same ↦ absurd (grind only (flag, not_below, same))
+            | inr different ↦ omega (ge, (eqb-eq-false_iff a b).0 different)
+          ]
+    ]
+
+at_most_of_flag : (a b : ℕ) → not (ltb a b || eqb a b) ≡ false → a ≤ b
+at_most_of_flag a b flag =
+    elim (bool_cases (ltb a b)) [
+      | inl below ↦ omega ((ltb-eq-true_iff a b).0 below)
+      | inr not_below ↦
+          elim (bool_cases (eqb a b)) [
+            | inl same ↦ omega ((eqb-eq-true_iff a b).0 same)
+            | inr different ↦ absurd (grind only (flag, not_below, different))
+          ]
+    ]
+
+count_i32 : (n : ℕ) → count_of (array (signed size32) n) ≡ n
+unfolding count_of
+count_i32 n = refl
+
+number_i32 : (xs : List ℤ) (j : ℕ)
+    → number_at (array (signed size32) (length xs)) xs j ≡ bits_at xs j
+unfolding number_at bits_at
+number_i32 xs j = refl
+
+same_loaded : (i : ℕ) (c : ℕ → ℕ) (xs : List ℤ)
+    → ((j : ℕ) → c j ≡ bits_at xs j)
+    → loaded size32 i 16 c ≡ loaded size32 i 16 (bits_at xs)
+unfolding loaded
+same_loaded i c xs same =
+    joined-cong size32 16 (λ k. c (i + k)) (λ k. bits_at xs (i + k)) λ k hk. same (i + k)
+
+tile_width : byte_count bits512 / bytes size32 ≡ 16
+unfolding byte_count bytes
+tile_width = refl
+
+hit_lane : (index j count value lane_value : ℕ) (elements : ℕ → ℕ)
+    → count ≡ 16
+    → index ≤ j
+    → j < index + count
+    → lane_value ≡ machine_lane size32 (j - index) value
+    → cond (leb index j && ltb j (index + count)) lane_value (elements j)
+        ≡ machine_lane size32 (j - index) value
+hit_lane index j count value lane_value elements same_count low high same_lane =
+    grind only (same_count, low, high, same_lane)
+
+stored_hit : (index j value : ℕ) (elements : ℕ → ℕ)
+    → index ≤ j → j < index + 16
+    → stored size32 index 16 value elements j ≡ machine_lane size32 (j - index) value
+unfolding stored machine_lane
+stored_hit index j value elements low high = grind only (low, high)
+
+stored_keeps : (index j value : ℕ) (elements : ℕ → ℕ)
+    → j < index
+    → stored size32 index 16 value elements j ≡ elements j
+unfolding stored
+stored_keeps index j value elements earlier = grind only (earlier)
+
+past_block : (i n : ℕ) → i ≤ n → i % 16 ≡ 0 → n % 16 ≡ 0 → n < i + 16 → i ≡ n
+past_block i n below aligned_i aligned_n short = omega (below, aligned_i, aligned_n, short)
+
+indexed_at :
+    (start index count : ℕ)
+    → start + 4 * count < 2 ^ 64
+    → index + 16 ≤ count
+    → (start + 4 * index) % (2 ^ 64) ≡ start + 4 * index
+       × index + 16 ≤ count
+       × (64 ≡ 4 * 16)
+indexed_at start index count fits room = (omega (fits, room), room, refl)
+
+first_mask : (c0 c1 c2 c3 : List ℤ) (off : ℕ)
+    → with_bits (lane_count bits512 size32)
+        (λ k. is_le (compare
+          (suc ((machine_lane size32 k (m_1 c0 c1 c2 c3 0) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32))
+          ((machine_lane size32 k (loaded size32 off 16 (bits_at c0)) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32)))
+      ≡ m_23 c0 c1 c2 c3 off
+unfolding m_23 m_19 m_1 lane_count byte_count bytes bits with_bits is_in_order machine_lane loaded bits_at
+    precedes signed_less
+first_mask c0 c1 c2 c3 off = refl
+
+load_m_19 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → loaded size32 off 16 (bits_at c0) ≡ m_19 c0 c1 c2 c3 off
+unfolding m_19
+load_m_19 c0 c1 c2 c3 off = refl
+
+load_m_20 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → loaded size32 off 16 (bits_at c1) ≡ m_20 c0 c1 c2 c3 off
+unfolding m_20
+load_m_20 c0 c1 c2 c3 off = refl
+
+load_m_21 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → loaded size32 off 16 (bits_at c2) ≡ m_21 c0 c1 c2 c3 off
+unfolding m_21
+load_m_21 c0 c1 c2 c3 off = refl
+
+load_m_22 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → loaded size32 off 16 (bits_at c3) ≡ m_22 c0 c1 c2 c3 off
+unfolding m_22
+load_m_22 c0 c1 c2 c3 off = refl
+
+mask_m_23 : (c0 c1 c2 c3 : List ℤ) (off : ℕ)
+    → with_bits (lane_count bits512 size32) (λ k. is_le (compare (suc ((machine_lane size32 k (m_1 c0 c1 c2 c3 0) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32)) ((machine_lane size32 k (m_19 c0 c1 c2 c3 off) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32))) ≡ m_23 c0 c1 c2 c3 off
+unfolding m_23 m_19 m_1 lane_count byte_count bytes bits with_bits is_in_order precedes signed_less machine_lane
+mask_m_23 c0 c1 c2 c3 off = refl
+
+mask_m_25 : (c0 c1 c2 c3 : List ℤ) (off : ℕ)
+    → with_bits (lane_count bits512 size32) (λ k. is_le (compare (suc ((machine_lane size32 k (m_3 c0 c1 c2 c3 0) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32)) ((machine_lane size32 k (m_20 c0 c1 c2 c3 off) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32))) ≡ m_25 c0 c1 c2 c3 off
+unfolding m_25 m_20 m_3 lane_count byte_count bytes bits with_bits is_in_order precedes signed_less machine_lane
+mask_m_25 c0 c1 c2 c3 off = refl
+
+mask_m_26 : (c0 c1 c2 c3 : List ℤ) (off : ℕ)
+    → with_bits (lane_count bits512 size32) (λ k. is_le (compare (suc ((machine_lane size32 k (m_20 c0 c1 c2 c3 off) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32)) ((machine_lane size32 k (m_4 c0 c1 c2 c3 0) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32))) ≡ m_26 c0 c1 c2 c3 off
+unfolding m_26 m_4 m_20 lane_count byte_count bytes bits with_bits is_in_order precedes signed_less machine_lane
+mask_m_26 c0 c1 c2 c3 off = refl
+
+mask_m_27 : (c0 c1 c2 c3 : List ℤ) (off : ℕ)
+    → with_bits (lane_count bits512 size32) (λ k. is_le (compare (suc ((machine_lane size32 k (m_5 c0 c1 c2 c3 0) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32)) ((machine_lane size32 k (m_20 c0 c1 c2 c3 off) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32))) ≡ m_27 c0 c1 c2 c3 off
+unfolding m_27 m_20 m_5 lane_count byte_count bytes bits with_bits is_in_order precedes signed_less machine_lane
+mask_m_27 c0 c1 c2 c3 off = refl
+
+mask_m_31 : (c0 c1 c2 c3 : List ℤ) (off : ℕ)
+    → with_bits (lane_count bits512 size32) (λ k. is_le (compare (suc ((machine_lane size32 k (m_6 c0 c1 c2 c3 0) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32)) ((machine_lane size32 k (m_21 c0 c1 c2 c3 off) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32))) ≡ m_31 c0 c1 c2 c3 off
+unfolding m_31 m_21 m_6 lane_count byte_count bytes bits with_bits is_in_order precedes signed_less machine_lane
+mask_m_31 c0 c1 c2 c3 off = refl
+
+mask_m_36 : (c0 c1 c2 c3 : List ℤ) (off : ℕ)
+    → with_bits (lane_count bits512 size32) (λ k. is_le (compare (suc ((machine_lane size32 k (m_21 c0 c1 c2 c3 off) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32)) ((machine_lane size32 k (m_1 c0 c1 c2 c3 0) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32))) ≡ m_36 c0 c1 c2 c3 off
+unfolding m_36 m_1 m_21 lane_count byte_count bytes bits with_bits is_in_order precedes signed_less machine_lane
+mask_m_36 c0 c1 c2 c3 off = refl
+
+mask_m_37 : (c0 c1 c2 c3 : List ℤ) (off : ℕ)
+    → with_bits (lane_count bits512 size32) (λ k. is_le (compare (suc ((machine_lane size32 k (m_8 c0 c1 c2 c3 0) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32)) ((machine_lane size32 k (m_21 c0 c1 c2 c3 off) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32))) ≡ m_37 c0 c1 c2 c3 off
+unfolding m_37 m_21 m_8 lane_count byte_count bytes bits with_bits is_in_order precedes signed_less machine_lane
+mask_m_37 c0 c1 c2 c3 off = refl
+
+mask_m_41 : (c0 c1 c2 c3 : List ℤ) (off : ℕ)
+    → with_bits (lane_count bits512 size32) (λ k. is_le (compare (suc ((machine_lane size32 k (m_10 c0 c1 c2 c3 0) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32)) ((machine_lane size32 k (m_22 c0 c1 c2 c3 off) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32))) ≡ m_41 c0 c1 c2 c3 off
+unfolding m_41 m_22 m_10 lane_count byte_count bytes bits with_bits is_in_order precedes signed_less machine_lane
+mask_m_41 c0 c1 c2 c3 off = refl
+
+mask_m_47 : (c0 c1 c2 c3 : List ℤ) (off : ℕ)
+    → with_bits (lane_count bits512 size32) (λ k. is_le (compare (suc ((machine_lane size32 k (m_20 c0 c1 c2 c3 off) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32)) ((machine_lane size32 k (m_10 c0 c1 c2 c3 0) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32))) ≡ m_47 c0 c1 c2 c3 off
+unfolding m_47 m_10 m_20 lane_count byte_count bytes bits with_bits is_in_order precedes signed_less machine_lane
+mask_m_47 c0 c1 c2 c3 off = refl
+
+mask_m_48 : (c0 c1 c2 c3 : List ℤ) (off : ℕ)
+    → with_bits (lane_count bits512 size32) (λ k. is_le (compare (suc ((machine_lane size32 k (m_21 c0 c1 c2 c3 off) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32)) ((machine_lane size32 k (m_10 c0 c1 c2 c3 0) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32))) ≡ m_48 c0 c1 c2 c3 off
+unfolding m_48 m_10 m_21 lane_count byte_count bytes bits with_bits is_in_order precedes signed_less machine_lane
+mask_m_48 c0 c1 c2 c3 off = refl
+
+mask_m_49 : (c0 c1 c2 c3 : List ℤ) (off : ℕ)
+    → with_bits (lane_count bits512 size32) (λ k. is_le (compare (suc ((machine_lane size32 k (m_13 c0 c1 c2 c3 0) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32)) ((machine_lane size32 k (m_21 c0 c1 c2 c3 off) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32))) ≡ m_49 c0 c1 c2 c3 off
+unfolding m_49 m_21 m_13 lane_count byte_count bytes bits with_bits is_in_order precedes signed_less machine_lane
+mask_m_49 c0 c1 c2 c3 off = refl
+
+mask_m_53 : (c0 c1 c2 c3 : List ℤ) (off : ℕ)
+    → with_bits (lane_count bits512 size32) (λ k. is_le (compare (suc ((machine_lane size32 k (m_15 c0 c1 c2 c3 0) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32)) ((machine_lane size32 k (m_22 c0 c1 c2 c3 off) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32))) ≡ m_53 c0 c1 c2 c3 off
+unfolding m_53 m_22 m_15 lane_count byte_count bytes bits with_bits is_in_order precedes signed_less machine_lane
+mask_m_53 c0 c1 c2 c3 off = refl
+
+mask_m_58 : (c0 c1 c2 c3 : List ℤ) (off : ℕ)
+    → with_bits (lane_count bits512 size32) (λ k. is_le (compare (suc ((machine_lane size32 k (m_15 c0 c1 c2 c3 0) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32)) ((machine_lane size32 k (m_21 c0 c1 c2 c3 off) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32))) ≡ m_58 c0 c1 c2 c3 off
+unfolding m_58 m_21 m_15 lane_count byte_count bytes bits with_bits is_in_order precedes signed_less machine_lane
+mask_m_58 c0 c1 c2 c3 off = refl
+
+mask_m_59 : (c0 c1 c2 c3 : List ℤ) (off : ℕ)
+    → with_bits (lane_count bits512 size32) (λ k. is_le (compare (suc ((machine_lane size32 k (m_5 c0 c1 c2 c3 0) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32)) ((machine_lane size32 k (m_22 c0 c1 c2 c3 off) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32))) ≡ m_59 c0 c1 c2 c3 off
+unfolding m_59 m_22 m_5 lane_count byte_count bytes bits with_bits is_in_order precedes signed_less machine_lane
+mask_m_59 c0 c1 c2 c3 off = refl
+
+mask_m_63 : (c0 c1 c2 c3 : List ℤ) (off : ℕ)
+    → with_bits (lane_count bits512 size32) (λ k. is_le (compare (suc ((machine_lane size32 k (m_22 c0 c1 c2 c3 off) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32)) ((machine_lane size32 k (m_17 c0 c1 c2 c3 0) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32))) ≡ m_63 c0 c1 c2 c3 off
+unfolding m_63 m_22 m_17 lane_count byte_count bytes bits with_bits is_in_order precedes signed_less machine_lane
+mask_m_63 c0 c1 c2 c3 off = refl
+
+mask_m_64 : (c0 c1 c2 c3 : List ℤ) (off : ℕ)
+    → with_bits (lane_count bits512 size32) (λ k. is_negative size32 (machine_lane size32 k (m_22 c0 c1 c2 c3 off))) ≡ m_64 c0 c1 c2 c3 off
+unfolding m_64 m_22 lane_count byte_count bytes with_bits is_negative machine_lane
+mask_m_64 c0 c1 c2 c3 off = refl
+
+mask_m_67 : (c0 c1 c2 c3 : List ℤ) (off : ℕ)
+    → with_bits (lane_count bits512 size32) (λ k. is_le (compare (suc ((machine_lane size32 k (m_8 c0 c1 c2 c3 0) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32)) ((machine_lane size32 k (m_19 c0 c1 c2 c3 off) + 2 ^ (bits size32 - 1)) % 2 ^ bits size32))) ≡ m_67 c0 c1 c2 c3 off
+unfolding m_67 m_19 m_8 lane_count byte_count bytes bits with_bits is_in_order precedes signed_less machine_lane
+mask_m_67 c0 c1 c2 c3 off = refl
+
+op_m_24 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. on_integers sum size32 (machine_lane size32 k (m_19 c0 c1 c2 c3 off)) (machine_lane size32 k (m_2 c0 c1 c2 c3 0))) ≡ m_24 c0 c1 c2 c3 off
+unfolding m_24 lane_count byte_count bytes machine_lane on_integers m_2
+op_m_24 c0 c1 c2 c3 off = refl
+
+op_m_28 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. on_integers sum size32 (machine_lane size32 k (m_22 c0 c1 c2 c3 off)) (machine_lane size32 k (m_4 c0 c1 c2 c3 0))) ≡ m_28 c0 c1 c2 c3 off
+unfolding m_28 lane_count byte_count bytes machine_lane on_integers m_4
+op_m_28 c0 c1 c2 c3 off = refl
+
+op_m_29 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. on_integers sum size32 (machine_lane size32 k (m_21 c0 c1 c2 c3 off)) (machine_lane size32 k (m_5 c0 c1 c2 c3 0))) ≡ m_29 c0 c1 c2 c3 off
+unfolding m_29 lane_count byte_count bytes machine_lane on_integers m_5
+op_m_29 c0 c1 c2 c3 off = refl
+
+op_m_30 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. cond (has_bit (m_27 c0 c1 c2 c3 off) k) (machine_lane size32 k (m_29 c0 c1 c2 c3 off)) (machine_lane size32 k (m_28 c0 c1 c2 c3 off))) ≡ m_30 c0 c1 c2 c3 off
+unfolding m_30 lane_count byte_count bytes machine_lane has_bit
+op_m_30 c0 c1 c2 c3 off = refl
+
+op_m_32 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. on_integers difference size32 (machine_lane size32 k (m_19 c0 c1 c2 c3 off)) (machine_lane size32 k (m_4 c0 c1 c2 c3 0))) ≡ m_32 c0 c1 c2 c3 off
+unfolding m_32 lane_count byte_count bytes machine_lane on_integers m_4
+op_m_32 c0 c1 c2 c3 off = refl
+
+op_m_33 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. on_integers sum size32 (machine_lane size32 k (m_22 c0 c1 c2 c3 off)) (machine_lane size32 k (m_7 c0 c1 c2 c3 0))) ≡ m_33 c0 c1 c2 c3 off
+unfolding m_33 lane_count byte_count bytes machine_lane on_integers m_7
+op_m_33 c0 c1 c2 c3 off = refl
+
+op_m_34 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. cond (has_bit (m_31 c0 c1 c2 c3 off) k) (machine_lane size32 k (m_33 c0 c1 c2 c3 off)) (machine_lane size32 k (m_32 c0 c1 c2 c3 off))) ≡ m_34 c0 c1 c2 c3 off
+unfolding m_34 lane_count byte_count bytes machine_lane has_bit
+op_m_34 c0 c1 c2 c3 off = refl
+
+op_m_35 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. cond (has_bit (m_26 c0 c1 c2 c3 off) k) (machine_lane size32 k (m_34 c0 c1 c2 c3 off)) (machine_lane size32 k (m_30 c0 c1 c2 c3 off))) ≡ m_35 c0 c1 c2 c3 off
+unfolding m_35 lane_count byte_count bytes machine_lane has_bit
+op_m_35 c0 c1 c2 c3 off = refl
+
+op_m_38 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. on_integers sum size32 (machine_lane size32 k (m_19 c0 c1 c2 c3 off)) (machine_lane size32 k (m_3 c0 c1 c2 c3 0))) ≡ m_38 c0 c1 c2 c3 off
+unfolding m_38 lane_count byte_count bytes machine_lane on_integers m_3
+op_m_38 c0 c1 c2 c3 off = refl
+
+op_m_39 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. on_integers sum size32 (machine_lane size32 k (m_22 c0 c1 c2 c3 off)) (machine_lane size32 k (m_9 c0 c1 c2 c3 0))) ≡ m_39 c0 c1 c2 c3 off
+unfolding m_39 lane_count byte_count bytes machine_lane on_integers m_9
+op_m_39 c0 c1 c2 c3 off = refl
+
+op_m_40 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. cond (has_bit (m_37 c0 c1 c2 c3 off) k) (machine_lane size32 k (m_39 c0 c1 c2 c3 off)) (machine_lane size32 k (m_38 c0 c1 c2 c3 off))) ≡ m_40 c0 c1 c2 c3 off
+unfolding m_40 lane_count byte_count bytes machine_lane has_bit
+op_m_40 c0 c1 c2 c3 off = refl
+
+op_m_42 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. on_integers sum size32 (machine_lane size32 k (m_20 c0 c1 c2 c3 off)) (machine_lane size32 k (m_11 c0 c1 c2 c3 0))) ≡ m_42 c0 c1 c2 c3 off
+unfolding m_42 lane_count byte_count bytes machine_lane on_integers m_11
+op_m_42 c0 c1 c2 c3 off = refl
+
+op_m_43 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. on_integers sum size32 (machine_lane size32 k (m_19 c0 c1 c2 c3 off)) (machine_lane size32 k (m_12 c0 c1 c2 c3 0))) ≡ m_43 c0 c1 c2 c3 off
+unfolding m_43 lane_count byte_count bytes machine_lane on_integers m_12
+op_m_43 c0 c1 c2 c3 off = refl
+
+op_m_44 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. cond (has_bit (m_41 c0 c1 c2 c3 off) k) (machine_lane size32 k (m_43 c0 c1 c2 c3 off)) (machine_lane size32 k (m_42 c0 c1 c2 c3 off))) ≡ m_44 c0 c1 c2 c3 off
+unfolding m_44 lane_count byte_count bytes machine_lane has_bit
+op_m_44 c0 c1 c2 c3 off = refl
+
+op_m_45 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. cond (has_bit (m_36 c0 c1 c2 c3 off) k) (machine_lane size32 k (m_44 c0 c1 c2 c3 off)) (machine_lane size32 k (m_40 c0 c1 c2 c3 off))) ≡ m_45 c0 c1 c2 c3 off
+unfolding m_45 lane_count byte_count bytes machine_lane has_bit
+op_m_45 c0 c1 c2 c3 off = refl
+
+op_m_46 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. cond (has_bit (m_25 c0 c1 c2 c3 off) k) (machine_lane size32 k (m_45 c0 c1 c2 c3 off)) (machine_lane size32 k (m_35 c0 c1 c2 c3 off))) ≡ m_46 c0 c1 c2 c3 off
+unfolding m_46 lane_count byte_count bytes machine_lane has_bit
+op_m_46 c0 c1 c2 c3 off = refl
+
+op_m_50 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. on_integers sum size32 (machine_lane size32 k (m_19 c0 c1 c2 c3 off)) (machine_lane size32 k (m_4 c0 c1 c2 c3 0))) ≡ m_50 c0 c1 c2 c3 off
+unfolding m_50 lane_count byte_count bytes machine_lane on_integers m_4
+op_m_50 c0 c1 c2 c3 off = refl
+
+op_m_51 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. on_integers sum size32 (machine_lane size32 k (m_22 c0 c1 c2 c3 off)) (machine_lane size32 k (m_14 c0 c1 c2 c3 0))) ≡ m_51 c0 c1 c2 c3 off
+unfolding m_51 lane_count byte_count bytes machine_lane on_integers m_14
+op_m_51 c0 c1 c2 c3 off = refl
+
+op_m_52 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. cond (has_bit (m_49 c0 c1 c2 c3 off) k) (machine_lane size32 k (m_51 c0 c1 c2 c3 off)) (machine_lane size32 k (m_50 c0 c1 c2 c3 off))) ≡ m_52 c0 c1 c2 c3 off
+unfolding m_52 lane_count byte_count bytes machine_lane has_bit
+op_m_52 c0 c1 c2 c3 off = refl
+
+op_m_54 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. on_integers sum size32 (machine_lane size32 k (m_20 c0 c1 c2 c3 off)) (machine_lane size32 k (m_7 c0 c1 c2 c3 0))) ≡ m_54 c0 c1 c2 c3 off
+unfolding m_54 lane_count byte_count bytes machine_lane on_integers m_7
+op_m_54 c0 c1 c2 c3 off = refl
+
+op_m_55 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. on_integers sum size32 (machine_lane size32 k (m_19 c0 c1 c2 c3 off)) (machine_lane size32 k (m_16 c0 c1 c2 c3 0))) ≡ m_55 c0 c1 c2 c3 off
+unfolding m_55 lane_count byte_count bytes machine_lane on_integers m_16
+op_m_55 c0 c1 c2 c3 off = refl
+
+op_m_56 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. cond (has_bit (m_53 c0 c1 c2 c3 off) k) (machine_lane size32 k (m_55 c0 c1 c2 c3 off)) (machine_lane size32 k (m_54 c0 c1 c2 c3 off))) ≡ m_56 c0 c1 c2 c3 off
+unfolding m_56 lane_count byte_count bytes machine_lane has_bit
+op_m_56 c0 c1 c2 c3 off = refl
+
+op_m_57 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. cond (has_bit (m_48 c0 c1 c2 c3 off) k) (machine_lane size32 k (m_56 c0 c1 c2 c3 off)) (machine_lane size32 k (m_52 c0 c1 c2 c3 off))) ≡ m_57 c0 c1 c2 c3 off
+unfolding m_57 lane_count byte_count bytes machine_lane has_bit
+op_m_57 c0 c1 c2 c3 off = refl
+
+op_m_60 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. on_integers sum size32 (machine_lane size32 k (m_20 c0 c1 c2 c3 off)) (machine_lane size32 k (m_5 c0 c1 c2 c3 0))) ≡ m_60 c0 c1 c2 c3 off
+unfolding m_60 lane_count byte_count bytes machine_lane on_integers m_5
+op_m_60 c0 c1 c2 c3 off = refl
+
+op_m_61 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. on_integers sum size32 (machine_lane size32 k (m_19 c0 c1 c2 c3 off)) (machine_lane size32 k (m_14 c0 c1 c2 c3 0))) ≡ m_61 c0 c1 c2 c3 off
+unfolding m_61 lane_count byte_count bytes machine_lane on_integers m_14
+op_m_61 c0 c1 c2 c3 off = refl
+
+op_m_62 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. cond (has_bit (m_59 c0 c1 c2 c3 off) k) (machine_lane size32 k (m_61 c0 c1 c2 c3 off)) (machine_lane size32 k (m_60 c0 c1 c2 c3 off))) ≡ m_62 c0 c1 c2 c3 off
+unfolding m_62 lane_count byte_count bytes machine_lane has_bit
+op_m_62 c0 c1 c2 c3 off = refl
+
+op_m_65 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. on_integers sum size32 (machine_lane size32 k (m_20 c0 c1 c2 c3 off)) (machine_lane size32 k (m_16 c0 c1 c2 c3 0))) ≡ m_65 c0 c1 c2 c3 off
+unfolding m_65 lane_count byte_count bytes machine_lane on_integers m_16
+op_m_65 c0 c1 c2 c3 off = refl
+
+op_m_66 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. cond (has_bit (m_64 c0 c1 c2 c3 off) k) (machine_lane size32 k (m_65 c0 c1 c2 c3 off)) (machine_lane size32 k (m_24 c0 c1 c2 c3 off))) ≡ m_66 c0 c1 c2 c3 off
+unfolding m_66 lane_count byte_count bytes machine_lane has_bit
+op_m_66 c0 c1 c2 c3 off = refl
+
+op_m_68 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. on_integers sum size32 (machine_lane size32 k (m_21 c0 c1 c2 c3 off)) (machine_lane size32 k (m_9 c0 c1 c2 c3 0))) ≡ m_68 c0 c1 c2 c3 off
+unfolding m_68 lane_count byte_count bytes machine_lane on_integers m_9
+op_m_68 c0 c1 c2 c3 off = refl
+
+op_m_69 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. on_integers sum size32 (machine_lane size32 k (m_20 c0 c1 c2 c3 off)) (machine_lane size32 k (m_18 c0 c1 c2 c3 0))) ≡ m_69 c0 c1 c2 c3 off
+unfolding m_69 lane_count byte_count bytes machine_lane on_integers m_18
+op_m_69 c0 c1 c2 c3 off = refl
+
+op_m_70 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. cond (has_bit (m_67 c0 c1 c2 c3 off) k) (machine_lane size32 k (m_69 c0 c1 c2 c3 off)) (machine_lane size32 k (m_68 c0 c1 c2 c3 off))) ≡ m_70 c0 c1 c2 c3 off
+unfolding m_70 lane_count byte_count bytes machine_lane has_bit
+op_m_70 c0 c1 c2 c3 off = refl
+
+op_m_71 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. cond (has_bit (m_63 c0 c1 c2 c3 off) k) (machine_lane size32 k (m_70 c0 c1 c2 c3 off)) (machine_lane size32 k (m_66 c0 c1 c2 c3 off))) ≡ m_71 c0 c1 c2 c3 off
+unfolding m_71 lane_count byte_count bytes machine_lane has_bit
+op_m_71 c0 c1 c2 c3 off = refl
+
+op_m_72 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. cond (has_bit (m_58 c0 c1 c2 c3 off) k) (machine_lane size32 k (m_71 c0 c1 c2 c3 off)) (machine_lane size32 k (m_62 c0 c1 c2 c3 off))) ≡ m_72 c0 c1 c2 c3 off
+unfolding m_72 lane_count byte_count bytes machine_lane has_bit
+op_m_72 c0 c1 c2 c3 off = refl
+
+op_m_73 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. cond (has_bit (m_47 c0 c1 c2 c3 off) k) (machine_lane size32 k (m_72 c0 c1 c2 c3 off)) (machine_lane size32 k (m_57 c0 c1 c2 c3 off))) ≡ m_73 c0 c1 c2 c3 off
+unfolding m_73 lane_count byte_count bytes machine_lane has_bit
+op_m_73 c0 c1 c2 c3 off = refl
+
+op_m_74 : (c0 c1 c2 c3 : List ℤ) (off : ℕ) → joined size32 (lane_count bits512 size32) (λ k. cond (has_bit (m_23 c0 c1 c2 c3 off) k) (machine_lane size32 k (m_73 c0 c1 c2 c3 off)) (machine_lane size32 k (m_46 c0 c1 c2 c3 off))) ≡ m_74 c0 c1 c2 c3 off
+unfolding m_74 lane_count byte_count bytes machine_lane has_bit
+op_m_74 c0 c1 c2 c3 off = refl
+
+blend_eq : (mask piece_mask a b : ℕ) (c0 c1 c2 c3 : List ℤ) (off : ℕ)
+    → mask ≡ m_23 c0 c1 c2 c3 off
+    → a ≡ m_73 c0 c1 c2 c3 off
+    → b ≡ m_46 c0 c1 c2 c3 off
+    → joined size32 16 (λ k. cond (has_bit mask k) (machine_lane size32 k a) (machine_lane size32 k b))
+        ≡ m_74 c0 c1 c2 c3 off
+unfolding m_74 has_bit machine_lane
+blend_eq mask piece_mask a b c0 c1 c2 c3 off same_mask same_a same_b =
+    rw (same_mask, same_a, same_b) refl
+
+fresh_lane :
+    (c0 c1 c2 c3 : List ℤ) (n i j k : ℕ) (answer : List ℤ) (value : ℕ) (elements : ℕ → ℕ)
+    → k ≡ j - i
+    → k < 16
+    → i ≤ j
+    → j < i + 16
+    → i + k < n
+    → answer ≡ tab_rows n (λ t. s2_row (lane c0 t) (lane c1 t) (lane c2 t) (lane c3 t))
+    → IsValid (signed size32) (get_or c0 (i + k) (pos 0))
+    → IsValid (signed size32) (get_or c1 (i + k) (pos 0))
+    → IsValid (signed size32) (get_or c2 (i + k) (pos 0))
+    → IsValid (signed size32) (get_or c3 (i + k) (pos 0))
+    → value ≡ m_74 c0 c1 c2 c3 i
+    → machine_lane size32 (j - i) value ≡ bits_at answer j
+unfolding machine_lane m_74 joined with_bits has_bit bits_at tab_rows
+fresh_lane c0 c1 c2 c3 n i j k answer value elements same_k hk low high in_n answer_is v0 v1 v2 v3 same_value =
+    let j_in : j < n = omega (in_n, same_k, low) in
+    let same_j : i + k ≡ j = omega (same_k, low) in
+    rw same_value (
+      rw (sym same_k) (lane_m_74 c0 c1 c2 c3 i k hk v0 v1 v2 v3)
+      ∙ ap (λ e. modulo e (2 ^ 32))
+          (same_row (lane c0 (i + k)) (lane c1 (i + k)) (lane c2 (i + k)) (lane c3 (i + k)))
+      ∙ ap (λ t. modulo (s2_row (lane c0 t) (lane c1 t) (lane c2 t) (lane c3 t)) (2 ^ 32)) same_j
+      ∙ ap (λ e. modulo e (2 ^ 32))
+          (sym (get_or_tab_rows n (λ t. s2_row (lane c0 t) (lane c1 t) (lane c2 t) (lane c3 t)) j j_in))
+      ∙ ap (λ xs. modulo (get_or xs j (pos 0)) (2 ^ 32)) (sym answer_is))
+
+by_batch_blocks {𝓁} :
+    (entry : Entry)
+    (out c0 c1 c2 c3 : List ℤ)
+    (n : ℕ)
+    (answer : List ℤ)
+    (valid_c0 : (j : ℕ) → j < n → IsValid (signed size32) (get_or c0 j (pos 0)))
+    (valid_c1 : (j : ℕ) → j < n → IsValid (signed size32) (get_or c1 j (pos 0)))
+    (valid_c2 : (j : ℕ) → j < n → IsValid (signed size32) (get_or c2 j (pos 0)))
+    (valid_c3 : (j : ℕ) → j < n → IsValid (signed size32) (get_or c3 j (pos 0)))
+    (same_len : n % 16 ≡ 0)
+    (length_out : length out ≡ n)
+    (length_c0 : length c0 ≡ n)
+    (length_c1 : length c1 ≡ n)
+    (length_c2 : length c2 ≡ n)
+    (length_c3 : length c3 ≡ n)
+    (length_answer : length answer ≡ n)
+    (answer_is : answer ≡ tab_rows n λ t. s2_row (lane c0 t) (lane c1 t) (lane c2 t) (lane c3 t))
+    (known : IsEntry entry
+      (passed
+        (unique_slice (signed size32) out
+          ∷ shared_slice (signed size32) c0
+          ∷ shared_slice (signed size32) c1
+          ∷ shared_slice (signed size32) c2
+          ∷ shared_slice (signed size32) c3
+          ∷ [])
+        (answer, tt)))
+    (left i : ℕ) (s : Registers) (c : Contents)
+    → n < i + left
+    → BatchProgress entry i s c c0 c1 c2 c3 n
+    → From (job (assembly.s2_batch-body {𝓁}).code
+        (passed
+          (unique_slice (signed size32) out
+            ∷ shared_slice (signed size32) c0
+            ∷ shared_slice (signed size32) c1
+            ∷ shared_slice (signed size32) c2
+            ∷ shared_slice (signed size32) c3
+            ∷ [])
+          (answer, tt))
+        none entry) blocks s c
+unfolding bits_at tab_rows stored
+by_batch_blocks entry out c0 c1 c2 c3 n answer valid_c0 valid_c1 valid_c2 valid_c3 same_len length_out length_c0 length_c1 length_c2 length_c3 length_answer answer_is known zero i s c enough now =
+    absurd (omega (now.registers, enough))
+by_batch_blocks entry out c0 c1 c2 c3 n answer valid_c0 valid_c1 valid_c2 valid_c3 same_len length_out length_c0 length_c1 length_c2 length_c3 length_answer answer_is known (suc left) i s c enough now =
+    run
+      (λ taken.
+        run (now.kept, tt,
+          (λ j hj.
+            let past : n < i + 16 = above_of_flag (i + 16) n (grind (taken, now.registers, known.are_words)) in
+            let (same_rdi, same_rdx, same_r8, same_rsi, same_rax, below, aligned) = now.registers in
+            let done : i ≡ n = past_block i n below aligned same_len past in
+            let stored = now.filled j (omega (hj, done, count_i32 (length out), length_out)) in
+            let same_length : length answer ≡ length out =
+                length_answer ∙ sym length_out in
+            subst (λ m. c 0 j ≡ number_at (array (signed size32) m) answer j) same_length
+              (subst (λ xs. c 0 j ≡ bits_at xs j) (sym answer_is) stored
+                ∙ sym (number_i32 answer j)), tt)),
+      λ more.
+        within 1 i (grind (known.are_words, known.passes, now.registers, more)) (
+          within 2 i (grind (known.are_words, known.passes, now.registers, now.has_c2, more)) (
+            within 3 i (grind (known.are_words, known.passes, now.registers, now.has_c2, now.stack_c2, more, length_c2)) (
+              within 4 i (grind (known.are_words, known.passes, now.registers, now.has_c3, now.stack_c3, more, length_c3)) (
+                within 0 i (grind (known.are_words, known.passes, now.registers, more)) (
+                  (by_batch_blocks entry out c0 c1 c2 c3 n answer valid_c0 valid_c1 valid_c2 valid_c3 same_len length_out length_c0 length_c1 length_c2 length_c3 length_answer answer_is known
+                    left (i + 16) _ _ (grind (enough, more, now.registers)) (record {
+                      kept = now.kept;
+                      registers = grind (now.registers, more, same_len, known.are_words);
+                      has_c2 = now.has_c2;
+                      has_c3 = now.has_c3;
+                      stack_c2 = now.stack_c2;
+                      stack_c3 = now.stack_c3;
+                      constants = now.constants;
+                      has_c0 = now.has_c0;
+                      has_c1 = now.has_c1;
+                      has_c2s = now.has_c2s;
+                      has_c3s = now.has_c3s;
+                      filled = λ j hj.
+                        let previous : j < i ⊎ i ≤ j = omega in
+                        elim previous [
+                          | inl earlier ↦
+                              stored_keeps i j _ (c 0) earlier ∙ now.filled j earlier
+                          | inr fresh ↦
+                              let k = j - i in
+                              let room : i + 16 ≤ n =
+                                  at_most_of_flag (i + 16) n (grind (more, now.registers, known.are_words)) in
+                              let hk : k < 16 = omega (hj, fresh, room, count_i32 (length out), length_out) in
+                              let in_n : i + k < n = omega (hk, room) in
+                              let (z0, z1, z2, z3, z4, z5, z6, z7, z8, z9, z10, z11, z12, z13, z14, z15, z16, z17) = now.constants in
+                              rw (z0, z1, z2, z3, z4, z5, z6, z7, z8, z9, z10, z11, z12, z13, z14, z15, z16, z17,
+                                  same_loaded i (c 1) c0 now.has_c0,
+                                  same_loaded i (c 2) c1 now.has_c1,
+                                  same_loaded i (c 3) c2 now.has_c2s,
+                                  same_loaded i (c 4) c3 now.has_c3s)
+                                (let same_value : _ ≡ m_74 c0 c1 c2 c3 i =
+                                    rw (first_mask c0 c1 c2 c3 i, load_m_19 c0 c1 c2 c3 i, load_m_20 c0 c1 c2 c3 i, load_m_21 c0 c1 c2 c3 i, load_m_22 c0 c1 c2 c3 i, mask_m_25 c0 c1 c2 c3 i, mask_m_26 c0 c1 c2 c3 i, mask_m_27 c0 c1 c2 c3 i, mask_m_31 c0 c1 c2 c3 i, mask_m_36 c0 c1 c2 c3 i, mask_m_37 c0 c1 c2 c3 i, mask_m_41 c0 c1 c2 c3 i, mask_m_47 c0 c1 c2 c3 i, mask_m_48 c0 c1 c2 c3 i, mask_m_49 c0 c1 c2 c3 i, mask_m_53 c0 c1 c2 c3 i, mask_m_58 c0 c1 c2 c3 i, mask_m_59 c0 c1 c2 c3 i, mask_m_63 c0 c1 c2 c3 i, mask_m_64 c0 c1 c2 c3 i, mask_m_67 c0 c1 c2 c3 i, op_m_24 c0 c1 c2 c3 i, op_m_28 c0 c1 c2 c3 i, op_m_29 c0 c1 c2 c3 i, op_m_30 c0 c1 c2 c3 i, op_m_32 c0 c1 c2 c3 i, op_m_33 c0 c1 c2 c3 i, op_m_34 c0 c1 c2 c3 i, op_m_35 c0 c1 c2 c3 i, op_m_38 c0 c1 c2 c3 i, op_m_39 c0 c1 c2 c3 i, op_m_40 c0 c1 c2 c3 i, op_m_42 c0 c1 c2 c3 i, op_m_43 c0 c1 c2 c3 i, op_m_44 c0 c1 c2 c3 i, op_m_45 c0 c1 c2 c3 i, op_m_46 c0 c1 c2 c3 i, op_m_50 c0 c1 c2 c3 i, op_m_51 c0 c1 c2 c3 i, op_m_52 c0 c1 c2 c3 i, op_m_54 c0 c1 c2 c3 i, op_m_55 c0 c1 c2 c3 i, op_m_56 c0 c1 c2 c3 i, op_m_57 c0 c1 c2 c3 i, op_m_60 c0 c1 c2 c3 i, op_m_61 c0 c1 c2 c3 i, op_m_62 c0 c1 c2 c3 i, op_m_65 c0 c1 c2 c3 i, op_m_66 c0 c1 c2 c3 i, op_m_68 c0 c1 c2 c3 i, op_m_69 c0 c1 c2 c3 i, op_m_70 c0 c1 c2 c3 i, op_m_71 c0 c1 c2 c3 i, op_m_72 c0 c1 c2 c3 i, op_m_73 c0 c1 c2 c3 i, op_m_74 c0 c1 c2 c3 i) refl in
+                                  hit_lane i j (byte_count bits512 / bytes size32) _ _ (c 0)
+                                    tile_width fresh (rw tile_width (omega (hk, fresh))) refl
+                                  ∙ fresh_lane c0 c1 c2 c3 n i j k answer _ (c 0)
+                                      refl hk fresh (omega (hk, fresh)) in_n answer_is
+                                      (valid_c0 (i + k) in_n)
+                                      (valid_c1 (i + k) in_n)
+                                      (valid_c2 (i + k) in_n)
+                                      (valid_c3 (i + k) in_n)
+                                      same_value
+                                  ∙ ap (λ xs. bits_at xs j) answer_is)
+                        ];
+                    }))))))))
+
+pub s2_batch-asm-by_hand {𝓁} : assembly.s2_batch {𝓁}
+unfolding s2_batch_post s2_row joined machine_lane with_bits
+    has_bit is_in_order is_negative lane_count on_integers
+    set_vector set_mask set_general low_part wrap loaded bits_at lane
+s2_batch-asm-by_hand _ out c0 c1 c2 c3 valid same =
+    let n = length out.old in
+    let wanted : ℕ → ℤ = λ k. s2_row (lane c0.now k) (lane c1.now k) (lane c2.now k) (lane c3.now k) in
+    let answer = tab_rows n wanted in
+    record {
+      result = tt;
+      left = (answer, tt);
+      is_valid = (tt, ((length_tab_rows n wanted,
+          λ i hi. rw (get_or_tab_rows n wanted i hi) (fits_1 (lane c0.now i) (lane c1.now i) (lane c2.now i) (lane c3.now i))), tt));
+      is_allowed = λ k hk.
+          let hk_n : k < n = omega (hk, length_tab_rows n wanted) in
+          rw (get_or_tab_rows n wanted k hk_n) refl;
+      is_only = λ _ others fit each.
+          let same_len : length others.0 ≡ n = fit.1.0.0 in
+          let same_list = same_rows n others.0 answer same_len (length_tab_rows n wanted)
+              (λ k hk.
+                let hk_out : k < length out.old = omega (hk, same_len) in
+                let hk_n : k < n = omega hk in
+                each k (omega (hk, same_len)) ∙ sym (rw (get_or_tab_rows n wanted k hk_n) refl)) in
+          (refl, λ i. (same_list i, tt));
+      computes = begin omega λ entry known.
+        within 6 0 (grind known.passes) (
+          within 6 2 (grind known.passes) (
+            let (len0, len1, len2, len3, aligned) = same in
+            by_batch_blocks {𝓁} entry out.old c0.now c1.now c2.now c3.now (length out.old) answer
+              (λ j hj. valid.1.0.1 j (grind (hj, same)))
+              (λ j hj. valid.1.1.0.1 j (grind (hj, same)))
+              (λ j hj. valid.1.1.1.0.1 j (grind (hj, same)))
+              (λ j hj. valid.1.1.1.1.0.1 j (grind (hj, same)))
+              aligned
+              refl
+              (grind (len0, len1, len2, len3))
+              (grind (len0, len1, len2, len3))
+              (grind (len0, len1, len2, len3))
+              (grind (len0, len1, len2, len3))
+              (length_tab_rows (length out.old) wanted)
+              refl
+              known
+              (suc (length out.old)) 0 _ _ (grind known.passes) (record {
+                kept = refl;
+                registers = grind (known.passes, same);
+                has_c2 = refl;
+                has_c3 = refl;
+                stack_c2 = grind (known.holds 6 0);
+                stack_c3 = grind (known.holds 6 2);
+                constants = (
+                  (unfold m_1 joined in refl),
+                  (unfold m_2 joined in refl),
+                  (unfold m_3 joined in refl),
+                  (unfold m_4 joined in refl),
+                  (unfold m_5 joined in refl),
+                  (unfold m_6 joined in refl),
+                  (unfold m_7 joined in refl),
+                  (unfold m_8 joined in refl),
+                  (unfold m_9 joined in refl),
+                  (unfold m_10 joined in refl),
+                  (unfold m_11 joined in refl),
+                  (unfold m_12 joined in refl),
+                  (unfold m_13 joined in refl),
+                  (unfold m_14 joined in refl),
+                  (unfold m_15 joined in refl),
+                  (unfold m_16 joined in refl),
+                  (unfold m_17 joined in refl),
+                  (unfold m_18 joined in refl));
+                has_c0 = λ _. refl;
+                has_c1 = λ _. refl;
+                has_c2s = λ _. refl;
+                has_c3s = λ _. refl;
+                filled = λ j hj. absurd (omega hj);
+              })));
+    }
