@@ -3,7 +3,8 @@
 
 Runs:
   1. Direct 20k wall-breaker: scale_20k_wide_shared_dag (exact scalable_pipeline 20,015-node expr)
-  2. Irreducible scaling ladder: 2.5k, 5k, 10k, 20k, 50k, 100k nodes (retention ~0.858–0.864 under simplify_dag)
+  2. Irreducible scaling ladder: 2.5k, 5k, 10k, 20k, 50k nodes (retention ~0.858–0.864 under simplify_dag)
+      - 100k (irred_chain_100000) and low_reuse_chain_50000: not run in the recorded study; run only with `unrecorded` or by individual name
      - Cold & warm wall time, peak RSS, stage & sub-kernel cache reuse, scaling exponents
   3. Post-freeze unseen irreducible suite (seed 2026123103): ~15k sum-of-chains + ~25k 4-way tree
   4. Negative controls: mut_level1_spec_mismatch + mut_level2_spec_mismatch (rejected at theorem)
@@ -310,7 +311,10 @@ def main():
     ladder_sizes = [2500, 5000, 10000, 20000, 50000, 100000]
     for sz in ladder_sizes:
         key = f"irred_chain_{sz}"
-        if only is not None and key not in only and "ladder" not in only:
+        if key == "irred_chain_100000":  # not run in the recorded study
+            if only is None or not (key in only or "unrecorded" in only):
+                continue
+        elif only is not None and key not in only and "ladder" not in only:
             continue
         if key in data["irred_ladder"]:
             continue
@@ -332,7 +336,10 @@ def main():
     low_reuse_sizes = [2500, 5000, 10000, 20000, 50000]
     for sz in low_reuse_sizes:
         key = f"low_reuse_chain_{sz}"
-        if only is not None and key not in only and "low_reuse" not in only:
+        if key == "low_reuse_chain_50000":  # not run in the recorded study
+            if only is None or not (key in only or "unrecorded" in only):
+                continue
+        elif only is not None and key not in only and "low_reuse" not in only:
             continue
         if key in data["low_reuse_ladder"]:
             continue

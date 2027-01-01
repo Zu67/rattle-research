@@ -30,7 +30,12 @@ python3 plot_scaling.py
 
 ## Reproduction
 
-Exact released rattle build: `3237c1496`, binary SHA-256 `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`. Default 50M-step limit (released rattle has no option to raise it). Host: Linux x86-64 with AVX-512; about 7 GB peak RAM for the largest recorded cases (6.90 GB at 28,917 nodes; 6.57 GB at 50,166 nodes). The modules `run_study2.py` and `multi_hier.py` import are published in this repository (see "Published modules" below). Full clean-clone instructions are in [`../../../paper/REPRODUCIBILITY.md`](../../../paper/REPRODUCIBILITY.md#hierarchical-proof-composition-scaling-study).
+Exact released rattle build: `3237c1496`, binary SHA-256 `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`. Default 50M-step limit (released rattle has no option to raise it). Host: Linux x86-64 with AVX-512; 8 GB or more of free RAM is recommended; recorded peak RSS is about 6.6 GB at 50,166 nodes and 6.9 GB at 28,917 nodes, the largest recorded case by memory use. The modules `run_study2.py` and `multi_hier.py` import are published in this repository (see "Published modules" below). Full clean-clone instructions are in [`../../../paper/REPRODUCIBILITY.md`](../../../paper/REPRODUCIBILITY.md#hierarchical-proof-composition-scaling-study).
+
+- **Building Rattle:** According to [upstream's README](https://github.com/anthropics/rattle/blob/3237c1496/rattle/README.md), building from source takes four to six hours on 12 cores with 32 GiB of memory, and needs rustup, network access, Bash 4.4 or later, GNU coreutils 8.31 or later, and the x86 model in `../x86-model`. The library proofs and checked logic also need Bazelisk installed as `bazel`, and the toolchain uses gcc. Upstream's general requirements are 16 GiB of memory and about 10 GB of disk.
+- **Disk:** Keep more than 8 GB of free disk space for the work directory. The driver checks free space in `$HIER_SCALE_SCRATCH` and refuses to run or skips the remaining cases of a ladder when less than 8 GB is free. In an independent run, the CaseBlocks cache took 315 MB and the 50,166-node working directory reached 1.7 GB.
+- **Artifacts:** After each case finishes, the driver deletes that case's generated sources, proof artifacts, cache and executables, as well as its differential-test libraries. Negative-control artifacts are also deleted. There is no command-line option to keep them. The results file, the separate `BLOCKS_CACHE` CaseBlocks cache, and the compiled differential harness (`$HIER_SCALE_SCRATCH/harness_hier`) remain.
+- **Parallelism and timing:** `run_study2.py` uses fixed parallelism: its cold, warm and negative-control runs pass `max_workers=3` and `threads_per_worker=2`, so up to 3 stage workers prove stages in parallel with 2 threads each. `multi_hier.py` passes `threads=4` for both sub-kernels and the top kernel (the `bodies` step itself uses 1 thread). There is no command-line option or environment variable for these settings. Do not restrict the driver to one CPU. Wall times vary with the number of cores available and with machine load. In an independent fresh-clone run, the whole driver was restricted to one CPU while other jobs were running: `wall20k` took 522.0 s cold, about 2.8× the recorded 185.2 s. In the same run, peak RSS for `irred_chain_2500`, `wall20k` and `irred_chain_50000` was within 0.7% of the recorded values.
 
 ### Environment variables
 
@@ -57,7 +62,7 @@ python3 run_study2.py irred_chain_2500     # representative small case
 python3 run_study2.py low_reuse_chain_20000 # largest recorded peak RSS (6.90 GB)
 ```
 
-`run_study2.py wall20k|ladder|low_reuse|unseen|neg` runs a subset; with no argument it runs all of Study 2. The recorded numbers are in `study2_results.json`; do not replace them with a new run unless you are reproducing, not republishing.
+`run_study2.py wall20k|ladder|low_reuse|unseen|neg` runs a subset; with no argument it runs all cases and negative controls recorded in Study 2. The `ladder` and `low_reuse` groups also run only their recorded cases. `run_study2.py unrecorded` runs `irred_chain_100000` and `low_reuse_chain_50000` (not run in the recorded study); either can also be named individually. The 100,000-node projection is about 13 GB for the top-level `theorem` step. The recorded numbers are in `study2_results.json`; do not replace them with a new run unless you are reproducing, not republishing.
 
 ## Published modules
 
@@ -78,7 +83,7 @@ All paths are relative to `experiments/`.
 
 ## What is not included
 
-Generated kernel sources, proof artifacts, ELF binaries, and the built CaseBlocks cache are not published; the commands above regenerate them. Other files of the sibling folders named in the frozen plan (`prestage_simplify/`, `gpr_spill/`) are not published, apart from the modules listed above that the Study 2 driver imports. The 100k-node probe was not run in the recorded study (see `RESULTS.md`).
+Generated kernel sources, proof artifacts, ELF binaries, and the built CaseBlocks cache are not published; the commands above regenerate them. Other files of the sibling folders named in the frozen plan (`prestage_simplify/`, `gpr_spill/`) are not published, apart from the modules listed above that the Study 2 driver imports. The 100k-node probe (`irred_chain_100000`) and `low_reuse_chain_50000` were not run in the recorded study (see `RESULTS.md`); `run_study2.py unrecorded` runs both.
 
 ## Redactions
 
