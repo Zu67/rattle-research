@@ -1,3 +1,11 @@
+-- The 32-bit wrapping definition and its uses below adapt upstream Rattle's
+-- unsigned, signed and wrapped definitions in library/core/specs/Numbers/Int.antt.
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+-- Modified: specialized those definitions to 32-bit integers for this library.
+-- The adapted portion is licensed under the Apache License, Version 2.0
+-- (see LICENSES/Apache-2.0.txt); the remainder is licensed under MIT (see LICENSE).
+
 -- General simplification rules with explicit side conditions, preserving wrap32 and NULL semantics.
 from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌*◌, ◌/◌, ◌<◌, ◌≤◌, ◌^◌, ◌%◌
 from RattleGenerated.Prelude use pos, ℤ, ◌+ℤ◌, ◌-ℤ◌
