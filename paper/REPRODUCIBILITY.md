@@ -107,7 +107,7 @@ cd ..
 ```bash
 git clone https://github.com/Zu67/rattle-research.git
 cd rattle-research
-git checkout publish-hier-scale-modules    # the pull request branch; use main once it is merged
+git checkout main
 cd experiments/proved_blocks/hier_scale
 export BLOCKS_CACHE="$PWD/blocks_cache"
 export HIER_SCALE_SCRATCH="$PWD/work"
