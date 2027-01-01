@@ -1,0 +1,47 @@
+{
+  "target": "t10x_tree_01",
+  "killed": 5,
+  "total": 5,
+  "results": [
+    {
+      "mutation": "mut_wrong_cut_val",
+      "description": "Pass original col 0 instead of cut value across a stage cut",
+      "killed": true,
+      "failed_step": "theorem",
+      "theorem_sec": 2.33,
+      "error_head": "error: as printed, the two types first differ where one has `S.lane` (expected), at the start, and the other has `S3.lane` (found)"
+    },
+    {
+      "mutation": "mut_validity_mixup",
+      "description": "Pass original col 0 validity instead of cut validity across a stage cut",
+      "killed": true,
+      "failed_step": "theorem",
+      "theorem_sec": 2.514,
+      "error_head": "error: as printed, the two types first differ where one has `S.lane` (expected), at the start, and the other has `S3.lane` (found)"
+    },
+    {
+      "mutation": "mut_wrong_case_arm",
+      "description": "Swap two scratch inputs routed into a CASE/IF arms stage across a cut",
+      "killed": true,
+      "failed_step": "theorem",
+      "theorem_sec": 2.269,
+      "error_head": "error: as printed, the two types first differ where one has `S.lane` (expected), at the start, and the other has `S3.lane` (found)"
+    },
+    {
+      "mutation": "mut_stale_buf_reuse",
+      "description": "Overwrite a live scratch slot before its consumer reads it",
+      "killed": true,
+      "failed_step": "theorem",
+      "theorem_sec": 2.333,
+      "error_head": "error: as printed, the two types first differ where one has `S.lane` (expected), at the start, and the other has `S3.lane` (found)"
+    },
+    {
+      "mutation": "mut_tail_offby1",
+      "description": "Loop condition off + 16 < n instead of off < n (drops last 16 rows)",
+      "killed": true,
+      "failed_step": "theorem",
+      "theorem_sec": 2.39,
+      "error_head": "error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `length it.args.out.new` = 16, `it.len-n.result` = 16, `length it.args.out.old` = 16, `length it.loop-off.out` = 16, `"
+    }
+  ]
+}

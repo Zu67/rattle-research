@@ -1,0 +1,34 @@
+{
+  "mut_wrong_branch": {
+    "case": "t100x_chain_04",
+    "mut_fired": true,
+    "ok": false,
+    "rejected": true,
+    "kernel_ok": false,
+    "error_excerpt": "error: computed as far as they go, the two types differ only where one has `S.e_37` (expected) and the other has `S.e_38` (found)\n   --> $PRESTAGE_SIMPLIFY_SCRATCH/neg_builds/mut_wrong_branch/kernel/proofs.antt:697:11\n    |\n697 |     rw d (eqv_36 c0 c1 c2 c3 b0 b1 b2 b3 "
+  },
+  "mut_unsound_mul0_nullable": {
+    "case": "unseen_med_ladder_00",
+    "mut_fired": true,
+    "ok": false,
+    "rejected": true,
+    "kernel_ok": false,
+    "error_excerpt": "error: list a lemma about the terms that it did not look into \u2014 `grind` found no proof.\n    --> $PRESTAGE_SIMPLIFY_SCRATCH/neg_builds/mut_unsound_mul0_nullable/kernel/proofs.antt:1809:5\n     |\n1809 |     grind\n     |     ^^^^^\n      It did not look into `S.ve_16`, `2 ^ t"
+  },
+  "mut_off_by_one_bound": {
+    "case": "t100x_chain_04",
+    "mut_fired": true,
+    "ok": false,
+    "rejected": true,
+    "kernel_ok": false,
+    "error_excerpt": "error: check the values shown by hand: change the goal if they break it, or list a lemma that rules them out; list the hypothesis that the call needs, or take `only` out\n   --> $PRESTAGE_SIMPLIFY_SCRATCH/neg_builds/mut_off_by_one_bound/kernel/proofs.antt:503:134\n    |\n50"
+  },
+  "mut_wrong_const_fold": {
+    "case": "unseen_ps_const_ident_40",
+    "mut_fired": true,
+    "ok": false,
+    "rejected": true,
+    "kernel_ok": false,
+    "error_excerpt": "error: as printed, the two types differ only where one has `pos 2 *\u2124 neg_\u2124 (pos 19)` (expected), right after `wrapped 32 (neg_\u2124 (pos 37)) \u2261 wrapped 32 (`, and the other has `neg_\u2124 (pos 37)` (found)\n   --> $PRESTAGE_SIMPLIFY_SCRATCH/neg_builds/mut_wrong_const_fold/kernel/"
+  }
+}

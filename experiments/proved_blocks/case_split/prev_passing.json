@@ -1,0 +1,271 @@
+{
+  "max_mono_steps": 400,
+  "passed": 39,
+  "total": 39,
+  "by_group": {
+    "tier_1x": [
+      10,
+      10
+    ],
+    "axis_nodes": [
+      6,
+      6
+    ],
+    "axis_depth": [
+      5,
+      5
+    ],
+    "axis_branch": [
+      5,
+      5
+    ],
+    "axis_livev": [
+      5,
+      5
+    ],
+    "real_chains": [
+      6,
+      6
+    ],
+    "tier_10x": [
+      2,
+      2
+    ]
+  },
+  "cases": [
+    {
+      "name": "t1x_00",
+      "group": "tier_1x",
+      "mono_ok": true,
+      "steps": 15
+    },
+    {
+      "name": "t1x_01",
+      "group": "tier_1x",
+      "mono_ok": true,
+      "steps": 32
+    },
+    {
+      "name": "t1x_02",
+      "group": "tier_1x",
+      "mono_ok": true,
+      "steps": 13
+    },
+    {
+      "name": "t1x_03",
+      "group": "tier_1x",
+      "mono_ok": true,
+      "steps": 13
+    },
+    {
+      "name": "t1x_04",
+      "group": "tier_1x",
+      "mono_ok": true,
+      "steps": 30
+    },
+    {
+      "name": "t1x_05",
+      "group": "tier_1x",
+      "mono_ok": true,
+      "steps": 29
+    },
+    {
+      "name": "t1x_06",
+      "group": "tier_1x",
+      "mono_ok": true,
+      "steps": 16
+    },
+    {
+      "name": "t1x_07",
+      "group": "tier_1x",
+      "mono_ok": true,
+      "steps": 26
+    },
+    {
+      "name": "t1x_08",
+      "group": "tier_1x",
+      "mono_ok": true,
+      "steps": 12
+    },
+    {
+      "name": "t1x_09",
+      "group": "tier_1x",
+      "mono_ok": true,
+      "steps": 10
+    },
+    {
+      "name": "anodes_13",
+      "group": "axis_nodes",
+      "mono_ok": true,
+      "steps": 8
+    },
+    {
+      "name": "anodes_40",
+      "group": "axis_nodes",
+      "mono_ok": true,
+      "steps": 8
+    },
+    {
+      "name": "anodes_130",
+      "group": "axis_nodes",
+      "mono_ok": true,
+      "steps": 8
+    },
+    {
+      "name": "anodes_400",
+      "group": "axis_nodes",
+      "mono_ok": true,
+      "steps": 8
+    },
+    {
+      "name": "anodes_880",
+      "group": "axis_nodes",
+      "mono_ok": true,
+      "steps": 8
+    },
+    {
+      "name": "anodes_1300",
+      "group": "axis_nodes",
+      "mono_ok": true,
+      "steps": 8
+    },
+    {
+      "name": "adepth_5",
+      "group": "axis_depth",
+      "mono_ok": true,
+      "steps": 8
+    },
+    {
+      "name": "adepth_15",
+      "group": "axis_depth",
+      "mono_ok": true,
+      "steps": 8
+    },
+    {
+      "name": "adepth_45",
+      "group": "axis_depth",
+      "mono_ok": true,
+      "steps": 8
+    },
+    {
+      "name": "adepth_130",
+      "group": "axis_depth",
+      "mono_ok": true,
+      "steps": 8
+    },
+    {
+      "name": "adepth_400",
+      "group": "axis_depth",
+      "mono_ok": true,
+      "steps": 8
+    },
+    {
+      "name": "abranch_4",
+      "group": "axis_branch",
+      "mono_ok": true,
+      "steps": 13
+    },
+    {
+      "name": "abranch_12",
+      "group": "axis_branch",
+      "mono_ok": true,
+      "steps": 22
+    },
+    {
+      "name": "abranch_30",
+      "group": "axis_branch",
+      "mono_ok": true,
+      "steps": 41
+    },
+    {
+      "name": "abranch_80",
+      "group": "axis_branch",
+      "mono_ok": true,
+      "steps": 66
+    },
+    {
+      "name": "abranch_200",
+      "group": "axis_branch",
+      "mono_ok": true,
+      "steps": 114
+    },
+    {
+      "name": "alivev_2",
+      "group": "axis_livev",
+      "mono_ok": true,
+      "steps": 7
+    },
+    {
+      "name": "alivev_4",
+      "group": "axis_livev",
+      "mono_ok": true,
+      "steps": 23
+    },
+    {
+      "name": "alivev_6",
+      "group": "axis_livev",
+      "mono_ok": true,
+      "steps": 39
+    },
+    {
+      "name": "alivev_8",
+      "group": "axis_livev",
+      "mono_ok": true,
+      "steps": 55
+    },
+    {
+      "name": "alivev_12",
+      "group": "axis_livev",
+      "mono_ok": true,
+      "steps": 87
+    },
+    {
+      "name": "real_tuva_age_9when",
+      "group": "real_chains",
+      "mono_ok": true,
+      "steps": 28
+    },
+    {
+      "name": "real_cms_hcc_30when_factored",
+      "group": "real_chains",
+      "mono_ok": true,
+      "steps": 114
+    },
+    {
+      "name": "real_cms_hcc_12when_cont",
+      "group": "real_chains",
+      "mono_ok": true,
+      "steps": 37
+    },
+    {
+      "name": "real_tpcds_q62_ship_5bucket",
+      "group": "real_chains",
+      "mono_ok": true,
+      "steps": 13
+    },
+    {
+      "name": "real_tpcds_q48_demo_price",
+      "group": "real_chains",
+      "mono_ok": true,
+      "steps": 99
+    },
+    {
+      "name": "real_tpcds_q28_6bucket",
+      "group": "real_chains",
+      "mono_ok": true,
+      "steps": 332
+    },
+    {
+      "name": "t10x_tree_00",
+      "group": "tier_10x",
+      "mono_ok": true,
+      "steps": 108
+    },
+    {
+      "name": "t10x_chain_06",
+      "group": "tier_10x",
+      "mono_ok": true,
+      "steps": 171
+    }
+  ]
+}

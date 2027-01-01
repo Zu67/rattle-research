@@ -72,15 +72,19 @@ _TOOLCHAIN_HASH_CACHE = {}
 
 
 def get_toolchain_hashes() -> dict:
-    key = (str(tool.R), str(tool.CACHE), str(tool.PROC))
+    opt_c_flag = os.environ.get("RATTLE_STAGE_OPT_C", "0") == "1"
+    key = (str(tool.R), str(tool.CACHE), str(tool.PROC), opt_c_flag)
     if key not in _TOOLCHAIN_HASH_CACHE:
-        _TOOLCHAIN_HASH_CACHE[key] = {
+        d = {
             "rattle_sha256": sha256_file(Path(tool.R)),
             "logic_hashes_sha256": sha256_file(Path(tool.CACHE) / "logic.hashes"),
             "linux_logic_hashes_sha256": sha256_file(Path(tool.CACHE) / "linux_logic.hashes"),
             "emitter_version": EMITTER_VERSION,
             "proc": tool.PROC,
         }
+        if opt_c_flag:
+            d["stage_opt_c"] = True
+        _TOOLCHAIN_HASH_CACHE[key] = d
     return _TOOLCHAIN_HASH_CACHE[key]
 
 

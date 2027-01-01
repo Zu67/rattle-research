@@ -1,0 +1,1993 @@
+{
+  "seed": 2026123107,
+  "plan_freeze_sha": "eb47dd22cddf50f2c275657fd3f309559b876aae",
+  "firing_rate_audit": {
+    "realistic_bucketed_sums": {
+      "total": 6,
+      "fired": 6,
+      "rate": 1.0,
+      "fired_names": [
+        "real_cms_hcc_30when_fuller",
+        "unseen_ps_buckets_16",
+        "unseen_rl_risk_score_20",
+        "unseen_rl_tax_brackets_10",
+        "unseen_rl_age_income_2col",
+        "unseen_rl_tiered_pricing_14"
+      ],
+      "details": [
+        {
+          "name": "real_cms_hcc_30when_fuller",
+          "fired": true,
+          "groups": 2,
+          "terms": 29,
+          "orig_nodes": 435,
+          "rew_nodes": 125
+        },
+        {
+          "name": "unseen_ps_buckets_16",
+          "fired": true,
+          "groups": 1,
+          "terms": 16,
+          "orig_nodes": 247,
+          "rew_nodes": 67
+        },
+        {
+          "name": "unseen_rl_risk_score_20",
+          "fired": true,
+          "groups": 1,
+          "terms": 20,
+          "orig_nodes": 307,
+          "rew_nodes": 79
+        },
+        {
+          "name": "unseen_rl_tax_brackets_10",
+          "fired": true,
+          "groups": 1,
+          "terms": 10,
+          "orig_nodes": 149,
+          "rew_nodes": 41
+        },
+        {
+          "name": "unseen_rl_age_income_2col",
+          "fired": true,
+          "groups": 2,
+          "terms": 16,
+          "orig_nodes": 207,
+          "rew_nodes": 67
+        },
+        {
+          "name": "unseen_rl_tiered_pricing_14",
+          "fired": true,
+          "groups": 1,
+          "terms": 14,
+          "orig_nodes": 212,
+          "rew_nodes": 126
+        }
+      ]
+    },
+    "realistic_other_sql": {
+      "total": 5,
+      "fired": 0,
+      "rate": 0.0,
+      "fired_names": [],
+      "details": [
+        {
+          "name": "real_cms_hcc_30when_factored",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 94,
+          "rew_nodes": 94
+        },
+        {
+          "name": "real_cms_hcc_12when_cont",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 37,
+          "rew_nodes": 37
+        },
+        {
+          "name": "unseen_tpch_tiers_24",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 221,
+          "rew_nodes": 221
+        },
+        {
+          "name": "unseen_tpcds_matrix_6x6",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 382,
+          "rew_nodes": 382
+        },
+        {
+          "name": "unseen_range_sum_20",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 239,
+          "rew_nodes": 239
+        }
+      ]
+    },
+    "synthetic_suites": {
+      "total": 80,
+      "fired": 0,
+      "rate": 0.0,
+      "fired_names": [],
+      "details": [
+        {
+          "name": "t1x_00",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 22,
+          "rew_nodes": 22
+        },
+        {
+          "name": "t1x_01",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 32,
+          "rew_nodes": 32
+        },
+        {
+          "name": "t1x_02",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 12,
+          "rew_nodes": 12
+        },
+        {
+          "name": "t1x_03",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 13,
+          "rew_nodes": 13
+        },
+        {
+          "name": "t1x_04",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 16,
+          "rew_nodes": 16
+        },
+        {
+          "name": "t1x_05",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 19,
+          "rew_nodes": 19
+        },
+        {
+          "name": "t1x_06",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 14,
+          "rew_nodes": 14
+        },
+        {
+          "name": "t1x_07",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 15,
+          "rew_nodes": 15
+        },
+        {
+          "name": "t1x_08",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 8,
+          "rew_nodes": 8
+        },
+        {
+          "name": "t1x_09",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 10,
+          "rew_nodes": 10
+        },
+        {
+          "name": "t10x_tree_00",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 159,
+          "rew_nodes": 159
+        },
+        {
+          "name": "t10x_tree_01",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 145,
+          "rew_nodes": 145
+        },
+        {
+          "name": "t10x_tree_02",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 154,
+          "rew_nodes": 154
+        },
+        {
+          "name": "t10x_tree_03",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 133,
+          "rew_nodes": 133
+        },
+        {
+          "name": "t10x_tree_04",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 138,
+          "rew_nodes": 138
+        },
+        {
+          "name": "t10x_chain_05",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 151,
+          "rew_nodes": 151
+        },
+        {
+          "name": "t10x_chain_06",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 168,
+          "rew_nodes": 168
+        },
+        {
+          "name": "t10x_chain_07",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 152,
+          "rew_nodes": 152
+        },
+        {
+          "name": "t10x_chain_08",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 149,
+          "rew_nodes": 149
+        },
+        {
+          "name": "t10x_chain_09",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 156,
+          "rew_nodes": 156
+        },
+        {
+          "name": "t100x_tree_00",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 1459,
+          "rew_nodes": 1459
+        },
+        {
+          "name": "t100x_tree_01",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 1480,
+          "rew_nodes": 1480
+        },
+        {
+          "name": "t100x_tree_02",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 1414,
+          "rew_nodes": 1414
+        },
+        {
+          "name": "t100x_chain_03",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 1485,
+          "rew_nodes": 1485
+        },
+        {
+          "name": "t100x_chain_04",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 1481,
+          "rew_nodes": 1481
+        },
+        {
+          "name": "t100x_chain_05",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 1461,
+          "rew_nodes": 1461
+        },
+        {
+          "name": "anodes_13",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 14,
+          "rew_nodes": 14
+        },
+        {
+          "name": "anodes_40",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 40,
+          "rew_nodes": 40
+        },
+        {
+          "name": "anodes_130",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 130,
+          "rew_nodes": 130
+        },
+        {
+          "name": "anodes_400",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 400,
+          "rew_nodes": 400
+        },
+        {
+          "name": "anodes_880",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 880,
+          "rew_nodes": 880
+        },
+        {
+          "name": "anodes_1300",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 1300,
+          "rew_nodes": 1300
+        },
+        {
+          "name": "adepth_5",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 12,
+          "rew_nodes": 12
+        },
+        {
+          "name": "adepth_15",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 32,
+          "rew_nodes": 32
+        },
+        {
+          "name": "adepth_45",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 92,
+          "rew_nodes": 92
+        },
+        {
+          "name": "adepth_130",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 262,
+          "rew_nodes": 262
+        },
+        {
+          "name": "adepth_400",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 802,
+          "rew_nodes": 802
+        },
+        {
+          "name": "abranch_4",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 13,
+          "rew_nodes": 13
+        },
+        {
+          "name": "abranch_12",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 37,
+          "rew_nodes": 37
+        },
+        {
+          "name": "abranch_30",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 91,
+          "rew_nodes": 91
+        },
+        {
+          "name": "abranch_80",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 241,
+          "rew_nodes": 241
+        },
+        {
+          "name": "abranch_200",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 601,
+          "rew_nodes": 601
+        },
+        {
+          "name": "alivev_2",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 4,
+          "rew_nodes": 4
+        },
+        {
+          "name": "alivev_4",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 14,
+          "rew_nodes": 14
+        },
+        {
+          "name": "alivev_6",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 24,
+          "rew_nodes": 24
+        },
+        {
+          "name": "alivev_8",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 34,
+          "rew_nodes": 34
+        },
+        {
+          "name": "alivev_12",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 54,
+          "rew_nodes": 54
+        },
+        {
+          "name": "real_tuva_age_9when",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 28,
+          "rew_nodes": 28
+        },
+        {
+          "name": "real_tpcds_q62_ship_5bucket",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 13,
+          "rew_nodes": 13
+        },
+        {
+          "name": "real_tpcds_q48_demo_price",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 49,
+          "rew_nodes": 49
+        },
+        {
+          "name": "real_tpcds_q28_6bucket",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 274,
+          "rew_nodes": 274
+        },
+        {
+          "name": "unseen_med_tree_00",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 166,
+          "rew_nodes": 166
+        },
+        {
+          "name": "unseen_med_tree_01",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 157,
+          "rew_nodes": 157
+        },
+        {
+          "name": "unseen_med_tree_02",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 156,
+          "rew_nodes": 156
+        },
+        {
+          "name": "unseen_med_tree_03",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 160,
+          "rew_nodes": 160
+        },
+        {
+          "name": "unseen_med_ladder_00",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 374,
+          "rew_nodes": 374
+        },
+        {
+          "name": "unseen_med_ladder_01",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 377,
+          "rew_nodes": 377
+        },
+        {
+          "name": "unseen_med_ladder_02",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 373,
+          "rew_nodes": 373
+        },
+        {
+          "name": "unseen_med_ladder_03",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 358,
+          "rew_nodes": 358
+        },
+        {
+          "name": "unseen_med_shared_00",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 227,
+          "rew_nodes": 227
+        },
+        {
+          "name": "unseen_med_shared_01",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 241,
+          "rew_nodes": 241
+        },
+        {
+          "name": "unseen_med_shared_02",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 211,
+          "rew_nodes": 211
+        },
+        {
+          "name": "unseen_med_shared_03",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 245,
+          "rew_nodes": 245
+        },
+        {
+          "name": "unseen_lrg_tree_00",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 636,
+          "rew_nodes": 636
+        },
+        {
+          "name": "unseen_lrg_tree_01",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 654,
+          "rew_nodes": 654
+        },
+        {
+          "name": "unseen_lrg_tree_02",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 652,
+          "rew_nodes": 652
+        },
+        {
+          "name": "unseen_lrg_tree_03",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 651,
+          "rew_nodes": 651
+        },
+        {
+          "name": "unseen_lrg_ladder_00",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 906,
+          "rew_nodes": 906
+        },
+        {
+          "name": "unseen_lrg_ladder_01",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 894,
+          "rew_nodes": 894
+        },
+        {
+          "name": "unseen_lrg_ladder_02",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 915,
+          "rew_nodes": 915
+        },
+        {
+          "name": "unseen_lrg_ladder_03",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 907,
+          "rew_nodes": 907
+        },
+        {
+          "name": "unseen_lrg_shared_00",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 897,
+          "rew_nodes": 897
+        },
+        {
+          "name": "unseen_lrg_shared_01",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 766,
+          "rew_nodes": 766
+        },
+        {
+          "name": "unseen_lrg_shared_02",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 1008,
+          "rew_nodes": 1008
+        },
+        {
+          "name": "unseen_lrg_shared_03",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 745,
+          "rew_nodes": 745
+        },
+        {
+          "name": "unseen_ps_ladder_60",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 439,
+          "rew_nodes": 439
+        },
+        {
+          "name": "unseen_ps_ladder_90",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 717,
+          "rew_nodes": 717
+        },
+        {
+          "name": "unseen_ps_diamond_24",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 311,
+          "rew_nodes": 311
+        },
+        {
+          "name": "unseen_ps_const_ident_40",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 527,
+          "rew_nodes": 527
+        },
+        {
+          "name": "unseen_ps_same_arm_30",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 13,
+          "rew_nodes": 13
+        }
+      ]
+    },
+    "negative_nonfiring_controls": {
+      "total": 3,
+      "fired": 0,
+      "rate": 0.0,
+      "fired_names": [],
+      "details": [
+        {
+          "name": "unseen_rl_ctrl_overlap_10",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 99,
+          "rew_nodes": 99
+        },
+        {
+          "name": "unseen_rl_ctrl_else_null_10",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 99,
+          "rew_nodes": 99
+        },
+        {
+          "name": "unseen_rl_ctrl_else_nonzero_10",
+          "fired": false,
+          "groups": 0,
+          "terms": 0,
+          "orig_nodes": 99,
+          "rew_nodes": 99
+        }
+      ]
+    }
+  },
+  "targets": {
+    "real_cms_hcc_30when_fuller": {
+      "group": "target",
+      "expect_fire": true,
+      "rl_fired": true,
+      "rl_stats": {
+        "groups_rewritten": 2,
+        "terms_rewritten": 29,
+        "factored_runs": 3,
+        "gaps_inserted": 0,
+        "overlapping_rejected": 0,
+        "wrong_else_rejected": 0
+      },
+      "ok": true,
+      "spec_identical": true,
+      "orig_nodes": 435,
+      "rl_nodes": 125,
+      "n_stages": 1,
+      "simp_path": "single_stage",
+      "cold_wall_s": 18.503,
+      "warm_wall_s": 6.42,
+      "peak_rss_mb": 1043.0,
+      "kernel_sec": 6.281,
+      "run_rc": 0,
+      "diff": {
+        "ok": true,
+        "runs": 112,
+        "rows": 31360,
+        "stack_trap_sigtrap": true
+      },
+      "bench_vs_orig": {
+        "N2048": {
+          "rattle_ns": 1.6787,
+          "rattle_iqr_ns": 0.0565,
+          "rattle_ci95_ns": [
+            1.6626,
+            1.6948
+          ],
+          "best8_ns": 1.5264,
+          "best8_iqr_ns": 0.0499,
+          "best8_ci95_ns": [
+            1.5122,
+            1.5406
+          ],
+          "best8_expert": "exp_lanes_clang_w64",
+          "ratio_vs_best8": 1.1,
+          "staged_clang_ns": 2.0562,
+          "staged_clang_ci95_ns": [
+            1.8181,
+            2.2943
+          ]
+        },
+        "N8192": {
+          "rattle_ns": 1.6667,
+          "rattle_iqr_ns": 0.0016,
+          "rattle_ci95_ns": [
+            1.6662,
+            1.6672
+          ],
+          "best8_ns": 1.518,
+          "best8_iqr_ns": 0.0505,
+          "best8_ci95_ns": [
+            1.5036,
+            1.5324
+          ],
+          "best8_expert": "exp_lanes_clang",
+          "ratio_vs_best8": 1.098,
+          "staged_clang_ns": 1.9879,
+          "staged_clang_ci95_ns": [
+            1.987,
+            1.9888
+          ]
+        }
+      },
+      "bench_vs_rew": {
+        "N2048": {
+          "rattle_ns": 1.6729,
+          "rattle_iqr_ns": 0.0553,
+          "rattle_ci95_ns": [
+            1.6572,
+            1.6886
+          ],
+          "best8_ns": 0.8093,
+          "best8_iqr_ns": 0.0109,
+          "best8_ci95_ns": [
+            0.8062,
+            0.8124
+          ],
+          "best8_expert": "exp_lanes_clang",
+          "ratio_vs_best8": 2.067,
+          "staged_clang_ns": null,
+          "staged_clang_ci95_ns": null
+        },
+        "N8192": {
+          "rattle_ns": 1.7218,
+          "rattle_iqr_ns": 0.0043,
+          "rattle_ci95_ns": [
+            1.7206,
+            1.723
+          ],
+          "best8_ns": 0.7977,
+          "best8_iqr_ns": 0.0245,
+          "best8_ci95_ns": [
+            0.7907,
+            0.8047
+          ],
+          "best8_expert": "exp_lanes_clang_w64",
+          "ratio_vs_best8": 2.158,
+          "staged_clang_ns": null,
+          "staged_clang_ci95_ns": null
+        }
+      },
+      "prestage_baseline": {
+        "ok": true,
+        "simp_nodes": 212,
+        "n_stages": 4,
+        "cold_wall_s": 32.114,
+        "peak_rss_mb": 1106.4,
+        "bench": {
+          "N2048": {
+            "rattle_ns": 4.8387,
+            "rattle_iqr_ns": 0.084,
+            "rattle_ci95_ns": [
+              4.8148,
+              4.8626
+            ],
+            "best8_ns": 1.5163,
+            "best8_iqr_ns": 0.0016,
+            "best8_ci95_ns": [
+              1.5158,
+              1.5168
+            ],
+            "best8_expert": "exp_lanes_clang",
+            "ratio_vs_best8": 3.191,
+            "staged_clang_ns": null,
+            "staged_clang_ci95_ns": null
+          },
+          "N8192": {
+            "rattle_ns": 4.946,
+            "rattle_iqr_ns": 0.9995,
+            "rattle_ci95_ns": [
+              4.6618,
+              5.2302
+            ],
+            "best8_ns": 1.5684,
+            "best8_iqr_ns": 0.1228,
+            "best8_ci95_ns": [
+              1.5335,
+              1.6033
+            ],
+            "best8_expert": "exp_lanes_clang",
+            "ratio_vs_best8": 3.154,
+            "staged_clang_ns": null,
+            "staged_clang_ci95_ns": null
+          }
+        }
+      }
+    },
+    "unseen_ps_buckets_16": {
+      "group": "target",
+      "expect_fire": true,
+      "rl_fired": true,
+      "rl_stats": {
+        "groups_rewritten": 1,
+        "terms_rewritten": 16,
+        "factored_runs": 1,
+        "gaps_inserted": 0,
+        "overlapping_rejected": 0,
+        "wrong_else_rejected": 0
+      },
+      "ok": true,
+      "spec_identical": true,
+      "orig_nodes": 247,
+      "rl_nodes": 67,
+      "n_stages": 1,
+      "simp_path": "single_stage",
+      "cold_wall_s": 14.068,
+      "warm_wall_s": 5.337,
+      "peak_rss_mb": 951.3,
+      "kernel_sec": 5.29,
+      "run_rc": 0,
+      "diff": {
+        "ok": true,
+        "runs": 112,
+        "rows": 31360,
+        "stack_trap_sigtrap": true
+      },
+      "bench_vs_orig": {
+        "N2048": {
+          "rattle_ns": 0.9461,
+          "rattle_iqr_ns": 0.0309,
+          "rattle_ci95_ns": [
+            0.9373,
+            0.9549
+          ],
+          "best8_ns": 0.7687,
+          "best8_iqr_ns": 0.0096,
+          "best8_ci95_ns": [
+            0.766,
+            0.7714
+          ],
+          "best8_expert": "exp_masks_clang_w64",
+          "ratio_vs_best8": 1.231,
+          "staged_clang_ns": 1.2119,
+          "staged_clang_ci95_ns": [
+            1.2007,
+            1.2231
+          ]
+        },
+        "N8192": {
+          "rattle_ns": 0.9398,
+          "rattle_iqr_ns": 0.0305,
+          "rattle_ci95_ns": [
+            0.9311,
+            0.9485
+          ],
+          "best8_ns": 0.7722,
+          "best8_iqr_ns": 0.0187,
+          "best8_ci95_ns": [
+            0.7669,
+            0.7775
+          ],
+          "best8_expert": "exp_masks_clang_w64",
+          "ratio_vs_best8": 1.217,
+          "staged_clang_ns": 1.2166,
+          "staged_clang_ci95_ns": [
+            1.2055,
+            1.2277
+          ]
+        }
+      },
+      "bench_vs_rew": {
+        "N2048": {
+          "rattle_ns": 0.8874,
+          "rattle_iqr_ns": 0.0009,
+          "rattle_ci95_ns": [
+            0.8871,
+            0.8877
+          ],
+          "best8_ns": 0.4463,
+          "best8_iqr_ns": 0.0002,
+          "best8_ci95_ns": [
+            0.4462,
+            0.4464
+          ],
+          "best8_expert": "exp_lanes_clang",
+          "ratio_vs_best8": 1.988,
+          "staged_clang_ns": null,
+          "staged_clang_ci95_ns": null
+        },
+        "N8192": {
+          "rattle_ns": 0.8817,
+          "rattle_iqr_ns": 0.001,
+          "rattle_ci95_ns": [
+            0.8814,
+            0.882
+          ],
+          "best8_ns": 0.4475,
+          "best8_iqr_ns": 0.0006,
+          "best8_ci95_ns": [
+            0.4473,
+            0.4477
+          ],
+          "best8_expert": "exp_lanes_clang",
+          "ratio_vs_best8": 1.97,
+          "staged_clang_ns": null,
+          "staged_clang_ci95_ns": null
+        }
+      },
+      "prestage_baseline": {
+        "ok": true,
+        "simp_nodes": 117,
+        "n_stages": 2,
+        "cold_wall_s": 22.235,
+        "peak_rss_mb": 1103.8,
+        "bench": {
+          "N2048": {
+            "rattle_ns": 2.8315,
+            "rattle_iqr_ns": 0.1396,
+            "rattle_ci95_ns": [
+              2.7918,
+              2.8712
+            ],
+            "best8_ns": 0.7705,
+            "best8_iqr_ns": 0.0318,
+            "best8_ci95_ns": [
+              0.7615,
+              0.7795
+            ],
+            "best8_expert": "exp_masks_clang_w64",
+            "ratio_vs_best8": 3.675,
+            "staged_clang_ns": null,
+            "staged_clang_ci95_ns": null
+          },
+          "N8192": {
+            "rattle_ns": 2.8236,
+            "rattle_iqr_ns": 0.098,
+            "rattle_ci95_ns": [
+              2.7957,
+              2.8515
+            ],
+            "best8_ns": 0.772,
+            "best8_iqr_ns": 0.0273,
+            "best8_ci95_ns": [
+              0.7642,
+              0.7798
+            ],
+            "best8_expert": "exp_masks_clang_w64",
+            "ratio_vs_best8": 3.658,
+            "staged_clang_ns": null,
+            "staged_clang_ci95_ns": null
+          }
+        }
+      }
+    },
+    "real_cms_hcc_30when_factored": {
+      "group": "target",
+      "expect_fire": false,
+      "rl_fired": false,
+      "rl_stats": {
+        "groups_rewritten": 0,
+        "terms_rewritten": 0,
+        "factored_runs": 0,
+        "gaps_inserted": 0,
+        "overlapping_rejected": 0,
+        "wrong_else_rejected": 0
+      },
+      "ok": true,
+      "spec_identical": true,
+      "orig_nodes": 94,
+      "rl_nodes": 94,
+      "n_stages": 1,
+      "simp_path": "passthrough_wide",
+      "cold_wall_s": 14.024,
+      "warm_wall_s": 4.805,
+      "peak_rss_mb": 932.2,
+      "kernel_sec": 4.623,
+      "run_rc": 0,
+      "diff": {
+        "ok": true,
+        "runs": 112,
+        "rows": 31360,
+        "stack_trap_sigtrap": true
+      },
+      "bench_vs_orig": {
+        "N2048": {
+          "rattle_ns": 1.1302,
+          "rattle_iqr_ns": 0.0338,
+          "rattle_ci95_ns": [
+            1.1206,
+            1.1398
+          ],
+          "best8_ns": 0.5214,
+          "best8_iqr_ns": 0.006,
+          "best8_ci95_ns": [
+            0.5197,
+            0.5231
+          ],
+          "best8_expert": "exp_masks_clang",
+          "ratio_vs_best8": 2.168,
+          "staged_clang_ns": 0.5997,
+          "staged_clang_ci95_ns": [
+            0.5943,
+            0.6051
+          ]
+        },
+        "N8192": {
+          "rattle_ns": 1.127,
+          "rattle_iqr_ns": 0.0074,
+          "rattle_ci95_ns": [
+            1.1249,
+            1.1291
+          ],
+          "best8_ns": 0.5221,
+          "best8_iqr_ns": 0.0005,
+          "best8_ci95_ns": [
+            0.522,
+            0.5222
+          ],
+          "best8_expert": "exp_lanes_clang",
+          "ratio_vs_best8": 2.159,
+          "staged_clang_ns": 0.5903,
+          "staged_clang_ci95_ns": [
+            0.5847,
+            0.5959
+          ]
+        }
+      },
+      "bench_vs_rew": null,
+      "prestage_baseline": null
+    },
+    "real_cms_hcc_12when_cont": {
+      "group": "target",
+      "expect_fire": false,
+      "rl_fired": false,
+      "rl_stats": {
+        "groups_rewritten": 0,
+        "terms_rewritten": 0,
+        "factored_runs": 0,
+        "gaps_inserted": 0,
+        "overlapping_rejected": 0,
+        "wrong_else_rejected": 0
+      },
+      "ok": true,
+      "spec_identical": true,
+      "orig_nodes": 37,
+      "rl_nodes": 37,
+      "n_stages": 1,
+      "simp_path": "passthrough_wide",
+      "cold_wall_s": 11.323,
+      "warm_wall_s": 4.719,
+      "peak_rss_mb": 914.5,
+      "kernel_sec": 4.52,
+      "run_rc": 0,
+      "diff": {
+        "ok": true,
+        "runs": 112,
+        "rows": 31360,
+        "stack_trap_sigtrap": true
+      },
+      "bench_vs_orig": {
+        "N2048": {
+          "rattle_ns": 0.4207,
+          "rattle_iqr_ns": 0.0003,
+          "rattle_ci95_ns": [
+            0.4206,
+            0.4208
+          ],
+          "best8_ns": 0.2804,
+          "best8_iqr_ns": 0.0002,
+          "best8_ci95_ns": [
+            0.2803,
+            0.2805
+          ],
+          "best8_expert": "exp_lanes_clang_w64",
+          "ratio_vs_best8": 1.5,
+          "staged_clang_ns": 0.3484,
+          "staged_clang_ci95_ns": [
+            0.3483,
+            0.3485
+          ]
+        },
+        "N8192": {
+          "rattle_ns": 0.418,
+          "rattle_iqr_ns": 0.0808,
+          "rattle_ci95_ns": [
+            0.395,
+            0.441
+          ],
+          "best8_ns": 0.2816,
+          "best8_iqr_ns": 0.0378,
+          "best8_ci95_ns": [
+            0.2709,
+            0.2923
+          ],
+          "best8_expert": "exp_lanes_clang_w64",
+          "ratio_vs_best8": 1.484,
+          "staged_clang_ns": 0.3491,
+          "staged_clang_ci95_ns": [
+            0.349,
+            0.3492
+          ]
+        }
+      },
+      "bench_vs_rew": null,
+      "prestage_baseline": null
+    }
+  },
+  "heldout": {
+    "unseen_rl_risk_score_20": {
+      "group": "heldout_fire",
+      "expect_fire": true,
+      "rl_fired": true,
+      "rl_stats": {
+        "groups_rewritten": 1,
+        "terms_rewritten": 20,
+        "factored_runs": 1,
+        "gaps_inserted": 0,
+        "overlapping_rejected": 0,
+        "wrong_else_rejected": 0
+      },
+      "ok": true,
+      "spec_identical": true,
+      "orig_nodes": 307,
+      "rl_nodes": 79,
+      "n_stages": 1,
+      "simp_path": "single_stage",
+      "cold_wall_s": 15.67,
+      "warm_wall_s": 5.98,
+      "peak_rss_mb": 963.6,
+      "kernel_sec": 5.918,
+      "run_rc": 0,
+      "diff": {
+        "ok": true,
+        "runs": 112,
+        "rows": 31360,
+        "stack_trap_sigtrap": true
+      },
+      "bench_vs_orig": {
+        "N2048": {
+          "rattle_ns": 1.1641,
+          "rattle_iqr_ns": 0.0503,
+          "rattle_ci95_ns": [
+            1.1498,
+            1.1784
+          ],
+          "best8_ns": 1.0362,
+          "best8_iqr_ns": 0.0357,
+          "best8_ci95_ns": [
+            1.026,
+            1.0464
+          ],
+          "best8_expert": "exp_masks_clang",
+          "ratio_vs_best8": 1.123,
+          "staged_clang_ns": 1.6081,
+          "staged_clang_ci95_ns": [
+            1.5929,
+            1.6233
+          ]
+        },
+        "N8192": {
+          "rattle_ns": 1.2241,
+          "rattle_iqr_ns": 0.0892,
+          "rattle_ci95_ns": [
+            1.1987,
+            1.2495
+          ],
+          "best8_ns": 1.1103,
+          "best8_iqr_ns": 0.1077,
+          "best8_ci95_ns": [
+            1.0797,
+            1.1409
+          ],
+          "best8_expert": "exp_masks_clang",
+          "ratio_vs_best8": 1.102,
+          "staged_clang_ns": 1.5698,
+          "staged_clang_ci95_ns": [
+            1.555,
+            1.5846
+          ]
+        }
+      },
+      "bench_vs_rew": {
+        "N2048": {
+          "rattle_ns": 1.1658,
+          "rattle_iqr_ns": 0.0965,
+          "rattle_ci95_ns": [
+            1.1384,
+            1.1932
+          ],
+          "best8_ns": 0.5681,
+          "best8_iqr_ns": 0.0546,
+          "best8_ci95_ns": [
+            0.5526,
+            0.5836
+          ],
+          "best8_expert": "exp_lanes_clang",
+          "ratio_vs_best8": 2.052,
+          "staged_clang_ns": null,
+          "staged_clang_ci95_ns": null
+        },
+        "N8192": {
+          "rattle_ns": 1.1192,
+          "rattle_iqr_ns": 0.1106,
+          "rattle_ci95_ns": [
+            1.0877,
+            1.1507
+          ],
+          "best8_ns": 0.55,
+          "best8_iqr_ns": 0.0514,
+          "best8_ci95_ns": [
+            0.5354,
+            0.5646
+          ],
+          "best8_expert": "exp_lanes_clang",
+          "ratio_vs_best8": 2.035,
+          "staged_clang_ns": null,
+          "staged_clang_ci95_ns": null
+        }
+      },
+      "prestage_baseline": {
+        "ok": true,
+        "simp_nodes": 145,
+        "n_stages": 3,
+        "cold_wall_s": 21.612,
+        "peak_rss_mb": 1065.5,
+        "bench": {
+          "N2048": {
+            "rattle_ns": 3.5245,
+            "rattle_iqr_ns": 0.111,
+            "rattle_ci95_ns": [
+              3.4929,
+              3.5561
+            ],
+            "best8_ns": 1.0369,
+            "best8_iqr_ns": 0.0351,
+            "best8_ci95_ns": [
+              1.0269,
+              1.0469
+            ],
+            "best8_expert": "exp_masks_clang",
+            "ratio_vs_best8": 3.399,
+            "staged_clang_ns": null,
+            "staged_clang_ci95_ns": null
+          },
+          "N8192": {
+            "rattle_ns": 3.4474,
+            "rattle_iqr_ns": 0.1147,
+            "rattle_ci95_ns": [
+              3.4148,
+              3.48
+            ],
+            "best8_ns": 1.0337,
+            "best8_iqr_ns": 0.0314,
+            "best8_ci95_ns": [
+              1.0248,
+              1.0426
+            ],
+            "best8_expert": "exp_masks_clang",
+            "ratio_vs_best8": 3.335,
+            "staged_clang_ns": null,
+            "staged_clang_ci95_ns": null
+          }
+        }
+      }
+    },
+    "unseen_rl_tax_brackets_10": {
+      "group": "heldout_fire",
+      "expect_fire": true,
+      "rl_fired": true,
+      "rl_stats": {
+        "groups_rewritten": 1,
+        "terms_rewritten": 10,
+        "factored_runs": 1,
+        "gaps_inserted": 0,
+        "overlapping_rejected": 0,
+        "wrong_else_rejected": 0
+      },
+      "ok": true,
+      "spec_identical": true,
+      "orig_nodes": 149,
+      "rl_nodes": 41,
+      "n_stages": 1,
+      "simp_path": "single_stage",
+      "cold_wall_s": 12.238,
+      "warm_wall_s": 4.815,
+      "peak_rss_mb": 927.9,
+      "kernel_sec": 4.641,
+      "run_rc": 0,
+      "diff": {
+        "ok": true,
+        "runs": 112,
+        "rows": 31360,
+        "stack_trap_sigtrap": true
+      },
+      "bench_vs_orig": {
+        "N2048": {
+          "rattle_ns": 0.4518,
+          "rattle_iqr_ns": 0.0008,
+          "rattle_ci95_ns": [
+            0.4516,
+            0.452
+          ],
+          "best8_ns": 0.4616,
+          "best8_iqr_ns": 0.0018,
+          "best8_ci95_ns": [
+            0.4611,
+            0.4621
+          ],
+          "best8_expert": "exp_masks_clang",
+          "ratio_vs_best8": 0.979,
+          "staged_clang_ns": 0.5274,
+          "staged_clang_ci95_ns": [
+            0.5273,
+            0.5275
+          ]
+        },
+        "N8192": {
+          "rattle_ns": 0.4452,
+          "rattle_iqr_ns": 0.009,
+          "rattle_ci95_ns": [
+            0.4426,
+            0.4478
+          ],
+          "best8_ns": 0.4662,
+          "best8_iqr_ns": 0.0075,
+          "best8_ci95_ns": [
+            0.4641,
+            0.4683
+          ],
+          "best8_expert": "exp_masks_clang",
+          "ratio_vs_best8": 0.955,
+          "staged_clang_ns": 0.5309,
+          "staged_clang_ci95_ns": [
+            0.5306,
+            0.5312
+          ]
+        }
+      },
+      "bench_vs_rew": {
+        "N2048": {
+          "rattle_ns": 0.4376,
+          "rattle_iqr_ns": 0.0003,
+          "rattle_ci95_ns": [
+            0.4375,
+            0.4377
+          ],
+          "best8_ns": 0.287,
+          "best8_iqr_ns": 0.0001,
+          "best8_ci95_ns": [
+            0.287,
+            0.287
+          ],
+          "best8_expert": "exp_lanes_clang",
+          "ratio_vs_best8": 1.525,
+          "staged_clang_ns": null,
+          "staged_clang_ci95_ns": null
+        },
+        "N8192": {
+          "rattle_ns": 0.4448,
+          "rattle_iqr_ns": 0.0003,
+          "rattle_ci95_ns": [
+            0.4447,
+            0.4449
+          ],
+          "best8_ns": 0.2974,
+          "best8_iqr_ns": 0.0004,
+          "best8_ci95_ns": [
+            0.2973,
+            0.2975
+          ],
+          "best8_expert": "exp_lanes_clang",
+          "ratio_vs_best8": 1.496,
+          "staged_clang_ns": null,
+          "staged_clang_ci95_ns": null
+        }
+      },
+      "prestage_baseline": {
+        "ok": true,
+        "baseline_mode": "wide_unsimp",
+        "simp_nodes": 149,
+        "n_stages": 1,
+        "cold_wall_s": 19.775,
+        "peak_rss_mb": 1077.4,
+        "bench": {
+          "N2048": {
+            "rattle_ns": 1.672,
+            "rattle_iqr_ns": 0.0515,
+            "rattle_ci95_ns": [
+              1.6574,
+              1.6866
+            ],
+            "best8_ns": 0.4612,
+            "best8_iqr_ns": 0.0034,
+            "best8_ci95_ns": [
+              0.4602,
+              0.4622
+            ],
+            "best8_expert": "exp_masks_clang",
+            "ratio_vs_best8": 3.625,
+            "staged_clang_ns": null,
+            "staged_clang_ci95_ns": null
+          },
+          "N8192": {
+            "rattle_ns": 1.6723,
+            "rattle_iqr_ns": 0.0097,
+            "rattle_ci95_ns": [
+              1.6695,
+              1.6751
+            ],
+            "best8_ns": 0.4656,
+            "best8_iqr_ns": 0.0143,
+            "best8_ci95_ns": [
+              0.4615,
+              0.4697
+            ],
+            "best8_expert": "exp_masks_clang",
+            "ratio_vs_best8": 3.592,
+            "staged_clang_ns": null,
+            "staged_clang_ci95_ns": null
+          }
+        }
+      }
+    },
+    "unseen_rl_age_income_2col": {
+      "group": "heldout_fire",
+      "expect_fire": true,
+      "rl_fired": true,
+      "rl_stats": {
+        "groups_rewritten": 2,
+        "terms_rewritten": 16,
+        "factored_runs": 2,
+        "gaps_inserted": 0,
+        "overlapping_rejected": 0,
+        "wrong_else_rejected": 0
+      },
+      "ok": true,
+      "spec_identical": true,
+      "orig_nodes": 207,
+      "rl_nodes": 67,
+      "n_stages": 1,
+      "simp_path": "single_stage",
+      "cold_wall_s": 14.382,
+      "warm_wall_s": 5.048,
+      "peak_rss_mb": 953.0,
+      "kernel_sec": 5.061,
+      "run_rc": 0,
+      "diff": {
+        "ok": true,
+        "runs": 112,
+        "rows": 31360,
+        "stack_trap_sigtrap": true
+      },
+      "bench_vs_orig": {
+        "N2048": {
+          "rattle_ns": 0.9682,
+          "rattle_iqr_ns": 0.0318,
+          "rattle_ci95_ns": [
+            0.9592,
+            0.9772
+          ],
+          "best8_ns": 0.7745,
+          "best8_iqr_ns": 0.0015,
+          "best8_ci95_ns": [
+            0.7741,
+            0.7749
+          ],
+          "best8_expert": "exp_masks_clang_w64",
+          "ratio_vs_best8": 1.25,
+          "staged_clang_ns": 1.0139,
+          "staged_clang_ci95_ns": [
+            1.0047,
+            1.0231
+          ]
+        },
+        "N8192": {
+          "rattle_ns": 0.9617,
+          "rattle_iqr_ns": 0.0293,
+          "rattle_ci95_ns": [
+            0.9534,
+            0.97
+          ],
+          "best8_ns": 0.7771,
+          "best8_iqr_ns": 0.0046,
+          "best8_ci95_ns": [
+            0.7758,
+            0.7784
+          ],
+          "best8_expert": "exp_masks_clang_w64",
+          "ratio_vs_best8": 1.238,
+          "staged_clang_ns": 1.0166,
+          "staged_clang_ci95_ns": [
+            1.0072,
+            1.026
+          ]
+        }
+      },
+      "bench_vs_rew": {
+        "N2048": {
+          "rattle_ns": 0.9363,
+          "rattle_iqr_ns": 0.0295,
+          "rattle_ci95_ns": [
+            0.9279,
+            0.9447
+          ],
+          "best8_ns": 0.4517,
+          "best8_iqr_ns": 0.0147,
+          "best8_ci95_ns": [
+            0.4475,
+            0.4559
+          ],
+          "best8_expert": "exp_masks_clang",
+          "ratio_vs_best8": 2.073,
+          "staged_clang_ns": null,
+          "staged_clang_ci95_ns": null
+        },
+        "N8192": {
+          "rattle_ns": 0.9048,
+          "rattle_iqr_ns": 0.0614,
+          "rattle_ci95_ns": [
+            0.8873,
+            0.9223
+          ],
+          "best8_ns": 0.4522,
+          "best8_iqr_ns": 0.0307,
+          "best8_ci95_ns": [
+            0.4435,
+            0.4609
+          ],
+          "best8_expert": "exp_masks_clang",
+          "ratio_vs_best8": 2.001,
+          "staged_clang_ns": null,
+          "staged_clang_ci95_ns": null
+        }
+      },
+      "prestage_baseline": {
+        "ok": true,
+        "baseline_mode": "wide_unsimp",
+        "simp_nodes": 207,
+        "n_stages": 1,
+        "cold_wall_s": 23.934,
+        "peak_rss_mb": 1226.2,
+        "bench": {
+          "N2048": {
+            "rattle_ns": 2.7358,
+            "rattle_iqr_ns": 0.0877,
+            "rattle_ci95_ns": [
+              2.7109,
+              2.7607
+            ],
+            "best8_ns": 0.7746,
+            "best8_iqr_ns": 0.025,
+            "best8_ci95_ns": [
+              0.7675,
+              0.7817
+            ],
+            "best8_expert": "exp_masks_clang_w64",
+            "ratio_vs_best8": 3.532,
+            "staged_clang_ns": null,
+            "staged_clang_ci95_ns": null
+          },
+          "N8192": {
+            "rattle_ns": 2.7095,
+            "rattle_iqr_ns": 0.0889,
+            "rattle_ci95_ns": [
+              2.6842,
+              2.7348
+            ],
+            "best8_ns": 0.7743,
+            "best8_iqr_ns": 0.0167,
+            "best8_ci95_ns": [
+              0.7696,
+              0.779
+            ],
+            "best8_expert": "exp_masks_clang_w64",
+            "ratio_vs_best8": 3.499,
+            "staged_clang_ns": null,
+            "staged_clang_ci95_ns": null
+          }
+        }
+      }
+    },
+    "unseen_rl_tiered_pricing_14": {
+      "group": "heldout_fire",
+      "expect_fire": true,
+      "rl_fired": true,
+      "rl_stats": {
+        "groups_rewritten": 1,
+        "terms_rewritten": 14,
+        "factored_runs": 5,
+        "gaps_inserted": 7,
+        "overlapping_rejected": 0,
+        "wrong_else_rejected": 0
+      },
+      "ok": true,
+      "spec_identical": true,
+      "orig_nodes": 212,
+      "rl_nodes": 126,
+      "n_stages": 1,
+      "simp_path": "single_stage",
+      "cold_wall_s": 18.543,
+      "warm_wall_s": 5.841,
+      "peak_rss_mb": 1070.8,
+      "kernel_sec": 5.723,
+      "run_rc": 0,
+      "diff": {
+        "ok": true,
+        "runs": 112,
+        "rows": 31360,
+        "stack_trap_sigtrap": true
+      },
+      "bench_vs_orig": {
+        "N2048": {
+          "rattle_ns": 1.603,
+          "rattle_iqr_ns": 0.0465,
+          "rattle_ci95_ns": [
+            1.5898,
+            1.6162
+          ],
+          "best8_ns": 0.8371,
+          "best8_iqr_ns": 0.0002,
+          "best8_ci95_ns": [
+            0.837,
+            0.8372
+          ],
+          "best8_expert": "exp_lanes_clang",
+          "ratio_vs_best8": 1.915,
+          "staged_clang_ns": 1.2693,
+          "staged_clang_ci95_ns": [
+            1.2578,
+            1.2808
+          ]
+        },
+        "N8192": {
+          "rattle_ns": 1.596,
+          "rattle_iqr_ns": 0.0479,
+          "rattle_ci95_ns": [
+            1.5824,
+            1.6096
+          ],
+          "best8_ns": 0.8382,
+          "best8_iqr_ns": 0.0003,
+          "best8_ci95_ns": [
+            0.8381,
+            0.8383
+          ],
+          "best8_expert": "exp_lanes_clang",
+          "ratio_vs_best8": 1.904,
+          "staged_clang_ns": 1.2713,
+          "staged_clang_ci95_ns": [
+            1.2597,
+            1.2829
+          ]
+        }
+      },
+      "bench_vs_rew": {
+        "N2048": {
+          "rattle_ns": 1.5048,
+          "rattle_iqr_ns": 0.0469,
+          "rattle_ci95_ns": [
+            1.4915,
+            1.5181
+          ],
+          "best8_ns": 0.8305,
+          "best8_iqr_ns": 0.0278,
+          "best8_ci95_ns": [
+            0.8226,
+            0.8384
+          ],
+          "best8_expert": "exp_masks_clang_w64",
+          "ratio_vs_best8": 1.812,
+          "staged_clang_ns": null,
+          "staged_clang_ci95_ns": null
+        },
+        "N8192": {
+          "rattle_ns": 1.5014,
+          "rattle_iqr_ns": 0.0495,
+          "rattle_ci95_ns": [
+            1.4873,
+            1.5155
+          ],
+          "best8_ns": 0.8335,
+          "best8_iqr_ns": 0.0321,
+          "best8_ci95_ns": [
+            0.8244,
+            0.8426
+          ],
+          "best8_expert": "exp_masks_clang_w64",
+          "ratio_vs_best8": 1.801,
+          "staged_clang_ns": null,
+          "staged_clang_ci95_ns": null
+        }
+      },
+      "prestage_baseline": {
+        "ok": true,
+        "baseline_mode": "wide_unsimp",
+        "simp_nodes": 212,
+        "n_stages": 1,
+        "cold_wall_s": 24.139,
+        "peak_rss_mb": 1235.6,
+        "bench": {
+          "N2048": {
+            "rattle_ns": 2.5701,
+            "rattle_iqr_ns": 0.5693,
+            "rattle_ci95_ns": [
+              2.4082,
+              2.732
+            ],
+            "best8_ns": 0.8372,
+            "best8_iqr_ns": 0.0398,
+            "best8_ci95_ns": [
+              0.8259,
+              0.8485
+            ],
+            "best8_expert": "exp_lanes_clang",
+            "ratio_vs_best8": 3.07,
+            "staged_clang_ns": null,
+            "staged_clang_ci95_ns": null
+          },
+          "N8192": {
+            "rattle_ns": 3.0656,
+            "rattle_iqr_ns": 0.4572,
+            "rattle_ci95_ns": [
+              2.9356,
+              3.1956
+            ],
+            "best8_ns": 0.8794,
+            "best8_iqr_ns": 0.0415,
+            "best8_ci95_ns": [
+              0.8676,
+              0.8912
+            ],
+            "best8_expert": "exp_lanes_clang",
+            "ratio_vs_best8": 3.486,
+            "staged_clang_ns": null,
+            "staged_clang_ci95_ns": null
+          }
+        }
+      }
+    },
+    "unseen_rl_ctrl_overlap_10": {
+      "group": "heldout_ctrl",
+      "expect_fire": false,
+      "rl_fired": false,
+      "rl_stats": {
+        "groups_rewritten": 0,
+        "terms_rewritten": 0,
+        "factored_runs": 0,
+        "gaps_inserted": 0,
+        "overlapping_rejected": 1,
+        "wrong_else_rejected": 0
+      },
+      "orig_nodes": 99,
+      "rl_nodes": 99
+    },
+    "unseen_rl_ctrl_else_null_10": {
+      "group": "heldout_ctrl",
+      "expect_fire": false,
+      "rl_fired": false,
+      "rl_stats": {
+        "groups_rewritten": 0,
+        "terms_rewritten": 0,
+        "factored_runs": 0,
+        "gaps_inserted": 0,
+        "overlapping_rejected": 0,
+        "wrong_else_rejected": 0
+      },
+      "orig_nodes": 99,
+      "rl_nodes": 99
+    },
+    "unseen_rl_ctrl_else_nonzero_10": {
+      "group": "heldout_ctrl",
+      "expect_fire": false,
+      "rl_fired": false,
+      "rl_stats": {
+        "groups_rewritten": 0,
+        "terms_rewritten": 0,
+        "factored_runs": 0,
+        "gaps_inserted": 0,
+        "overlapping_rejected": 0,
+        "wrong_else_rejected": 0
+      },
+      "orig_nodes": 99,
+      "rl_nodes": 99
+    }
+  },
+  "negative_controls": {
+    "all_rejected": true,
+    "controls": {
+      "neg_overlapping_range": {
+        "case": "unseen_rl_ctrl_overlap_10",
+        "mut_fired": true,
+        "ok": false,
+        "rejected": true,
+        "kernel_ok": false,
+        "failed_stage": null,
+        "error_excerpt": "error: list a lemma about the terms that it did not look into \u2014 `grind` found no proof.\n   --> $RANGE_LOOKUP_SCRATCH/neg_builds/neg_overlapping_range/kernel/proofs.antt:584:5\n    |\n584 |     grind\n    |     ^^^^^\n      It did not look into `S.e_3`, `S.e_6`, `S.e_10`, so these may not break the goal: the goal fail"
+      },
+      "neg_wrong_table_entry": {
+        "case": "unseen_ps_buckets_16",
+        "mut_fired": true,
+        "ok": false,
+        "rejected": true,
+        "kernel_ok": false,
+        "failed_stage": null,
+        "error_excerpt": "error: list a lemma about the terms that it did not look into \u2014 `grind` found no proof.\n    --> $RANGE_LOOKUP_SCRATCH/neg_builds/neg_wrong_table_entry/kernel/proofs.antt:1047:5\n     |\n1047 |     grind\n     |     ^^^^^\n      It did not look into `S.e_7`, `S.e_8`, `S.e_10`, so these may not break the goal: the goal"
+      },
+      "neg_off_by_one_boundary": {
+        "case": "unseen_ps_buckets_16",
+        "mut_fired": true,
+        "ok": false,
+        "rejected": true,
+        "kernel_ok": false,
+        "failed_stage": null,
+        "error_excerpt": "error: list a lemma about the terms that it did not look into \u2014 `grind` found no proof.\n    --> $RANGE_LOOKUP_SCRATCH/neg_builds/neg_off_by_one_boundary/kernel/proofs.antt:1074:5\n     |\n1074 |     grind\n     |     ^^^^^\n      It did not look into `S.e_7`, `S.e_10`, `S.e_18`, so these may not break the goal: the g"
+      },
+      "neg_null_mishandling": {
+        "case": "unseen_ps_buckets_16",
+        "mut_fired": true,
+        "ok": false,
+        "rejected": true,
+        "kernel_ok": false,
+        "failed_stage": null,
+        "error_excerpt": "error: list a lemma about the terms that it did not look into \u2014 `grind` found no proof.\n    --> $RANGE_LOOKUP_SCRATCH/neg_builds/neg_null_mishandling/kernel/proofs.antt:1026:71\n     |\n1026 |     let hd : Simp.e_37 c0 c1 c2 c3 b0 b1 b2 b3 \u2261 wrapped 32 (pos 0) = grind in\n     |                                      "
+      },
+      "neg_wrong_else": {
+        "case": "unseen_rl_ctrl_else_nonzero_10",
+        "mut_fired": true,
+        "ok": false,
+        "rejected": true,
+        "kernel_ok": false,
+        "failed_stage": null,
+        "error_excerpt": "error: list a lemma about the terms that it did not look into \u2014 `grind` found no proof.\n   --> $RANGE_LOOKUP_SCRATCH/neg_builds/neg_wrong_else/kernel/proofs.antt:501:319\n    |\n501 |     let ho : S.e_79 c0 c1 c2 c3 b0 b1 b2 b3 \u2261 wrapped 32 (pos 0) = let hL : S.e_63 c0 c1 c2 c3 b0 b1 b2 b3 \u2261 wrapped 32 (pos 0) = le"
+      }
+    }
+  }
+}
