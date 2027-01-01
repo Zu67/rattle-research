@@ -32,7 +32,7 @@ export CASE_SPLIT_SCRATCH="$PWD/work"
 python3 compose_dag.py t10x_tree_01 "$CASE_SPLIT_SCRATCH/builds"
 ```
 
-Expect `"ok": true`, `"spec_identical": true` and `"run_rc": 0`. Recorded `wall_total_s` is 19.25 s with a kernel peak of 973.2 MB. A fresh-clone run on a shared machine took 41.5 s wall with 963.7 MB peak RSS.
+Expect `"ok": true` for the case and for its `kernel`, and `"run_rc": 0`. The kernel proof is checked against the unmodified original specification; `run_suite.py` records that comparison as `spec_identical`. Recorded `wall_total_s` is 19.25 s with a kernel peak of 973.2 MB. A fresh-clone run on a shared machine took 31.7 s wall with 983.3 MB peak RSS.
 
 Differential-test the produced executable against an independent C evaluator of the original expression (31,360 rows) and check that the stack guard ends in `SIGTRAP`. This does not rewrite `diff_results.json`:
 
@@ -70,7 +70,8 @@ sys.path.insert(0, ".")
 import compose_dag as CD, dag_split as DS
 name, mut = "t10x_tree_01", "mut_wrong_cut_val"
 c = next(x for x in json.loads((CD.BASE / "scale/results/cases.json").read_text())["cases"] if x["name"] == name)
-wr = Path("work/mutations")
+import os
+wr = Path(os.environ.get("CASE_SPLIT_SCRATCH", str(Path.cwd() / "work"))).resolve() / "mutations"
 assert CD.build_dag_pipeline(name, c["expr"], wr, verdict=False)["ok"]
 stages = DS.split_expression_dag(c["expr"], share_subexprs=True, reuse_slots=True)["stages"]
 CD.generate_dag_kernel_crate(c["expr"], stages, wr / name, mutation=mut)
