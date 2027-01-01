@@ -36,3 +36,6 @@ spark-warehouse/
 metastore_db/
 derby.log
 *.egg-info/
+
+# CaseBlocks logic cache built by experiments/proved_blocks/hier_scale/build_blocks_cache.py
+blocks_cache/

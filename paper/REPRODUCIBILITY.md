@@ -118,7 +118,7 @@ python3 build_blocks_cache.py             # checks the CaseBlocks logic once (ab
 ```bash
 export HIER_SCALE_RESULTS="$PWD/work/repro_results.json"
 python3 run_study2.py irred_chain_2500        # 2,508 nodes, depth 1
-python3 run_study2.py scale_20k_wide_shared_dag  # the 20,015-node case that failed flat composition
+python3 run_study2.py wall20k                    # the 20,015-node case that failed flat composition
 python3 run_study2.py neg                     # two spec-mismatch negative controls, both must be rejected
 ```
 
