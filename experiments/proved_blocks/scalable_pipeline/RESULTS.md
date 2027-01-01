@@ -107,7 +107,7 @@ All timings collected pinned to Core 2 (`taskset -c 2`), 41 samples, median ns/r
 
 ## 5. Literature Positioning & Narrow Original Contribution
 
-Each component builds directly on established work rather than reinventing it:
+As detailed in `LITERATURE.md` and `DESIGN.md`, each component builds directly on established work rather than reinventing it:
 - **Rideau & Leroy (CC 2010, CompCert):** untrusted allocator + verified validator, spilling/reloading, live-range splitting -> mapped to **Pillar A** (`wide_stage.py`: untrusted Python codegen + released Rattle AnTT checker, stack-passed wide column inputs `c4..c{K-1}`, mask-spill/reload fixes).
 - **Hydride (ASPLOS 2024):** bounded-depth subexpression windows + incremental verification -> mapped to **Pillar B** (`partitioner.py`: bounded feasibility windows via `try_compile_wide` with K<=8, `max_stage_steps = 250`).
 - **Relaxed Operator Fusion (Menon et al., PVLDB 2017):** cache-resident intermediate buffers + cost-based fusion -> mapped to **B=256 stack scratch buffers** and **Pillar B's OLS runtime cost model**.

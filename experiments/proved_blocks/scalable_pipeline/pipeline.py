@@ -12,8 +12,8 @@ Outputs:
 
 Local toolchain and work-directory paths from the original run are omitted.
 Set RATTLE_BIN, BLOCKS_CACHE, and optionally SCALABLE_PIPELINE_SCRATCH /
-SCALABLE_PIPELINE_CACHE_DIR. Full rerun needs the unpublished proved-blocks
-composer (see README.md).
+SCALABLE_PIPELINE_CACHE_DIR. The modules it imports are published in this
+repository (see README.md).
 """
 from __future__ import annotations
 
