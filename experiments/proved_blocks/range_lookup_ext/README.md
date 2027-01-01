@@ -54,3 +54,5 @@ Generated kernel sources, proof artifacts, ELF binaries and caches are not publi
 ## Redactions
 
 Host-specific absolute paths in the drivers, `PLAN.md`, `RESULTS.md` and `study4b_results.json` were replaced with `RL_EXT_SCRATCH`, `$RATTLE_BIN`, `$BLOCKS_CACHE` or a `work/` default. Private branch and plan-freeze commit identifiers in `PLAN.md` and `RESULTS.md` were replaced with neutral wording; the `plan_freeze_sha` recorded in `unseen_rl_ext_cases.json` and `study4b_results.json`, and the `source_head` recorded in `study4b_attribution_2x2.json`, are kept as recorded. Measurements, verdicts, intervals, caveats and limitations are unchanged.
+
+The `plan_freeze_sha`, `freeze` and `source_head` fields record non-public planning commits; they are kept so regenerated files match the recorded ones.

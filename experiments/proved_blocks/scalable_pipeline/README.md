@@ -41,6 +41,10 @@ The proved-blocks library (`lib/tool.py` and CaseBlocks logic), `emit_nullable.p
 
 `run_suite_39.py`, `run_negative_controls.py` and `bench_priority.py` rewrite `suite_39_results.json`, `negative_controls.json` and `priority_bench_results.json`; copy those files aside before re-running them.
 
+## Omitted benchmark cases
+
+The expressions for `real_tpcds_q62_ship_5bucket`, `real_tpcds_q48_demo_price` and `real_tpcds_q28_6bucket` were derived from TPC-DS queries and are omitted from the published [`../scale/results/cases.json`](../scale/results/cases.json) for licensing reasons. The published corpus contains the other 50 of the 53 original cases. The recorded results for these three cases remain summarized in [`../case_split/RESULTS.md`](../case_split/RESULTS.md) and [`RESULTS.md`](RESULTS.md), without the expressions. `run_suite_39.py` skips previously passing cases whose expressions are absent from the published corpus.
+
 ## Redactions
 
 Host-specific absolute paths in `RESULTS.md`, `pipeline.py`, `gen_and_run_scale_suites.py`, `scale_suite_results.json`, and `negative_controls.json` were replaced with `$RATTLE_BIN` / `$BLOCKS_CACHE` / `$SCALABLE_PIPELINE_SCRATCH` or relative `work/` defaults. Pointers to unpublished `LITERATURE.md` / `DESIGN.md` were dropped from the literature paragraph; the citations themselves are unchanged. Measurements, verdicts, intervals, caveats, and limitations text are otherwise unchanged.

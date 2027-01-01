@@ -170,3 +170,7 @@ The case-splitting, pre-stage simplification, joint partitioner, range-lookup an
 | Range-lookup extension | [`range_lookup_ext/README.md`](../experiments/proved_blocks/range_lookup_ext/README.md) | `unseen_rle_gapped_credit_12_nz` |
 
 Use the same released rattle build and CaseBlocks cache as the hierarchical study above (steps 1 and 2). The representative cases are small: each recorded peak RSS is about 0.9–1.1 GB, and each takes well under a minute on an unloaded machine. The full study drivers rewrite their recorded result files, so copy those files aside before running a full study. Scratch output goes to a `work/` directory inside each study folder unless the study's scratch variable is set.
+
+The `plan_freeze_sha`, `freeze` and `source_head` fields record non-public planning commits; they are kept so regenerated files match the recorded ones.
+
+These studies use parallel workers and multi-threaded proofs. Do not take timing measurements with the process restricted to one CPU; use multiple CPUs on an otherwise unloaded machine.

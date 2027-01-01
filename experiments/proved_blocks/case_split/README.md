@@ -17,7 +17,7 @@ Splitting CASE-heavy expression DAGs into proved 4-input stages, composed by a t
 | [`gen_unseen.py`](gen_unseen.py), [`unseen_cases.json`](unseen_cases.json) | Post-freeze unseen suite generator and cases |
 | [`verify_prev_passing.py`](verify_prev_passing.py), [`prev_passing.json`](prev_passing.json) | Routing check for the 39 previously passing cases |
 | [`build_results.jsonl`](build_results.jsonl), [`diff_results.json`](diff_results.json), [`bench_results.json`](bench_results.json), [`mutations.json`](mutations.json) | Recorded proof, differential, timing and mutation results |
-| [`../scale/results/cases.json`](../scale/results/cases.json) | The 53-case scale suite that the drivers read |
+| [`../scale/results/cases.json`](../scale/results/cases.json) | 50 of the 53 cases of the scale suite that the drivers read; see below for the three omitted cases |
 | [`../staged_composition/compose_staged.py`](../staged_composition/compose_staged.py) | Stage-crate builder and kernel prover imported by `compose_dag.py` |
 
 ## Reproduction
@@ -31,6 +31,8 @@ export BLOCKS_CACHE="$PWD/../hier_scale/blocks_cache"
 export CASE_SPLIT_SCRATCH="$PWD/work"
 python3 compose_dag.py t10x_tree_01 "$CASE_SPLIT_SCRATCH/builds"
 ```
+
+This command proves the stages sequentially. The recorded 19.25 s was measured by `run_suite.py`, which proves stages with two parallel workers. Delete `$CASE_SPLIT_SCRATCH/builds/t10x_tree_01` before repeating the command for a cold measurement.
 
 Expect `"ok": true` for the case and for its `kernel`, and `"run_rc": 0`. The kernel proof is checked against the unmodified original specification; `run_suite.py` records that comparison as `spec_identical`. Recorded `wall_total_s` is 19.25 s with a kernel peak of 973.2 MB. A fresh-clone run on a shared machine took 31.7 s wall with 983.3 MB peak RSS.
 
@@ -88,6 +90,16 @@ The full suites are `python3 run_suite.py --suite all --workroot "$CASE_SPLIT_SC
 
 Generated kernel sources, proof artifacts, ELF binaries and caches are not published; the commands above regenerate them.
 
+## Omitted benchmark cases
+
+The expressions for `real_tpcds_q62_ship_5bucket`, `real_tpcds_q48_demo_price` and `real_tpcds_q28_6bucket` were derived from TPC-DS queries and are omitted from the published [`../scale/results/cases.json`](../scale/results/cases.json) for licensing reasons. The published corpus contains the other 50 of the 53 original cases. The recorded results for these three cases remain summarized in [`RESULTS.md`](RESULTS.md), without the expressions. Re-running `verify_prev_passing.py` or another driver over the published corpus processes only the remaining cases; the stored result files retain the original measurements.
+
+## Licensing
+
+The translated expressions `real_tuva_age_9when` (from [Tuva Core](https://github.com/tuva-health/tuva-core)), and `real_cms_hcc_30when_factored` and `real_cms_hcc_12when_cont` (from [The Tuva Project's CMS HCC](https://github.com/tuva-health/cms_hcc)), are licensed under Apache-2.0. The CMS-HCC-style variant `real_cms_hcc_30when_fuller` is attributed to the same CMS HCC project. See [`NOTICE`](../../../NOTICE) and [`LICENSES/Apache-2.0.txt`](../../../LICENSES/Apache-2.0.txt).
+
 ## Redactions
 
 Host-specific absolute paths in the drivers and in `build_results.jsonl` were replaced with environment variables (`CASE_SPLIT_SCRATCH`, `$RATTLE_BIN`) or a `work/` default next to the driver. The disk-space check in `run_suite.py` now checks the filesystem of this folder instead of a fixed host path. Commit identifiers of the private development history in `PLAN.md`, `RESULTS.md` and `gen_unseen.py` were replaced with neutral wording; the `plan_freeze_sha` field recorded in `unseen_cases.json` and the `freeze` field in `../scale/results/cases.json` are kept as recorded. Measurements, verdicts, intervals, caveats and limitations are unchanged.
+
+The `plan_freeze_sha`, `freeze` and `source_head` fields record non-public planning commits; they are kept so regenerated files match the recorded ones.

@@ -72,6 +72,12 @@ The full study is `python3 run_study4.py`; it rewrites `study4_results.json`, so
 
 Generated kernel sources, proof artifacts, ELF binaries and caches are not published; the commands above regenerate them.
 
+## Omitted benchmark cases
+
+The expressions for `real_tpcds_q62_ship_5bucket`, `real_tpcds_q48_demo_price` and `real_tpcds_q28_6bucket` were derived from TPC-DS queries and are omitted from the published [`../scale/results/cases.json`](../scale/results/cases.json) for licensing reasons. The published corpus contains the other 50 of the 53 original cases. The recorded results for these three cases remain summarized in [`../case_split/RESULTS.md`](../case_split/RESULTS.md) without the expressions; the cases are also included in the synthetic-suite aggregate in [`RESULTS.md`](RESULTS.md). The recorded aggregate used 80 expressions; re-running this audit on the published corpus uses 77.
+
 ## Redactions
 
 Host-specific absolute paths in `run_study4.py`, `PLAN.md`, `RESULTS.md`, `study4_results.json` and `prestage_cse_baseline_fix.json` were replaced with `RANGE_LOOKUP_SCRATCH`, `$RATTLE_BIN`, `$BLOCKS_CACHE` or a `work/` default. Private plan-freeze commit identifiers in `RESULTS.md` and `gen_unseen_rl.py` were replaced with neutral wording; the `plan_freeze_sha` recorded in `unseen_rl_cases.json` and `study4_results.json` is kept as recorded. Measurements, verdicts, intervals, caveats and limitations are unchanged.
+
+The `plan_freeze_sha`, `freeze` and `source_head` fields record non-public planning commits; they are kept so regenerated files match the recorded ones.

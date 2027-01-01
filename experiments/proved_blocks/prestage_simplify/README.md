@@ -51,3 +51,5 @@ Generated kernel sources, proof artifacts, ELF binaries and caches are not publi
 ## Redactions
 
 Host-specific absolute paths in `run_study1.py`, `RESULTS.md` and `negative_controls.json` were replaced with `PRESTAGE_SIMPLIFY_SCRATCH`, `$RATTLE_BIN` or a `work/` default. The empty plan file used by the timing harness is now written in the scratch directory instead of a shared temporary directory. A private plan-freeze commit identifier was removed from `RESULTS.md`; the `plan_freeze_sha` recorded in `unseen_prestage_cases.json` is kept as recorded. Measurements, verdicts, intervals, caveats and limitations are unchanged.
+
+The `plan_freeze_sha`, `freeze` and `source_head` fields record non-public planning commits; they are kept so regenerated files match the recorded ones.
