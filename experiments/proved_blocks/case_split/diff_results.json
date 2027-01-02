@@ -1,0 +1,298 @@
+{
+  "total_binaries": 39,
+  "total_runs": 4368,
+  "total_rows": 1223040,
+  "cases": {
+    "t10x_tree_01": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "t10x_tree_02": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "t10x_tree_03": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "t10x_tree_04": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "t10x_chain_05": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "t10x_chain_07": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "t10x_chain_08": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "t10x_chain_09": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "real_cms_hcc_30when_fuller": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "t100x_tree_00": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "t100x_tree_01": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "t100x_tree_02": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "t100x_chain_03": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "t100x_chain_05": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "t100x_chain_04": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "unseen_med_tree_00": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "unseen_med_tree_01": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "unseen_med_tree_02": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "unseen_med_tree_03": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "unseen_med_ladder_00": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "unseen_med_ladder_01": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "unseen_med_ladder_02": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "unseen_med_ladder_03": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "unseen_med_shared_00": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "unseen_med_shared_01": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "unseen_med_shared_02": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "unseen_med_shared_03": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "unseen_lrg_tree_00": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "unseen_lrg_tree_01": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "unseen_lrg_tree_02": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "unseen_lrg_tree_03": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "unseen_lrg_ladder_00": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "unseen_lrg_ladder_01": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "unseen_lrg_ladder_02": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "unseen_lrg_ladder_03": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "unseen_lrg_shared_00": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "unseen_lrg_shared_01": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "unseen_lrg_shared_02": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    },
+    "unseen_lrg_shared_03": {
+      "ok": true,
+      "runs": 112,
+      "rows": 31360,
+      "checked": "DIFF_OK runs=56 rows=15680",
+      "fast": "DIFF_OK runs=56 rows=15680"
+    }
+  },
+  "stack_traps": {
+    "t10x_tree_01": {
+      "rc": -5,
+      "sigtrap": true
+    },
+    "t100x_tree_00": {
+      "rc": -5,
+      "sigtrap": true
+    },
+    "t100x_chain_04": {
+      "rc": -5,
+      "sigtrap": true
+    },
+    "real_cms_hcc_30when_fuller": {
+      "rc": -5,
+      "sigtrap": true
+    }
+  }
+}

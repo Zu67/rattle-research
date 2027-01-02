@@ -1,0 +1,1960 @@
+{
+  "t10x_tree_01": {
+    "2048": {
+      "composed_rattle": {
+        "med_ns": 2.468,
+        "iqr_ns": 0.9943
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 2.6652,
+        "iqr_ns": 0.7269
+      },
+      "staged_clang_B256": {
+        "med_ns": 2.6269,
+        "iqr_ns": 0.8109
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 1.3639,
+        "iqr_ns": 0.3315
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 1.244,
+        "iqr_ns": 0.2151
+      },
+      "exp_lanes_clang": {
+        "med_ns": 1.1844,
+        "iqr_ns": 0.2416
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 1.1685,
+        "iqr_ns": 0.2556
+      },
+      "exp_masks_gcc": {
+        "med_ns": 1.7352,
+        "iqr_ns": 0.3749
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 1.6163,
+        "iqr_ns": 0.3632
+      },
+      "exp_masks_clang": {
+        "med_ns": 1.4462,
+        "iqr_ns": 0.3034
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 1.2131,
+        "iqr_ns": 0.3839
+      }
+    },
+    "8192": {
+      "composed_rattle": {
+        "med_ns": 2.7218,
+        "iqr_ns": 0.9331
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 2.7189,
+        "iqr_ns": 0.7573
+      },
+      "staged_clang_B256": {
+        "med_ns": 2.724,
+        "iqr_ns": 1.1397
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 1.3781,
+        "iqr_ns": 0.3791
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 1.2776,
+        "iqr_ns": 0.2569
+      },
+      "exp_lanes_clang": {
+        "med_ns": 1.2065,
+        "iqr_ns": 0.2598
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 1.189,
+        "iqr_ns": 0.2589
+      },
+      "exp_masks_gcc": {
+        "med_ns": 1.7939,
+        "iqr_ns": 0.4119
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 1.6793,
+        "iqr_ns": 0.3783
+      },
+      "exp_masks_clang": {
+        "med_ns": 1.492,
+        "iqr_ns": 0.3554
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 1.3447,
+        "iqr_ns": 0.4264
+      }
+    }
+  },
+  "t10x_tree_02": {
+    "2048": {
+      "composed_rattle": {
+        "med_ns": 1.437,
+        "iqr_ns": 0.11
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 1.5585,
+        "iqr_ns": 0.1001
+      },
+      "staged_clang_B256": {
+        "med_ns": 1.3841,
+        "iqr_ns": 0.0865
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 0.9603,
+        "iqr_ns": 0.0596
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 0.9157,
+        "iqr_ns": 0.0266
+      },
+      "exp_lanes_clang": {
+        "med_ns": 0.7974,
+        "iqr_ns": 0.0501
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 0.8014,
+        "iqr_ns": 0.0533
+      },
+      "exp_masks_gcc": {
+        "med_ns": 1.4262,
+        "iqr_ns": 0.091
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 1.3308,
+        "iqr_ns": 0.0858
+      },
+      "exp_masks_clang": {
+        "med_ns": 1.0283,
+        "iqr_ns": 0.0663
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 0.9324,
+        "iqr_ns": 0.0863
+      }
+    },
+    "8192": {
+      "composed_rattle": {
+        "med_ns": 1.4818,
+        "iqr_ns": 0.0064
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 1.514,
+        "iqr_ns": 0.0516
+      },
+      "staged_clang_B256": {
+        "med_ns": 1.3495,
+        "iqr_ns": 0.0401
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 0.9316,
+        "iqr_ns": 0.0017
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 0.9075,
+        "iqr_ns": 0.0066
+      },
+      "exp_lanes_clang": {
+        "med_ns": 0.7734,
+        "iqr_ns": 0.0319
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 0.7766,
+        "iqr_ns": 0.0223
+      },
+      "exp_masks_gcc": {
+        "med_ns": 1.3829,
+        "iqr_ns": 0.0416
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 1.2898,
+        "iqr_ns": 0.0352
+      },
+      "exp_masks_clang": {
+        "med_ns": 0.9967,
+        "iqr_ns": 0.0323
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 0.9033,
+        "iqr_ns": 0.0342
+      }
+    }
+  },
+  "t10x_tree_03": {
+    "2048": {
+      "composed_rattle": {
+        "med_ns": 1.5741,
+        "iqr_ns": 0.2362
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 1.7199,
+        "iqr_ns": 0.2565
+      },
+      "staged_clang_B256": {
+        "med_ns": 1.5455,
+        "iqr_ns": 0.269
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 1.1757,
+        "iqr_ns": 0.0984
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 1.1514,
+        "iqr_ns": 0.1129
+      },
+      "exp_lanes_clang": {
+        "med_ns": 1.1376,
+        "iqr_ns": 0.0985
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 1.1765,
+        "iqr_ns": 0.1018
+      },
+      "exp_masks_gcc": {
+        "med_ns": 1.5122,
+        "iqr_ns": 0.0685
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 1.4808,
+        "iqr_ns": 0.0788
+      },
+      "exp_masks_clang": {
+        "med_ns": 1.2747,
+        "iqr_ns": 0.0673
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 1.1593,
+        "iqr_ns": 0.3072
+      }
+    },
+    "8192": {
+      "composed_rattle": {
+        "med_ns": 1.4848,
+        "iqr_ns": 0.1377
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 1.5547,
+        "iqr_ns": 0.0889
+      },
+      "staged_clang_B256": {
+        "med_ns": 1.3375,
+        "iqr_ns": 0.2046
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 1.1284,
+        "iqr_ns": 0.1128
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 1.0905,
+        "iqr_ns": 0.1196
+      },
+      "exp_lanes_clang": {
+        "med_ns": 1.0617,
+        "iqr_ns": 0.0802
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 1.157,
+        "iqr_ns": 0.1404
+      },
+      "exp_masks_gcc": {
+        "med_ns": 1.5236,
+        "iqr_ns": 0.0914
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 1.4449,
+        "iqr_ns": 0.0433
+      },
+      "exp_masks_clang": {
+        "med_ns": 1.2622,
+        "iqr_ns": 0.0472
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 1.0737,
+        "iqr_ns": 0.1435
+      }
+    }
+  },
+  "t10x_tree_04": {
+    "2048": {
+      "composed_rattle": {
+        "med_ns": 1.3497,
+        "iqr_ns": 0.0698
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 1.3865,
+        "iqr_ns": 0.0498
+      },
+      "staged_clang_B256": {
+        "med_ns": 1.14,
+        "iqr_ns": 0.0573
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 1.104,
+        "iqr_ns": 0.0393
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 1.0312,
+        "iqr_ns": 0.0441
+      },
+      "exp_lanes_clang": {
+        "med_ns": 0.9969,
+        "iqr_ns": 0.049
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 1.0097,
+        "iqr_ns": 0.0374
+      },
+      "exp_masks_gcc": {
+        "med_ns": 1.5222,
+        "iqr_ns": 0.081
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 1.4958,
+        "iqr_ns": 0.0671
+      },
+      "exp_masks_clang": {
+        "med_ns": 1.2192,
+        "iqr_ns": 0.0478
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 0.8675,
+        "iqr_ns": 0.0366
+      }
+    },
+    "8192": {
+      "composed_rattle": {
+        "med_ns": 1.3351,
+        "iqr_ns": 0.0694
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 1.4007,
+        "iqr_ns": 0.0506
+      },
+      "staged_clang_B256": {
+        "med_ns": 1.1202,
+        "iqr_ns": 0.0427
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 1.1019,
+        "iqr_ns": 0.0366
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 1.0315,
+        "iqr_ns": 0.0493
+      },
+      "exp_lanes_clang": {
+        "med_ns": 0.9671,
+        "iqr_ns": 0.033
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 1.0128,
+        "iqr_ns": 0.0217
+      },
+      "exp_masks_gcc": {
+        "med_ns": 1.5222,
+        "iqr_ns": 0.0521
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 1.461,
+        "iqr_ns": 0.0498
+      },
+      "exp_masks_clang": {
+        "med_ns": 1.1871,
+        "iqr_ns": 0.0396
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 0.8691,
+        "iqr_ns": 0.0465
+      }
+    }
+  },
+  "t10x_chain_05": {
+    "2048": {
+      "composed_rattle": {
+        "med_ns": 1.7222,
+        "iqr_ns": 0.1149
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 1.9524,
+        "iqr_ns": 0.1299
+      },
+      "staged_clang_B256": {
+        "med_ns": 1.7205,
+        "iqr_ns": 0.059
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 0.7678,
+        "iqr_ns": 0.0007
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 0.6984,
+        "iqr_ns": 0.0007
+      },
+      "exp_lanes_clang": {
+        "med_ns": 0.6852,
+        "iqr_ns": 0.0025
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 0.666,
+        "iqr_ns": 0.0051
+      },
+      "exp_masks_gcc": {
+        "med_ns": 1.1528,
+        "iqr_ns": 0.0365
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 1.1525,
+        "iqr_ns": 0.0372
+      },
+      "exp_masks_clang": {
+        "med_ns": 0.9183,
+        "iqr_ns": 0.0011
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 0.7552,
+        "iqr_ns": 0.0243
+      }
+    },
+    "8192": {
+      "composed_rattle": {
+        "med_ns": 1.7653,
+        "iqr_ns": 0.1298
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 1.9569,
+        "iqr_ns": 0.1169
+      },
+      "staged_clang_B256": {
+        "med_ns": 1.729,
+        "iqr_ns": 0.0541
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 0.7926,
+        "iqr_ns": 0.0323
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 0.7211,
+        "iqr_ns": 0.0241
+      },
+      "exp_lanes_clang": {
+        "med_ns": 0.709,
+        "iqr_ns": 0.0442
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 0.6888,
+        "iqr_ns": 0.0429
+      },
+      "exp_masks_gcc": {
+        "med_ns": 1.1904,
+        "iqr_ns": 0.0765
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 1.1899,
+        "iqr_ns": 0.0656
+      },
+      "exp_masks_clang": {
+        "med_ns": 0.9488,
+        "iqr_ns": 0.0464
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 0.7717,
+        "iqr_ns": 0.0504
+      }
+    }
+  },
+  "t10x_chain_07": {
+    "2048": {
+      "composed_rattle": {
+        "med_ns": 1.1482,
+        "iqr_ns": 0.0303
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 1.2579,
+        "iqr_ns": 0.065
+      },
+      "staged_clang_B256": {
+        "med_ns": 0.8748,
+        "iqr_ns": 0.0292
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 0.7416,
+        "iqr_ns": 0.0247
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 0.6873,
+        "iqr_ns": 0.0232
+      },
+      "exp_lanes_clang": {
+        "med_ns": 0.6177,
+        "iqr_ns": 0.0213
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 0.6417,
+        "iqr_ns": 0.021
+      },
+      "exp_masks_gcc": {
+        "med_ns": 1.1241,
+        "iqr_ns": 0.0373
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 1.1446,
+        "iqr_ns": 0.0381
+      },
+      "exp_masks_clang": {
+        "med_ns": 0.9277,
+        "iqr_ns": 0.0309
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 0.5509,
+        "iqr_ns": 0.0113
+      }
+    },
+    "8192": {
+      "composed_rattle": {
+        "med_ns": 1.1305,
+        "iqr_ns": 0.0232
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 1.2172,
+        "iqr_ns": 0.0408
+      },
+      "staged_clang_B256": {
+        "med_ns": 0.8759,
+        "iqr_ns": 0.0329
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 0.7388,
+        "iqr_ns": 0.0226
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 0.6891,
+        "iqr_ns": 0.0224
+      },
+      "exp_lanes_clang": {
+        "med_ns": 0.6184,
+        "iqr_ns": 0.0201
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 0.6288,
+        "iqr_ns": 0.0208
+      },
+      "exp_masks_gcc": {
+        "med_ns": 1.1099,
+        "iqr_ns": 0.037
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 1.1448,
+        "iqr_ns": 0.0393
+      },
+      "exp_masks_clang": {
+        "med_ns": 0.9286,
+        "iqr_ns": 0.0287
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 0.5657,
+        "iqr_ns": 0.0104
+      }
+    }
+  },
+  "t10x_chain_08": {
+    "2048": {
+      "composed_rattle": {
+        "med_ns": 1.2019,
+        "iqr_ns": 0.0396
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 1.2554,
+        "iqr_ns": 0.0353
+      },
+      "staged_clang_B256": {
+        "med_ns": 1.1234,
+        "iqr_ns": 0.0723
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 1.0296,
+        "iqr_ns": 0.0452
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 0.9589,
+        "iqr_ns": 0.0276
+      },
+      "exp_lanes_clang": {
+        "med_ns": 0.9235,
+        "iqr_ns": 0.0009
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 0.9229,
+        "iqr_ns": 0.0304
+      },
+      "exp_masks_gcc": {
+        "med_ns": 1.4997,
+        "iqr_ns": 0.0502
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 1.3723,
+        "iqr_ns": 0.0456
+      },
+      "exp_masks_clang": {
+        "med_ns": 1.23,
+        "iqr_ns": 0.0411
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 0.9245,
+        "iqr_ns": 0.0313
+      }
+    },
+    "8192": {
+      "composed_rattle": {
+        "med_ns": 1.1936,
+        "iqr_ns": 0.045
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 1.2571,
+        "iqr_ns": 0.043
+      },
+      "staged_clang_B256": {
+        "med_ns": 1.1242,
+        "iqr_ns": 0.0615
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 1.0319,
+        "iqr_ns": 0.0344
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 0.9627,
+        "iqr_ns": 0.0275
+      },
+      "exp_lanes_clang": {
+        "med_ns": 0.9248,
+        "iqr_ns": 0.0301
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 0.9239,
+        "iqr_ns": 0.0274
+      },
+      "exp_masks_gcc": {
+        "med_ns": 1.5037,
+        "iqr_ns": 0.0503
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 1.3731,
+        "iqr_ns": 0.0458
+      },
+      "exp_masks_clang": {
+        "med_ns": 1.2313,
+        "iqr_ns": 0.0409
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 0.9264,
+        "iqr_ns": 0.033
+      }
+    }
+  },
+  "t10x_chain_09": {
+    "2048": {
+      "composed_rattle": {
+        "med_ns": 1.2158,
+        "iqr_ns": 0.0857
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 1.2993,
+        "iqr_ns": 0.1217
+      },
+      "staged_clang_B256": {
+        "med_ns": 1.0559,
+        "iqr_ns": 0.0534
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 0.9128,
+        "iqr_ns": 0.0676
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 0.8358,
+        "iqr_ns": 0.0673
+      },
+      "exp_lanes_clang": {
+        "med_ns": 0.7602,
+        "iqr_ns": 0.0489
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 0.7481,
+        "iqr_ns": 0.0807
+      },
+      "exp_masks_gcc": {
+        "med_ns": 1.2695,
+        "iqr_ns": 0.0576
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 1.1667,
+        "iqr_ns": 0.0608
+      },
+      "exp_masks_clang": {
+        "med_ns": 0.9571,
+        "iqr_ns": 0.0385
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 0.7532,
+        "iqr_ns": 0.0717
+      }
+    },
+    "8192": {
+      "composed_rattle": {
+        "med_ns": 1.2283,
+        "iqr_ns": 0.0557
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 1.2758,
+        "iqr_ns": 0.1061
+      },
+      "staged_clang_B256": {
+        "med_ns": 1.0324,
+        "iqr_ns": 0.0654
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 0.9126,
+        "iqr_ns": 0.0593
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 0.8334,
+        "iqr_ns": 0.0518
+      },
+      "exp_lanes_clang": {
+        "med_ns": 0.7599,
+        "iqr_ns": 0.0525
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 0.7543,
+        "iqr_ns": 0.0459
+      },
+      "exp_masks_gcc": {
+        "med_ns": 1.2618,
+        "iqr_ns": 0.081
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 1.1503,
+        "iqr_ns": 0.0745
+      },
+      "exp_masks_clang": {
+        "med_ns": 0.9391,
+        "iqr_ns": 0.0604
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 0.7514,
+        "iqr_ns": 0.047
+      }
+    }
+  },
+  "real_cms_hcc_30when_fuller": {
+    "2048": {
+      "composed_rattle": {
+        "med_ns": 5.0835,
+        "iqr_ns": 0.2662
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 5.0388,
+        "iqr_ns": 0.2621
+      },
+      "staged_clang_B256": {
+        "med_ns": 1.9922,
+        "iqr_ns": 0.0796
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 2.8288,
+        "iqr_ns": 0.1475
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 2.5866,
+        "iqr_ns": 0.0345
+      },
+      "exp_lanes_clang": {
+        "med_ns": 1.5666,
+        "iqr_ns": 0.063
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 1.5694,
+        "iqr_ns": 0.0552
+      },
+      "exp_masks_gcc": {
+        "med_ns": 3.6257,
+        "iqr_ns": 0.1481
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 2.9885,
+        "iqr_ns": 0.1094
+      },
+      "exp_masks_clang": {
+        "med_ns": 2.1057,
+        "iqr_ns": 0.0984
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 1.9624,
+        "iqr_ns": 0.1358
+      }
+    },
+    "8192": {
+      "composed_rattle": {
+        "med_ns": 5.0354,
+        "iqr_ns": 1.1006
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 5.0677,
+        "iqr_ns": 1.2131
+      },
+      "staged_clang_B256": {
+        "med_ns": 1.9886,
+        "iqr_ns": 0.3553
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 2.7995,
+        "iqr_ns": 0.336
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 2.6175,
+        "iqr_ns": 0.2474
+      },
+      "exp_lanes_clang": {
+        "med_ns": 1.5681,
+        "iqr_ns": 0.1091
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 1.5726,
+        "iqr_ns": 0.1605
+      },
+      "exp_masks_gcc": {
+        "med_ns": 3.6132,
+        "iqr_ns": 0.2549
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 2.9872,
+        "iqr_ns": 0.5023
+      },
+      "exp_masks_clang": {
+        "med_ns": 2.1052,
+        "iqr_ns": 0.2528
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 1.9779,
+        "iqr_ns": 0.6507
+      }
+    }
+  },
+  "t100x_tree_00": {
+    "2048": {
+      "composed_rattle": {
+        "med_ns": 16.4401,
+        "iqr_ns": 1.0027
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 16.8898,
+        "iqr_ns": 0.9522
+      },
+      "staged_clang_B256": {
+        "med_ns": 14.7766,
+        "iqr_ns": 1.1682
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 5.3634,
+        "iqr_ns": 0.024
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 5.3547,
+        "iqr_ns": 0.1389
+      },
+      "exp_lanes_clang": {
+        "med_ns": 5.0346,
+        "iqr_ns": 0.2359
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 4.832,
+        "iqr_ns": 0.4424
+      },
+      "exp_masks_gcc": {
+        "med_ns": 10.0023,
+        "iqr_ns": 0.2573
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 9.2659,
+        "iqr_ns": 0.2299
+      },
+      "exp_masks_clang": {
+        "med_ns": 6.4271,
+        "iqr_ns": 0.2692
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 5.5623,
+        "iqr_ns": 0.2794
+      }
+    },
+    "8192": {
+      "composed_rattle": {
+        "med_ns": 22.5738,
+        "iqr_ns": 7.313
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 22.4717,
+        "iqr_ns": 5.9706
+      },
+      "staged_clang_B256": {
+        "med_ns": 20.8719,
+        "iqr_ns": 5.4466
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 5.9901,
+        "iqr_ns": 0.8189
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 5.4845,
+        "iqr_ns": 0.3157
+      },
+      "exp_lanes_clang": {
+        "med_ns": 5.6176,
+        "iqr_ns": 0.153
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 5.1287,
+        "iqr_ns": 0.4931
+      },
+      "exp_masks_gcc": {
+        "med_ns": 10.1859,
+        "iqr_ns": 0.2007
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 9.5522,
+        "iqr_ns": 0.2683
+      },
+      "exp_masks_clang": {
+        "med_ns": 6.7053,
+        "iqr_ns": 0.2785
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 6.9914,
+        "iqr_ns": 2.93
+      }
+    }
+  },
+  "t100x_tree_01": {
+    "2048": {
+      "composed_rattle": {
+        "med_ns": 15.4434,
+        "iqr_ns": 0.5059
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 15.9261,
+        "iqr_ns": 0.803
+      },
+      "staged_clang_B256": {
+        "med_ns": 13.9536,
+        "iqr_ns": 0.5799
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 4.2382,
+        "iqr_ns": 0.1376
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 4.0338,
+        "iqr_ns": 0.1048
+      },
+      "exp_lanes_clang": {
+        "med_ns": 3.7457,
+        "iqr_ns": 0.1223
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 3.8987,
+        "iqr_ns": 0.0743
+      },
+      "exp_masks_gcc": {
+        "med_ns": 7.4965,
+        "iqr_ns": 0.2502
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 6.7903,
+        "iqr_ns": 0.2246
+      },
+      "exp_masks_clang": {
+        "med_ns": 5.1298,
+        "iqr_ns": 0.1704
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 4.7926,
+        "iqr_ns": 0.1641
+      }
+    },
+    "8192": {
+      "composed_rattle": {
+        "med_ns": 15.4041,
+        "iqr_ns": 0.4743
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 15.7947,
+        "iqr_ns": 0.5205
+      },
+      "staged_clang_B256": {
+        "med_ns": 13.9025,
+        "iqr_ns": 0.8329
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 4.2807,
+        "iqr_ns": 0.1723
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 4.0654,
+        "iqr_ns": 0.1621
+      },
+      "exp_lanes_clang": {
+        "med_ns": 3.8031,
+        "iqr_ns": 0.2105
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 3.9013,
+        "iqr_ns": 0.0592
+      },
+      "exp_masks_gcc": {
+        "med_ns": 7.4823,
+        "iqr_ns": 0.2485
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 6.7813,
+        "iqr_ns": 0.1314
+      },
+      "exp_masks_clang": {
+        "med_ns": 5.129,
+        "iqr_ns": 0.0332
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 4.6804,
+        "iqr_ns": 0.099
+      }
+    }
+  },
+  "t100x_tree_02": {
+    "2048": {
+      "composed_rattle": {
+        "med_ns": 16.1625,
+        "iqr_ns": 0.2948
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 16.7268,
+        "iqr_ns": 0.2557
+      },
+      "staged_clang_B256": {
+        "med_ns": 14.4839,
+        "iqr_ns": 0.3288
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 8.5589,
+        "iqr_ns": 0.1648
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 8.6506,
+        "iqr_ns": 0.2804
+      },
+      "exp_lanes_clang": {
+        "med_ns": 7.891,
+        "iqr_ns": 0.1914
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 7.3297,
+        "iqr_ns": 0.0361
+      },
+      "exp_masks_gcc": {
+        "med_ns": 15.9815,
+        "iqr_ns": 0.1611
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 14.1018,
+        "iqr_ns": 0.2062
+      }
+    },
+    "8192": {
+      "composed_rattle": {
+        "med_ns": 16.0393,
+        "iqr_ns": 0.4431
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 16.68,
+        "iqr_ns": 0.1734
+      },
+      "staged_clang_B256": {
+        "med_ns": 14.5928,
+        "iqr_ns": 0.2842
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 8.766,
+        "iqr_ns": 0.4875
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 8.428,
+        "iqr_ns": 0.417
+      },
+      "exp_lanes_clang": {
+        "med_ns": 8.5288,
+        "iqr_ns": 0.3513
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 7.7342,
+        "iqr_ns": 0.1832
+      },
+      "exp_masks_gcc": {
+        "med_ns": 15.9771,
+        "iqr_ns": 0.1656
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 14.0881,
+        "iqr_ns": 0.1027
+      }
+    }
+  },
+  "t100x_chain_03": {
+    "2048": {
+      "composed_rattle": {
+        "med_ns": 21.2816,
+        "iqr_ns": 0.4654
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 21.4458,
+        "iqr_ns": 0.1441
+      },
+      "staged_clang_B256": {
+        "med_ns": 21.362,
+        "iqr_ns": 0.6759
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 1.6241,
+        "iqr_ns": 0.051
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 1.4429,
+        "iqr_ns": 0.1139
+      },
+      "exp_lanes_clang": {
+        "med_ns": 1.481,
+        "iqr_ns": 0.0713
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 1.3936,
+        "iqr_ns": 0.099
+      },
+      "exp_masks_gcc": {
+        "med_ns": 2.5546,
+        "iqr_ns": 0.1819
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 2.5036,
+        "iqr_ns": 0.0915
+      },
+      "exp_masks_clang": {
+        "med_ns": 2.0647,
+        "iqr_ns": 0.0822
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 1.4545,
+        "iqr_ns": 0.0093
+      }
+    },
+    "8192": {
+      "composed_rattle": {
+        "med_ns": 21.2596,
+        "iqr_ns": 0.2759
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 21.4471,
+        "iqr_ns": 0.2563
+      },
+      "staged_clang_B256": {
+        "med_ns": 21.3341,
+        "iqr_ns": 0.6895
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 1.6222,
+        "iqr_ns": 0.0517
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 1.4458,
+        "iqr_ns": 0.1137
+      },
+      "exp_lanes_clang": {
+        "med_ns": 1.4833,
+        "iqr_ns": 0.1061
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 1.3992,
+        "iqr_ns": 0.1026
+      },
+      "exp_masks_gcc": {
+        "med_ns": 2.5569,
+        "iqr_ns": 0.183
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 2.5067,
+        "iqr_ns": 0.1794
+      },
+      "exp_masks_clang": {
+        "med_ns": 2.066,
+        "iqr_ns": 0.0541
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 1.4574,
+        "iqr_ns": 0.0033
+      }
+    }
+  },
+  "t100x_chain_04": {
+    "2048": {
+      "composed_rattle": {
+        "med_ns": 24.4421,
+        "iqr_ns": 0.3519
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 23.8549,
+        "iqr_ns": 0.4564
+      },
+      "staged_clang_B256": {
+        "med_ns": 24.6985,
+        "iqr_ns": 0.6184
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 1.4189,
+        "iqr_ns": 0.0165
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 1.2976,
+        "iqr_ns": 0.054
+      },
+      "exp_lanes_clang": {
+        "med_ns": 1.1775,
+        "iqr_ns": 0.0015
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 1.1559,
+        "iqr_ns": 0.0052
+      },
+      "exp_masks_gcc": {
+        "med_ns": 2.6105,
+        "iqr_ns": 0.0015
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 2.6344,
+        "iqr_ns": 0.0011
+      },
+      "exp_masks_clang": {
+        "med_ns": 2.0581,
+        "iqr_ns": 0.001
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 1.0634,
+        "iqr_ns": 0.0083
+      }
+    },
+    "8192": {
+      "composed_rattle": {
+        "med_ns": 24.8517,
+        "iqr_ns": 1.002
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 24.4486,
+        "iqr_ns": 1.1703
+      },
+      "staged_clang_B256": {
+        "med_ns": 25.31,
+        "iqr_ns": 1.0628
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 1.424,
+        "iqr_ns": 0.0453
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 1.3049,
+        "iqr_ns": 0.0423
+      },
+      "exp_lanes_clang": {
+        "med_ns": 1.1822,
+        "iqr_ns": 0.0371
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 1.1614,
+        "iqr_ns": 0.0386
+      },
+      "exp_masks_gcc": {
+        "med_ns": 2.6213,
+        "iqr_ns": 0.0877
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 2.6444,
+        "iqr_ns": 0.0877
+      },
+      "exp_masks_clang": {
+        "med_ns": 2.068,
+        "iqr_ns": 0.0683
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 1.089,
+        "iqr_ns": 0.0291
+      }
+    }
+  },
+  "t100x_chain_05": {
+    "2048": {
+      "composed_rattle": {
+        "med_ns": 22.7229,
+        "iqr_ns": 1.0087
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 22.4073,
+        "iqr_ns": 0.9804
+      },
+      "staged_clang_B256": {
+        "med_ns": 22.349,
+        "iqr_ns": 1.0131
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 1.8492,
+        "iqr_ns": 0.0506
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 1.7549,
+        "iqr_ns": 0.1521
+      },
+      "exp_lanes_clang": {
+        "med_ns": 1.6829,
+        "iqr_ns": 0.1173
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 1.6583,
+        "iqr_ns": 0.1228
+      },
+      "exp_masks_gcc": {
+        "med_ns": 3.1273,
+        "iqr_ns": 0.2236
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 3.0744,
+        "iqr_ns": 0.2192
+      },
+      "exp_masks_clang": {
+        "med_ns": 2.2961,
+        "iqr_ns": 0.1632
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 2.0431,
+        "iqr_ns": 0.1436
+      }
+    },
+    "8192": {
+      "composed_rattle": {
+        "med_ns": 22.4876,
+        "iqr_ns": 1.4241
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 22.362,
+        "iqr_ns": 0.6497
+      },
+      "staged_clang_B256": {
+        "med_ns": 22.3383,
+        "iqr_ns": 1.6029
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 1.8427,
+        "iqr_ns": 0.0312
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 1.8044,
+        "iqr_ns": 0.1593
+      },
+      "exp_lanes_clang": {
+        "med_ns": 1.6912,
+        "iqr_ns": 0.1179
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 1.7628,
+        "iqr_ns": 0.1299
+      },
+      "exp_masks_gcc": {
+        "med_ns": 3.2327,
+        "iqr_ns": 0.2556
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 3.1317,
+        "iqr_ns": 0.2133
+      },
+      "exp_masks_clang": {
+        "med_ns": 2.3,
+        "iqr_ns": 0.1642
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 2.0333,
+        "iqr_ns": 0.1427
+      }
+    }
+  },
+  "unseen_med_tree_00": {
+    "2048": {
+      "composed_rattle": {
+        "med_ns": 1.5441,
+        "iqr_ns": 0.2988
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 1.5921,
+        "iqr_ns": 0.2417
+      },
+      "staged_clang_B256": {
+        "med_ns": 1.2062,
+        "iqr_ns": 0.2041
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 0.9868,
+        "iqr_ns": 0.0958
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 0.9446,
+        "iqr_ns": 0.0686
+      },
+      "exp_lanes_clang": {
+        "med_ns": 0.9698,
+        "iqr_ns": 0.0865
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 0.9758,
+        "iqr_ns": 0.0621
+      },
+      "exp_masks_gcc": {
+        "med_ns": 1.4567,
+        "iqr_ns": 0.0737
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 1.4943,
+        "iqr_ns": 0.0849
+      },
+      "exp_masks_clang": {
+        "med_ns": 1.3983,
+        "iqr_ns": 0.0772
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 1.2994,
+        "iqr_ns": 0.2962
+      }
+    },
+    "8192": {
+      "composed_rattle": {
+        "med_ns": 1.4777,
+        "iqr_ns": 0.0957
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 1.5617,
+        "iqr_ns": 0.0972
+      },
+      "staged_clang_B256": {
+        "med_ns": 1.1732,
+        "iqr_ns": 0.0795
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 0.9544,
+        "iqr_ns": 0.0611
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 0.909,
+        "iqr_ns": 0.0563
+      },
+      "exp_lanes_clang": {
+        "med_ns": 0.9415,
+        "iqr_ns": 0.0624
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 0.946,
+        "iqr_ns": 0.0607
+      },
+      "exp_masks_gcc": {
+        "med_ns": 1.4125,
+        "iqr_ns": 0.0909
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 1.4523,
+        "iqr_ns": 0.0942
+      },
+      "exp_masks_clang": {
+        "med_ns": 1.3446,
+        "iqr_ns": 0.0806
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 1.2677,
+        "iqr_ns": 0.0778
+      }
+    }
+  },
+  "unseen_med_ladder_00": {
+    "2048": {
+      "composed_rattle": {
+        "med_ns": 10.1436,
+        "iqr_ns": 0.2514
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 10.4727,
+        "iqr_ns": 0.3786
+      },
+      "staged_clang_B256": {
+        "med_ns": 10.8333,
+        "iqr_ns": 0.5065
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 2.2885,
+        "iqr_ns": 0.2355
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 2.0567,
+        "iqr_ns": 0.2099
+      },
+      "exp_lanes_clang": {
+        "med_ns": 2.1142,
+        "iqr_ns": 0.2132
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 1.8332,
+        "iqr_ns": 0.1157
+      },
+      "exp_masks_gcc": {
+        "med_ns": 3.2526,
+        "iqr_ns": 0.2156
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 3.212,
+        "iqr_ns": 0.0403
+      },
+      "exp_masks_clang": {
+        "med_ns": 2.259,
+        "iqr_ns": 0.0174
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 3.0267,
+        "iqr_ns": 0.0682
+      }
+    },
+    "8192": {
+      "composed_rattle": {
+        "med_ns": 10.1242,
+        "iqr_ns": 0.2166
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 10.4496,
+        "iqr_ns": 0.3183
+      },
+      "staged_clang_B256": {
+        "med_ns": 10.802,
+        "iqr_ns": 0.2307
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 2.2238,
+        "iqr_ns": 0.2364
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 2.038,
+        "iqr_ns": 0.1689
+      },
+      "exp_lanes_clang": {
+        "med_ns": 1.9914,
+        "iqr_ns": 0.2109
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 1.8288,
+        "iqr_ns": 0.1897
+      },
+      "exp_masks_gcc": {
+        "med_ns": 3.2566,
+        "iqr_ns": 0.3088
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 3.2075,
+        "iqr_ns": 0.0693
+      },
+      "exp_masks_clang": {
+        "med_ns": 2.2533,
+        "iqr_ns": 0.0184
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 3.0884,
+        "iqr_ns": 0.0781
+      }
+    }
+  },
+  "unseen_med_shared_00": {
+    "2048": {
+      "composed_rattle": {
+        "med_ns": 4.0461,
+        "iqr_ns": 0.109
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 4.1871,
+        "iqr_ns": 0.0877
+      },
+      "staged_clang_B256": {
+        "med_ns": 4.1883,
+        "iqr_ns": 0.0293
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 0.9229,
+        "iqr_ns": 0.0062
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 0.8695,
+        "iqr_ns": 0.0157
+      },
+      "exp_lanes_clang": {
+        "med_ns": 0.8369,
+        "iqr_ns": 0.0077
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 0.852,
+        "iqr_ns": 0.0041
+      },
+      "exp_masks_gcc": {
+        "med_ns": 1.3326,
+        "iqr_ns": 0.0081
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 1.405,
+        "iqr_ns": 0.0071
+      },
+      "exp_masks_clang": {
+        "med_ns": 1.1463,
+        "iqr_ns": 0.0038
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 1.5641,
+        "iqr_ns": 0.0923
+      }
+    },
+    "8192": {
+      "composed_rattle": {
+        "med_ns": 3.9889,
+        "iqr_ns": 0.0201
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 4.1677,
+        "iqr_ns": 0.0326
+      },
+      "staged_clang_B256": {
+        "med_ns": 4.175,
+        "iqr_ns": 0.0349
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 0.9218,
+        "iqr_ns": 0.0035
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 0.8643,
+        "iqr_ns": 0.0053
+      },
+      "exp_lanes_clang": {
+        "med_ns": 0.8366,
+        "iqr_ns": 0.0056
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 0.8497,
+        "iqr_ns": 0.0031
+      },
+      "exp_masks_gcc": {
+        "med_ns": 1.3299,
+        "iqr_ns": 0.0059
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 1.3987,
+        "iqr_ns": 0.0091
+      },
+      "exp_masks_clang": {
+        "med_ns": 1.1453,
+        "iqr_ns": 0.0048
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 1.5564,
+        "iqr_ns": 0.0127
+      }
+    }
+  },
+  "unseen_lrg_tree_00": {
+    "2048": {
+      "composed_rattle": {
+        "med_ns": 6.7728,
+        "iqr_ns": 0.4097
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 7.1116,
+        "iqr_ns": 0.4015
+      },
+      "staged_clang_B256": {
+        "med_ns": 6.2067,
+        "iqr_ns": 0.4676
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 4.5084,
+        "iqr_ns": 0.1514
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 4.4632,
+        "iqr_ns": 0.2581
+      },
+      "exp_lanes_clang": {
+        "med_ns": 4.43,
+        "iqr_ns": 0.2865
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 4.8447,
+        "iqr_ns": 0.381
+      },
+      "exp_masks_gcc": {
+        "med_ns": 8.4249,
+        "iqr_ns": 0.3107
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 7.7563,
+        "iqr_ns": 0.286
+      },
+      "exp_masks_clang": {
+        "med_ns": 5.9386,
+        "iqr_ns": 0.2187
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 5.6026,
+        "iqr_ns": 0.4472
+      }
+    },
+    "8192": {
+      "composed_rattle": {
+        "med_ns": 6.6091,
+        "iqr_ns": 0.3998
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 7.2241,
+        "iqr_ns": 0.6704
+      },
+      "staged_clang_B256": {
+        "med_ns": 6.3718,
+        "iqr_ns": 0.7164
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 4.5144,
+        "iqr_ns": 0.3226
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 4.4608,
+        "iqr_ns": 0.3081
+      },
+      "exp_lanes_clang": {
+        "med_ns": 5.0762,
+        "iqr_ns": 0.5362
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 4.7066,
+        "iqr_ns": 0.3512
+      },
+      "exp_masks_gcc": {
+        "med_ns": 8.454,
+        "iqr_ns": 0.2475
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 7.7943,
+        "iqr_ns": 0.1166
+      },
+      "exp_masks_clang": {
+        "med_ns": 5.9407,
+        "iqr_ns": 0.2146
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 5.6305,
+        "iqr_ns": 0.2948
+      }
+    }
+  },
+  "unseen_lrg_ladder_00": {
+    "2048": {
+      "composed_rattle": {
+        "med_ns": 14.5204,
+        "iqr_ns": 0.3166
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 14.6417,
+        "iqr_ns": 0.3129
+      },
+      "staged_clang_B256": {
+        "med_ns": 14.7093,
+        "iqr_ns": 0.3348
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 1.9999,
+        "iqr_ns": 0.052
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 1.8184,
+        "iqr_ns": 0.0039
+      },
+      "exp_lanes_clang": {
+        "med_ns": 1.8077,
+        "iqr_ns": 0.0013
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 1.7333,
+        "iqr_ns": 0.005
+      },
+      "exp_masks_gcc": {
+        "med_ns": 3.3275,
+        "iqr_ns": 0.0007
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 3.2922,
+        "iqr_ns": 0.0014
+      },
+      "exp_masks_clang": {
+        "med_ns": 2.5804,
+        "iqr_ns": 0.0014
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 2.2478,
+        "iqr_ns": 0.0048
+      }
+    },
+    "8192": {
+      "composed_rattle": {
+        "med_ns": 15.532,
+        "iqr_ns": 2.597
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 15.89,
+        "iqr_ns": 3.0129
+      },
+      "staged_clang_B256": {
+        "med_ns": 15.8396,
+        "iqr_ns": 2.8541
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 2.0609,
+        "iqr_ns": 0.0758
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 2.0024,
+        "iqr_ns": 0.2023
+      },
+      "exp_lanes_clang": {
+        "med_ns": 1.8666,
+        "iqr_ns": 0.2016
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 1.8763,
+        "iqr_ns": 0.1964
+      },
+      "exp_masks_gcc": {
+        "med_ns": 3.4402,
+        "iqr_ns": 0.3486
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 3.4112,
+        "iqr_ns": 0.3591
+      },
+      "exp_masks_clang": {
+        "med_ns": 2.636,
+        "iqr_ns": 0.3619
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 2.2729,
+        "iqr_ns": 0.2462
+      }
+    }
+  },
+  "unseen_lrg_shared_00": {
+    "2048": {
+      "composed_rattle": {
+        "med_ns": 6.1495,
+        "iqr_ns": 0.6421
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 5.8791,
+        "iqr_ns": 0.4801
+      },
+      "staged_clang_B256": {
+        "med_ns": 6.4412,
+        "iqr_ns": 0.4087
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 2.6343,
+        "iqr_ns": 0.2064
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 2.5504,
+        "iqr_ns": 0.1824
+      },
+      "exp_lanes_clang": {
+        "med_ns": 3.612,
+        "iqr_ns": 0.2744
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 3.2467,
+        "iqr_ns": 0.2403
+      },
+      "exp_masks_gcc": {
+        "med_ns": 4.4116,
+        "iqr_ns": 0.2068
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 4.3284,
+        "iqr_ns": 0.202
+      },
+      "exp_masks_clang": {
+        "med_ns": 3.3939,
+        "iqr_ns": 0.0187
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 3.0068,
+        "iqr_ns": 0.1735
+      }
+    },
+    "8192": {
+      "composed_rattle": {
+        "med_ns": 5.9306,
+        "iqr_ns": 0.3771
+      },
+      "staged_rattle_cdrv": {
+        "med_ns": 5.9487,
+        "iqr_ns": 0.6539
+      },
+      "staged_clang_B256": {
+        "med_ns": 6.4309,
+        "iqr_ns": 0.2886
+      },
+      "exp_lanes_gcc": {
+        "med_ns": 2.6824,
+        "iqr_ns": 0.1974
+      },
+      "exp_lanes_gcc_w64": {
+        "med_ns": 2.5346,
+        "iqr_ns": 0.1744
+      },
+      "exp_lanes_clang": {
+        "med_ns": 2.6228,
+        "iqr_ns": 0.1764
+      },
+      "exp_lanes_clang_w64": {
+        "med_ns": 3.1294,
+        "iqr_ns": 0.0987
+      },
+      "exp_masks_gcc": {
+        "med_ns": 4.3999,
+        "iqr_ns": 0.185
+      },
+      "exp_masks_gcc_w64": {
+        "med_ns": 4.3418,
+        "iqr_ns": 0.1504
+      },
+      "exp_masks_clang": {
+        "med_ns": 3.407,
+        "iqr_ns": 0.0195
+      },
+      "exp_masks_clang_w64": {
+        "med_ns": 3.047,
+        "iqr_ns": 0.0828
+      }
+    }
+  }
+}

@@ -156,3 +156,21 @@ HIER_SCALE_RESULTS="$PWD/work/unrecorded_results.json" python3 run_study2.py unr
 Either case can also be named individually. The 100,000-node projection is about 13 GB for the top-level `theorem` step, so that case may need more than the recommended 8 GB of RAM.
 
 Compare `cold.ok`, `spec_identical`, `diff.rows`, and `diff.stack_trap_sigtrap` in the reproduction results with `study2_results.json`; wall times and RSS vary between machines.
+
+## Later proved-blocks studies
+
+The case-splitting, pre-stage simplification, joint partitioner, range-lookup and range-lookup extension studies are published under [`experiments/proved_blocks/`](../experiments/proved_blocks/), and the remaining flat-pipeline files are in [`scalable_pipeline/`](../experiments/proved_blocks/scalable_pipeline/README.md). Each study README gives a representative command, the expected outcome, and recorded time and memory:
+
+| Study | README | Representative case |
+|---|---|---|
+| Case splitting | [`case_split/README.md`](../experiments/proved_blocks/case_split/README.md) | `t10x_tree_01`, plus the `mut_wrong_cut_val` negative control |
+| Pre-stage simplification | [`prestage_simplify/README.md`](../experiments/proved_blocks/prestage_simplify/README.md) | `unseen_ps_ladder_60` |
+| Joint partitioner | [`joint_partitioner/README.md`](../experiments/proved_blocks/joint_partitioner/README.md) | baseline partition of `unseen_range_sum_20` |
+| Range lookup | [`range_lookup/README.md`](../experiments/proved_blocks/range_lookup/README.md) | `unseen_rl_tax_brackets_10`, plus the `neg_wrong_table_entry` negative control |
+| Range-lookup extension | [`range_lookup_ext/README.md`](../experiments/proved_blocks/range_lookup_ext/README.md) | `unseen_rle_gapped_credit_12_nz` |
+
+Use the same released rattle build and CaseBlocks cache as the hierarchical study above (steps 1 and 2). The representative cases are small: each recorded peak RSS is about 0.9–1.1 GB, and each takes well under a minute on an unloaded machine. The full study drivers rewrite their recorded result files, so copy those files aside before running a full study. Scratch output goes to a `work/` directory inside each study folder unless the study's scratch variable is set.
+
+The `plan_freeze_sha`, `freeze` and `source_head` fields record non-public planning commits; they are kept so regenerated files match the recorded ones.
+
+These studies use parallel workers and multi-threaded proofs. Do not take timing measurements with the process restricted to one CPU; use multiple CPUs on an otherwise unloaded machine.

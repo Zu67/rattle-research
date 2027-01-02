@@ -214,12 +214,15 @@ def _restore_globals(saved):
         setattr(mod, attr, val)
 
 
-def compile_wide_stage(expr, K: int, max_steps: int = 250):
+def compile_wide_stage(expr, K: int, max_steps: int = 250, opt_c: bool | None = None):
     """Compile expr as a K-input stage using ImprovedOptC (fix_ab). Returns (s, kp) or None."""
+    import os as _os
+    if opt_c is None:
+        opt_c = _os.environ.get("RATTLE_STAGE_OPT_C", "0") == "1"
     kp = k_params(K)
     saved = _patch_globals_for_k(kp)
     try:
-        s = IO.recover_improved(expr, fix_a=True, fix_b=True)
+        s = IO.recover_improved(expr, fix_a=True, fix_b=True, opt_c=opt_c)
         if len(s.uses) > len(G.POOL):
             return None
         if len(s.steps) > max_steps:

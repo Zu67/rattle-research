@@ -83,7 +83,22 @@ class ImprovedOptC(O.OptC):
         self._prepare_pressure()
         # Run standard _plan_body logic with self.cold excluded from resident self.consts
         self.consts = []; self.cols = set(); self.vcols = set(); self.kcols = set(); self.uses = {}
-        self.cse_elig = set()
+        if self.opt_c:
+            def count_sub(n):
+                if not isinstance(n, list): return
+                if O.is_compound(n):
+                    ek = O.canon_key(n)
+                    self.cse_counts[ek] = self.cse_counts.get(ek, 0) + 1
+                if n[0] == "keep":
+                    return
+                for x in n[1:]:
+                    if isinstance(x, list):
+                        count_sub(x)
+            count_sub(self.expr)
+            self.cse_elig = {ek for ek, cnt in self.cse_counts.items() if cnt >= 2}
+        else:
+            self.cse_elig = set()
+        seen_cse = set()
         def K(v):
             v = F.u32(v)
             if v not in self.consts and v not in self.cold:
@@ -105,6 +120,12 @@ class ImprovedOptC(O.OptC):
                 scan_valid(n[2]); scan_valid(n[3])
         def scan(n):
             k = n[0]
+            if self.opt_c and O.is_compound(n):
+                ek = O.canon_key(n)
+                if ek in self.cse_elig:
+                    if ek in seen_cse:
+                        return
+                    seen_cse.add(ek)
             if k == "const":
                 K(n[1])
             elif k == "col":
@@ -244,6 +265,10 @@ class ImprovedOptC(O.OptC):
         if not self.sched_v2:
             return super().low(n)
         i = self.idx[id(n)]; kind = n[0]
+        if self.opt_c and O.is_compound(n):
+            ek = O.canon_key(n)
+            if ek in self.cse_cache:
+                return super().low(n)
         if kind in F.ARITH:
             a, b = n[1], n[2]
             if (self.vweight[id(b)], self.zweight[id(b)]) > (self.vweight[id(a)], self.zweight[id(a)]):
@@ -266,6 +291,7 @@ class ImprovedOptC(O.OptC):
                 v = v_
             elif not self.valid(a): v = None
             else: v = self._combine_and_valid(n, i, a, va, b, vb)
+            self._cse_register(n, kind, r, v)
             return r, v
         if kind == "if":
             t, f = n[2], n[3]
@@ -284,26 +310,44 @@ class ImprovedOptC(O.OptC):
             if self.valid(n):
                 v = self._emit_if_valid(n, i, km, ht, small, vt, vf)
             if free_km: self.free(km)
+            self._cse_register(n, kind, r, v)
             return r, v
         return super().low(n)
 
 
-def recover_improved(expr, fix_a=True, fix_b=True):
-    """Fallback driver for Fix A, Fix B, or Fix AB."""
+    def _cse_register(self, n, kind, r, v):
+        if self.opt_c and O.is_compound(n):
+            ek = O.canon_key(n)
+            if ek in self.cse_elig and ek not in self.cse_cache:
+                cnt = self.cse_counts[ek]
+                allow_v = (v is None) or (getattr(self, "home", {}).get(v[2], v[2]) in self.gcol) or self.cse_allow_computed_v
+                if allow_v:
+                    self.vec_pins[r[1]] = self.vec_pins.get(r[1], 0) + 1
+                    if v is not None:
+                        home = getattr(self, "home", {}).get(v[2], v[2])
+                        self.v_pins[home] = self.v_pins.get(home, 0) + 1
+                    first_dir = (O.canon_key(n[1]), O.canon_key(n[2])) if kind in ("add", "mul") else None
+                    self.cse_cache[ek] = (r, v, n, cnt - 1, first_dir, self.vtree.get(id(n), ("atom", self.V(n))))
+
+
+def recover_improved(expr, fix_a=True, fix_b=True, opt_c=False):
+    """Fallback driver for Fix A, Fix B, or Fix AB (with optional verified in-stage CSE)."""
     attempts = [(False, False, None)]
     if fix_a:
         attempts.append((True, False, None))
     if fix_b:
         for cap in range(28, -1, -1):
             attempts.append((fix_a, True, cap))
+    c_modes = [True, False] if opt_c else [False]
     last = None
-    for sa, rb, cap in attempts:
-        try:
-            return ImprovedOptC(json.loads(json.dumps(expr)), opt_p=True, sched_v2=sa, remat_all=rb, cap=cap)
-        except Decline as ex:
-            last = ex
-            if rb and "vector" not in str(ex):
-                break
+    for use_c in c_modes:
+        for sa, rb, cap in attempts:
+            try:
+                return ImprovedOptC(json.loads(json.dumps(expr)), opt_p=True, opt_r=use_c, opt_c=use_c, sched_v2=sa, remat_all=rb, cap=cap)
+            except Decline as ex:
+                last = ex
+                if rb and "vector" not in str(ex):
+                    break
     raise last
 
 
